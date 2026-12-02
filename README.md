@@ -1,6 +1,6 @@
-# How Much Optimal Transport Is Enough for Few-Step Flow Matching?
+# When Does Larger-Batch Optimal Transport Pay Off in Few-Step Flow Matching?
 
-430.758 Generative Diffusion Models, Track D. This project replicates Lecture 11, Figure 2, and then tests the same three pairing rules in learned two-moons flows. The [four-page report](paper/report.pdf) includes the setup, results, and limitations. The [full experiment configuration](config.json) fixes all seeds and numerical settings.
+430.758 Generative Diffusion Models, Track D. This project reproduces Lecture 11, Figure 2, then tests whether solver choice changes the benefit of a larger OT pairing group. The study includes the original two-moons run and four additional targets (two shapes at two noise widths). The [four-page report](paper/report.pdf) uses separate sets for choosing a solver and auditing the choice.
 
 ## Run the project
 
@@ -11,18 +11,32 @@ python -m pip install -r requirements.txt
 export MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 ```
 
-The repository includes the EMA weights and evaluation outputs for all 15 trained models. From the repository root, each command generates one report figure without retraining.
+The repository includes the original 15 EMA checkpoints and evaluation outputs for all 75 fits. [config.json](config.json) fixes the architecture, seeds, and solver budgets. [regimes_config.json](regimes_config.json) defines the four extended conditions. From the repository root, each command generates one report figure without retraining.
 
 | Report figure | Command |
 | --- | --- |
 | 1. Pairings | `python analyze.py --figure pairing` |
-| 2. Matched-quality inference latency | `python analyze_timing.py` |
-| 3. Euler evaluation curves | `python analyze.py --figure curves` |
-| 4. Generated samples | `python analyze.py --figure samples` |
+| 2. Held-out solver decision map | `python plot_regimes.py --figure decisions` |
+| 3. OT-16 versus OT-64 at fixed evaluation counts | `python plot_regimes.py --figure contrasts` |
+| 4. Distance from the target support | `python plot_regimes.py --figure fidelity` |
 
-Run `python analyze.py` to regenerate Figures 1, 3, and 4, the supplementary trajectory/solver figure, and `results/summary.json`. Run `python analyze_timing.py` to regenerate Figure 2 and `results/latency_summary.json`.
+Run `python plot_regimes.py --figure samples` for the supplementary held-out sample gallery. `python analyze_regimes.py` recomputes the decision map inputs and the full per-seed metrics in `results/regimes_summary.json`. `python benchmark_regimes.py` recomputes the finite-cloud results in `results/regime_pairing.json`.
 
-To reproduce the runs in a fresh directory:
+## Repeat the four-regime experiment
+
+From the repository root:
+
+```bash
+sbatch --wait regimes.slurm --output reproduction/regimes
+python analyze_regimes.py --regimes reproduction/regimes --output reproduction/regimes_summary.json
+python plot_regimes.py --results reproduction/regimes --summary reproduction/regimes_summary.json --figures reproduction/figures
+```
+
+The Slurm job uses one A6000 and trains all 60 models sequentially. For a local run, replace the first command with `python train_regimes.py --device cuda --output reproduction/regimes`, or choose `--device cpu`. Each regime writes a resolved config, separate selection and audit clouds, and sampled outputs for every solver budget under `runs/`. The audit freezes settings selected on the selection cloud. The reported timings for these regimes are estimates using the original A6000 timing profile pooled by solver and number of evaluations, with the same architecture and inference batch size.
+
+## Repeat the original two-moons experiment
+
+The extended results use the original timing profile in `results/latency.json`. Its provenance and the initial sample-quality evaluation can be reproduced separately:
 
 ```bash
 python benchmark.py --output reproduction
@@ -41,7 +55,7 @@ python analyze.py --results reproduction/timed --figures reproduction/timed/figu
 python analyze_timing.py --results reproduction/timed --figure reproduction/timed/figures/latency.pdf
 ```
 
-Latency measures serial, synchronized wall time with inputs and outputs on the GPU. Each condition has five randomized blocks of 12 requests; analysis averages the per-seed median block times. Quality eligibility is determined by mean SW₂ over the five seeds. Break-even counts use end-to-end fit time, excluding evaluation and serialization, and are conditional on the hardware, batch size, quality set, and solver set. The archived raw timing and per-seed fit costs are in `results/latency.json`. Retraining for timing produced exactly the same evaluation arrays as the original run.
+Latency measures serial, synchronized wall time with inputs and outputs on the GPU. Each timing condition has five randomized blocks of 12 requests. Raw timing and per-seed fit costs are in `results/latency.json`. Retraining for timing produced the same evaluation arrays as the original run. `python analyze.py` and `python analyze_timing.py` regenerate the original figures and summary values.
 
 `results/pairing.csv` stores the 500 paired point-cloud draws at each of three scales. The examples used for Figure 1 are archived as `pairing_*.npz`. Each `results/runs/` archive contains the shared-start outputs from each solver and reference trajectories. Its companion JSON contains the config hash, fit time, and training-loss samples. Evaluation starts, target samples, and projections are in `results/evaluation.npz`. The recorded CPU and GPU environments are `results/benchmark_environment.json` and `results/training_environment.json`. Small floating-point differences can occur across devices and library builds.
 

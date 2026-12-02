@@ -13,7 +13,8 @@ import torch
 from torch import nn
 from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
-from flow import ROOT, assignment, config_hash, moons, read_config, write_json
+from flow import ROOT, assignment, config_hash, read_config, write_json
+from regimes import target_sampler
 
 
 class Velocity(nn.Sequential):
@@ -45,12 +46,13 @@ def fit(settings, seed, group, device):
     )
     updates = settings["updates"]
     batch = settings["optimizer_batch"]
+    sample_target = target_sampler(settings.get("target_kind", "moons"))
     losses = []
     assignment_seconds = 0.0
     started = time.perf_counter()
     for update in range(updates):
         source = rng.standard_normal((batch, 2), dtype=np.float32)
-        target = moons(rng, batch, settings["data_noise"]).astype(np.float32)
+        target = sample_target(rng, batch, settings["data_noise"]).astype(np.float32)
         times = rng.random((batch, 1), dtype=np.float32)
         if group > 1:
             before = time.perf_counter()
@@ -109,22 +111,42 @@ def solve(model, initial, method, steps, trajectory_points=0, device_output=Fals
     return points if device_output else points.cpu().numpy()
 
 
-def evaluation_inputs(settings, device):
-    rng = np.random.default_rng(settings["evaluation_seed"])
+def evaluation_inputs(settings, device, seed=None):
+    rng = np.random.default_rng(settings["evaluation_seed"] if seed is None else seed)
     count = settings["evaluation_points"]
     noise = settings["data_noise"]
+    sample_target = target_sampler(settings.get("target_kind", "moons"))
     initial = rng.standard_normal((count, 2), dtype=np.float32)
     angles = np.pi * np.arange(settings["projection_count"]) / settings["projection_count"]
     return torch.from_numpy(initial).to(device), {
         "initial": initial,
-        "target": moons(rng, count, noise),
-        "independent_target": moons(rng, count, noise),
+        "target": sample_target(rng, count, noise),
+        "independent_target": sample_target(rng, count, noise),
         "directions": np.stack((np.cos(angles), np.sin(angles))),
     }
 
 
+def evaluate_model(model, initial, settings):
+    saved = {}
+    for method, cost in (("euler", 1), ("midpoint", 2)):
+        for nfe in settings[f"{method}_nfe"]:
+            saved[f"{method}_{nfe}"] = solve(model, initial, method, nfe // cost)
+    steps = settings["reference_steps"]
+    saved["rk4_coarse"] = solve(model, initial, "rk4", steps)
+    saved["reference"], saved["paths"], saved["velocities"] = solve(
+        model, initial, "rk4", 2 * steps, settings["trajectory_points"]
+    )
+    if "audit_seed" in settings:
+        for key, values in list(saved.items()):
+            if key not in ("paths", "velocities"):
+                saved[key], saved[f"audit_{key}"] = np.split(values, 2)
+    return saved
+
+
 def run(config, output, device, save_weights=False):
     settings = config["experiment"]
+    if "audit_seed" in settings and settings["audit_seed"] == settings["evaluation_seed"]:
+        raise ValueError("Selection and audit seeds must differ.")
     results = output / "runs"
     results.mkdir(parents=True, exist_ok=True)
     fingerprint = config_hash(config)
@@ -148,6 +170,10 @@ def run(config, output, device, save_weights=False):
         write_json(environment_path, environment)
     initial, evaluation = evaluation_inputs(settings, device)
     np.savez_compressed(output / "evaluation.npz", **evaluation)
+    if "audit_seed" in settings:
+        audit_initial, audit = evaluation_inputs(settings, device, settings["audit_seed"])
+        np.savez_compressed(output / "audit_evaluation.npz", **audit)
+        initial = torch.cat((initial, audit_initial), dim=0)
     for seed in settings["seeds"]:
         for group in settings["group_sizes"]:
             stem = f"group{group}_seed{seed}"
@@ -162,15 +188,7 @@ def run(config, output, device, save_weights=False):
             print(f"Training {stem} on {device}", flush=True)
             model, stats = fit(settings, seed, group, device)
             start = time.perf_counter()
-            saved = {}
-            for method, cost in (("euler", 1), ("midpoint", 2)):
-                for nfe in settings[f"{method}_nfe"]:
-                    saved[f"{method}_{nfe}"] = solve(model, initial, method, nfe // cost)
-            steps = settings["reference_steps"]
-            saved["rk4_coarse"] = solve(model, initial, "rk4", steps)
-            saved["reference"], saved["paths"], saved["velocities"] = solve(
-                model, initial, "rk4", 2 * steps, settings["trajectory_points"]
-            )
+            saved = evaluate_model(model, initial, settings)
             temporary = archive.with_suffix(".tmp.npz")
             np.savez_compressed(temporary, **saved)
             temporary.replace(archive)
@@ -192,6 +210,16 @@ def run(config, output, device, save_weights=False):
             )
 
 
+def configure_device(name):
+    torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))
+    if name == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA is unavailable. Use a GPU allocation or select --device cpu.")
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.use_deterministic_algorithms(True)
+    return torch.device(name)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "config.json")
@@ -199,10 +227,8 @@ if __name__ == "__main__":
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--save-weights", action="store_true", help="Save EMA weights for timed inference.")
     args = parser.parse_args()
-    if args.device == "cuda" and not torch.cuda.is_available():
-        parser.error("CUDA is unavailable. Use a GPU allocation or select --device cpu.")
-    torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))
-    if args.device == "cuda":
-        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
-        torch.use_deterministic_algorithms(True)
-    run(read_config(args.config), args.output, torch.device(args.device), args.save_weights)
+    try:
+        device = configure_device(args.device)
+    except RuntimeError as error:
+        parser.error(str(error))
+    run(read_config(args.config), args.output, device, args.save_weights)

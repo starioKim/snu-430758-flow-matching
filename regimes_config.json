@@ -1,0 +1,10 @@
+{
+  "base_config": "config.json",
+  "audit_seed": 188069,
+  "conditions": [
+    {"name": "moons_002", "target_kind": "moons", "data_noise": 0.02},
+    {"name": "moons_012", "target_kind": "moons", "data_noise": 0.12},
+    {"name": "ring8_002", "target_kind": "ring8", "data_noise": 0.02},
+    {"name": "ring8_012", "target_kind": "ring8", "data_noise": 0.12}
+  ]
+}

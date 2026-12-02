@@ -1,0 +1,10 @@
+{
+  "config_hash": "f05d0daf6728973e5c0781424c8851d539d2fc5f7eec7790aca821b9723ee00c",
+  "python": "3.11.14",
+  "torch": "2.10.0+cu128",
+  "numpy": "2.1.3",
+  "scipy": "1.17.1",
+  "cuda": "12.8",
+  "device": "NVIDIA RTX A6000",
+  "slurm_job": "51657"
+}
