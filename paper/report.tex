@@ -16,16 +16,16 @@
 \maketitle
 
 \begin{abstract}
-Does a small optimal-transport (OT) group suffice for few-step flow matching? In a 500-draw reproduction on two moons, OT-16 captures 87.8\% of OT-64's pairing-cost reduction. Across five seeds, it captures 92.3\% of OT-64's gain in sliced Wasserstein distance at four Euler evaluations. With accurate integration the two OT models have nearly identical scores. On an A6000, the number of samples needed to recover OT-64's extra fit time varies by orders of magnitude with the quality target, batch size, and solver.
+On two moons, changing the numerical solver can nearly erase the sampling speed advantage of training with larger optimal-transport (OT) groups. On an A6000 at a mean sliced Wasserstein distance ceiling of 0.055, increasing the group size from 16 to 64 cuts Euler latency from 1.241 to 0.632\,ms per batch of 4,096. Switching OT-16 to explicit midpoint brings it to 0.643\,ms, while OT-64 takes 5.37\,s longer to fit. The larger group retains a substantial latency advantage at some stricter targets. In a 500-draw reproduction, OT-16 captures 87.8\% of OT-64's pairing-cost reduction from independent pairing, and across five trained seeds it captures 92.3\% of the quality gain at four Euler evaluations.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching trains a velocity field to move samples from noise to data \citep{lipman2023}. Each noise--data pair specifies a straight training path. When several paths are compatible with the same position and time, squared-error regression averages their velocities. The average can vary along a generated trajectory even though each training pair moves at constant velocity \citep{chun2026,pooladian2023}.
+A larger minibatch optimal-transport (OT) assignment adds work to training and can make the learned flow cheaper to sample. Whether the trade-off pays off depends on which solver and quality target we use. We vary the pairing group size within a fixed optimizer batch and solve the same trained fields with Euler, explicit midpoint, and a high-accuracy reference. This allows us to compare runtime at a common quality ceiling and to measure numerical endpoint error on the same trajectories.
 
-In Lecture 11, OT in groups of 16 gets close to the pairing cost of assigning all 64 points together on one two-moons draw \citep{chun2026}. We reproduce that comparison and test whether OT-16 captures most of the OT-64 gain at low Euler budgets. We also expect the sample-quality gap between the OT groups to shrink with more accurate integration.
+Flow matching trains a velocity field to move samples from noise to data \citep{lipman2023}. Each noise--data pair defines a straight training path. Squared-error regression averages the velocities of paths compatible with each position and time. The resulting velocity can vary along a generated trajectory even though each training pair moves at constant velocity \citep{chun2026,pooladian2023}. Minibatch OT has been used to straighten these flows \citep{pooladian2023,tong2024,boite2026}.
 
-Minibatch OT is established in flow matching \citep{pooladian2023,tong2024,boite2026}. Here we isolate the pairing group size inside a fixed optimizer batch and apply several solvers to each trained field. This lets us measure distribution quality and numerical endpoint error on the same example.
+Lecture 11 shows that on one two-moons draw, groups of 16 obtain a pairing cost close to assigning all 64 points together \citep{chun2026}. We reproduce that comparison and test whether OT-16 retains most of the OT-64 gain at low Euler budgets. We also expect the quality gap to shrink with more accurate integration.
 
 \section{Reproducing the pairing experiment}
 
@@ -67,7 +67,7 @@ For each pairing rule, we regress a velocity field $v_\theta$ onto the displacem
   \mathbb E_{(x_0,x_1),\,t}\big[\|v_\theta(t,x_t)-(x_1-x_0)\|_2^2\big],
   \quad t\sim\mathcal U[0,1].
 \end{equation}
-The endpoints are paired inside each update, while the optimizer batch stays fixed at 256. The three conditions share initialization, sampled endpoint arrays, and training times within each seed. The MLP takes the two coordinates and time as input and has three hidden layers of width 128 with SiLU activations. We use 6,500 Adam updates, a cosine learning-rate schedule from $10^{-3}$ to $10^{-4}$, and an exponential moving average of parameters with decay 0.995. The five seeds are 17, 29, 43, 61, and 89. There is no validation-based checkpoint selection.
+Each update pairs endpoints within a fixed optimizer batch of 256. Within each seed, the conditions share initialization, endpoint arrays, and sampled interpolation times. The MLP takes two coordinates and time, with three hidden layers of width 128 and SiLU activations. We use 6,500 Adam updates, cosine decay from $10^{-3}$ to $10^{-4}$, and parameter averaging with decay 0.995. The five seeds are 17, 29, 43, 61, and 89. Evaluation uses the final averaged weights.
 
 \paragraph{Sample quality and solver error.}
 We generate 4,096 points from common Gaussian starts. Sliced Wasserstein distance ($\mathrm{SW}_2$) is the root mean squared difference of sorted projections against a held-out target cloud along 128 equally spaced directions. Two independent target clouds give $\mathrm{SW}_2=0.0304$ for comparison. For solver error we measure endpoint RMSE against 256-step RK4 from the same starts. The 128- and 256-step RK4 outputs agree to within $1.1\times10^{-6}$ RMSE across all runs.
@@ -75,23 +75,35 @@ We generate 4,096 points from common Gaussian starts. Sliced Wasserstein distanc
 \paragraph{Comparison and uncertainty.}
 Euler uses 1--64 network evaluations (NFEs), with four as the primary budget. Explicit midpoint uses two evaluations per step. We bootstrap five paired seeds (20,000 resamples) and also repeat the comparison against 16 fresh target clouds.
 
-\paragraph{Timing.} We time GPU-resident batches of 1, 64 and 4,096 on one A6000, averaging the per-seed medians of five randomized blocks of 12 serial, synchronized calls. For each quality target we select the smallest qualifying Euler budget or the fastest qualifying solver. Break-even batches are the extra fit time divided by the latency saved per batch, rounded up.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/curves.pdf}
-  \caption{Euler sampling as the evaluation budget increases. Shading shows 95\% seed-bootstrap intervals. Dotted lines in (a) give the mean high-accuracy reference score of each field. Endpoint RMSE in (b) uses the same initial point and trained field for Euler and RK4. Both vertical axes are logarithmic.}
-  \label{fig:curves}
-\end{figure}
+\paragraph{Timing.} We time GPU-resident batches of 1, 64 and 4,096 on one A6000. We average per-seed medians from five shuffled blocks of 12 synchronized calls. At each mean $\mathrm{SW}_2$ ceiling we choose the smallest eligible Euler budget or fastest eligible configuration. Break-even batches are the extra fit time divided by the time saved per batch, rounded up.
 
 \section{Results}
 
+\paragraph{Solver choice changes the value of OT-64.}
+At $\mathrm{SW}_2\leq 0.055$ and batch 4,096, OT-64 needs two Euler evaluations (0.632\,ms) and OT-16 needs four (1.241\,ms). A single midpoint step uses two evaluations and gets OT-16 below the ceiling in 0.643\,ms. At 0.045, OT-64 still takes about half as long as OT-16 with both solvers available (0.641 versus 1.257\,ms). At 0.040, both use two midpoint steps (Figure~\ref{fig:latency}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/latency.pdf}
+  \caption{(a) Latency at each quality ceiling. Solid lines restrict the choice to Euler. Dotted lines allow either solver. (b) With Euler, samples needed for OT-64 to recover its extra fit time over OT-16, with seed-bootstrap bands.}
+  \label{fig:latency}
+\end{figure}
+
+OT-64 adds 5.37\,s per fit. At the 0.055 ceiling with Euler, the estimated break-even counts are 12,100, 566,000 and 36.1 million samples for batches of 1, 64 and 4,096. At batch 4,096, allowing midpoint leaves a gap of about 0.01\,ms per batch. A break-even count based on such a small difference is sensitive to the timing environment.
+
 \paragraph{Groups of 16 recover most of the few-step improvement.}
-At four Euler evaluations, mean $\mathrm{SW}_2$ is 0.1918, 0.0539 and 0.0424 (Figure~\ref{fig:curves}). OT-16 captures 92.3\% of the OT-64 gain (paired 95\% interval $[91.6,92.9]\%$). The OT-16 minus OT-64 difference remains 0.0115 [$0.0108,0.0123$].
+At four Euler evaluations, mean $\mathrm{SW}_2$ is 0.1918, 0.0539 and 0.0424 for independent pairing, OT-16 and OT-64 (Figure~\ref{fig:curves}). OT-16 captures 92.3\% of the improvement from independent pairing to OT-64 (paired 95\% interval $[91.6,92.9]\%$). The OT-16 minus OT-64 difference is 0.0115 [$0.0108,0.0123$].
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/curves.pdf}
+  \caption{Euler sampling as the evaluation budget increases. Shading shows 95\% seed-bootstrap intervals. Dotted lines in (a) give mean reference scores. Endpoint RMSE in (b) compares Euler and RK4 on the same initial points and learned field. Both vertical axes are logarithmic.}
+  \label{fig:curves}
+\end{figure}
 
 \begin{table}[t]
   \centering
-  \caption{Mean over five seeds. Euler and midpoint each use four function evaluations. Reference uses 256 RK4 steps. Assignment time is included in the end-to-end fit time.}
+  \caption{Mean over five seeds. Euler and midpoint each use four function evaluations. The reference uses 256 RK4 steps.}
   \label{tab:results}
   \begin{tabular}{lrrr}
   \toprule
@@ -102,15 +114,13 @@ At four Euler evaluations, mean $\mathrm{SW}_2$ is 0.1918, 0.0539 and 0.0424 (Fi
   Reference $\mathrm{SW}_2$ & 0.0443 & 0.0371 & 0.0371 \\
   Euler endpoint RMSE & 0.2670 & 0.0576 & 0.0356 \\
   Midpoint endpoint RMSE & 0.1317 & 0.0479 & 0.0318 \\
-  Assignment time / fit (s) & 0.00 & 1.54 & 6.83 \\
-  End-to-end fit time (s) & 8.68 & 10.31 & 15.68 \\
   \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.79\linewidth]{figures/samples.pdf}
+  \includegraphics[width=0.75\linewidth]{figures/samples.pdf}
   \caption{First preset seed, with identical Gaussian starts. The gray target shows how four Euler evaluations thicken the moons for independent pairing.}
   \label{fig:samples}
 \end{figure}
@@ -118,24 +128,14 @@ At four Euler evaluations, mean $\mathrm{SW}_2$ is 0.1918, 0.0539 and 0.0424 (Fi
 \paragraph{The learned fields differ most under coarse integration.}
 The independent-to-OT-64 quality gap falls from 0.1494 with four Euler evaluations to 0.0072 with RK4, a 95\% reduction. Under RK4 the OT-16 minus OT-64 difference is near zero (95\% interval $[-0.0005,0.0008]$). Paired endpoint RMSE also drops with OT (Table~\ref{tab:results}). Figure~\ref{fig:samples} shows how coarse integration thickens the independently paired model's moons.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.94\linewidth]{figures/latency.pdf}
-  \caption{(a) Matched-quality latency. Solid lines use Euler and dotted lines allow either solver. (b) Samples needed for OT-64 to recover its extra fit time over OT-16, with Euler seed-bootstrap bands. The dotted curve has no break-even at 0.040 because both OT sizes select midpoint-4.}
-  \label{fig:latency}
-\end{figure}
-
 \paragraph{The solver ablation distinguishes distribution and endpoint accuracy.}
 At four evaluations, midpoint narrows the independent-to-OT-64 quality gap to 0.0366. On the primary target sample it slightly reverses the OT-16 versus OT-64 distribution ranking, even though OT-64 still has lower endpoint RMSE. The midpoint ordering changes with the target sample, while the Euler OT-64 advantage holds on all 16 alternatives. Distribution scores alone can hide errors in individual endpoints.
 
 The RMS deviation of instantaneous velocity from its trajectory mean is 0.781, 0.158 and 0.091, respectively, across 128 RK4 trajectories per fit. This captures changes of speed as well as direction.
 
-\paragraph{When the larger assignment pays off.}
-OT-64 adds 5.37\,s per fit. At $\mathrm{SW}_2\leq 0.055$, OT-16 and OT-64 need four and two Euler evaluations, respectively. Break-even is about 12,100, 566,000 and 36.1 million samples for batches of 1, 64 and 4,096 (Figure~\ref{fig:latency}). At batch 4,096 Euler takes 1.241 versus 0.632\,ms. Midpoint makes OT-16 nearly as fast at 0.643\,ms. Extrapolating the remaining 0.01\,ms difference moves the break-even above two billion samples.
-
 \section{Conclusion and limitations}
 
-OT-16 offers most of the four-step gain with less training overhead. The timing trade-off depends on the solver and batch size. The counts extrapolate warmed-up measurements from one GPU and a small two-dimensional model; small latency differences may vary by system. The repository archives weights, raw timings and figure commands.
+Choose the solver and OT group size together at the desired quality. At the 0.055 ceiling, OT-16 with midpoint gives most of OT-64's latency gain with less fit time. A stricter ceiling can favor OT-64. Break-even estimates extrapolate from warmed-up timings on one GPU and one two-dimensional task. The repository archives weights, raw timings, and figure commands.
 
 \paragraph{Generative AI use.}
 OpenAI Codex helped design the experiment, wrote and ran the code, and drafted and typeset the report. The archived runs and scripts generate the reported results.

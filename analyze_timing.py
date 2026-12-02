@@ -118,13 +118,16 @@ def plot_timing(config, summary, path):
         estimates = np.array([p.get("samples", np.nan) for p in points])
         bounds = np.array([p.get("sample_ci", (np.nan, np.nan)) for p in points])
         right.plot(thresholds, estimates, marker=SIZE_MARKERS[size], markersize=3.3, lw=1.05,
-                   color=color, label=f"Batch {size:,}")
+                   color=color)
         right.fill_between(thresholds, bounds[:, 0], bounds[:, 1], color=color, alpha=0.13)
-    either = [row["break_even"].get("samples", np.nan) for row in modes["either"] if row["batch"] == largest]
-    right.plot(thresholds, either, ":", marker="D", markersize=2.8, lw=1.05,
-               color=COLORS[64], label=f"Batch {largest:,}, either")
-    right.set(title="(b) OT-64 break-even", ylabel="Samples generated", yscale="log")
-    right.legend(frameon=False, fontsize=6)
+        last = np.flatnonzero(np.isfinite(estimates))
+        if last.size:
+            index = last[-1]
+            right.annotate(f"Batch {size:,}", (thresholds[index], estimates[index]),
+                           xytext=(4, 0), textcoords="offset points", va="center",
+                           fontsize=6, color=color)
+    right.set(title="(b) OT-64 break-even with Euler", ylabel="Samples generated", yscale="log")
+    right.set_xlim(thresholds[0] - 0.003, thresholds[-1] + 0.025)
     for axis in (left, right):
         axis.set(xlabel=r"Maximum acceptable $\mathrm{SW}_2$")
         axis.set_xticks([0.04, 0.055, 0.08, 0.10])

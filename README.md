@@ -16,11 +16,11 @@ The repository includes the EMA weights and evaluation outputs for all 15 traine
 | Report figure | Command |
 | --- | --- |
 | 1. Pairings | `python analyze.py --figure pairing` |
-| 2. Euler evaluation curves | `python analyze.py --figure curves` |
-| 3. Generated samples | `python analyze.py --figure samples` |
-| 4. Matched-quality inference latency | `python analyze_timing.py` |
+| 2. Matched-quality inference latency | `python analyze_timing.py` |
+| 3. Euler evaluation curves | `python analyze.py --figure curves` |
+| 4. Generated samples | `python analyze.py --figure samples` |
 
-Run `python analyze.py` to regenerate Figures 1–3, the supplementary trajectory/solver figure, and `results/summary.json`. Run `python analyze_timing.py` to regenerate Figure 4 and `results/latency_summary.json`.
+Run `python analyze.py` to regenerate Figures 1, 3, and 4, the supplementary trajectory/solver figure, and `results/summary.json`. Run `python analyze_timing.py` to regenerate Figure 2 and `results/latency_summary.json`.
 
 To reproduce the runs in a fresh directory:
 
