@@ -1,0 +1,18 @@
+{
+  "dimension": 64,
+  "changes_sorted_minus_gather": {
+    "velocity": {
+      "sw2": -1.1984968989464662e-09,
+      "nn_radius_w1": -2.7551626535782248e-09,
+      "class_tv": 0.0,
+      "sample_above_selection_p95": 0.0
+    },
+    "global": {
+      "sw2": -2.047229066826084e-09,
+      "nn_radius_w1": -2.7551626535782248e-09,
+      "class_tv": 0.0,
+      "sample_above_selection_p95": 0.0
+    }
+  },
+  "source_job": "51962"
+}

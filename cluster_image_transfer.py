@@ -1,4 +1,4 @@
-"""Train-only density selection and cluster-local flow on Digits or MNIST."""
+"""Train-only density selection and cluster-local flow on Digits, MNIST or Fashion-MNIST."""
 
 import argparse
 import hashlib
@@ -48,10 +48,18 @@ def save_arrays(path, **arrays):
     temporary.replace(path)
 
 
+def verify_official_domain(config, dataset, folder):
+    digest, source, _ = mnist.dataset_identity(dataset)
+    identity = (config.get("dataset_kind", "mnist"), config.get("dataset_sha256"), config.get("source_url"),
+                config.get("official_test_separate"))
+    if identity != (dataset, digest, source, True):
+        raise ValueError(f"{folder} is not an archive of the official {dataset} train/test protocol.")
+
+
 def read_baselines(args):
-    defaults = "digits_split2" if args.dataset == "digits" else (
-        "mnist_confirm" if args.mnist_complement else "mnist"
-    )
+    defaults = {"digits": "digits_split2", "mnist": "mnist_confirm" if args.mnist_complement else "mnist",
+                "fashion": "fashion_confirm_cpu"}[args.dataset]
+    official = args.dataset != "digits"
     folders = {
         "velocity": args.velocity_baseline or BASE / f"{defaults}_velocity",
         "global": args.global_baseline or BASE / f"{defaults}_global",
@@ -68,22 +76,28 @@ def read_baselines(args):
         protocol = config if protocol is None else protocol
         seeds = set(config["seeds"])
         shared_seeds = seeds if shared_seeds is None else shared_seeds.intersection(seeds)
-        if args.dataset == "mnist":
+        if official:
+            verify_official_domain(config, args.dataset, folder)
             exclusions[name] = mnist.read_exclusion(folder, config)
     seeds = protocol["seeds"] if args.seeds is None else args.seeds
     if not set(seeds).issubset(shared_seeds) or len(set(seeds)) != len(seeds):
         raise ValueError("Use unique seeds from the existing paired archives.")
     archived = SimpleNamespace(**protocol)
-    if args.dataset == "mnist":
+    if official:
         excluded = exclusions["velocity"]
         if not np.array_equal(excluded, exclusions["global"]):
             raise ValueError("Velocity and global archives exclude different official test images.")
-        if args.mnist_complement and not len(excluded):
+        if (args.mnist_complement or args.dataset == "fashion") and not len(excluded):
             raise ValueError("A confirmation run requires baseline archives with a frozen exclusion list.")
         if len(excluded):
-            previous_ids = mnist.prior_audit_indices(args.old_mnist_split)
+            earlier = args.old_fashion_split if args.dataset == "fashion" else args.old_mnist_split
+            earlier_protocol = earlier.with_name("protocol.json")
+            if args.dataset == "fashion" or earlier_protocol.is_file():
+                verify_official_domain(read_config(earlier_protocol), args.dataset, earlier.parent)
+            previous_ids = mnist.prior_audit_indices(earlier)
             if not np.array_equal(excluded, previous_ids):
                 raise ValueError("Frozen exclusions differ from the earlier official audit cloud IDs.")
+            archived.earlier_audit_split = earlier
         eligible = mnist._TEST_COUNT - len(excluded)
         expected = min(archived.audit_limit or eligible, eligible)
         if expected != archived.split_sizes["audit"]:
@@ -117,13 +131,14 @@ def training_data(args, protocol, directions):
         train_indices = {key: value for key, value in indices.items() if key != "audit"}
         return train, raw, dataset, selection, train_indices, audit
 
-    digest = mnist.acquire(args.mnist_data)
+    protocol.dataset = args.fashion_data if args.dataset == "fashion" else args.mnist_data
+    protocol.dataset_kind = args.dataset
+    digest, _, _ = mnist.acquire_official(protocol.dataset, protocol.dataset_kind)
     if digest != protocol.dataset_sha256:
-        raise ValueError("MNIST archive does not match the original dataset hash.")
-    protocol.dataset = args.mnist_data
+        raise ValueError("Verified dataset does not match the archived baseline dataset hash.")
     pca, scale, train, metrics, selection_pool, indices = mnist.prepare_training(protocol)
-    with np.load(protocol.dataset, allow_pickle=False) as archive:
-        raw = mnist.flatten(archive["x_train"][indices["train"]])
+    pixels, _ = mnist.load_partition(protocol.dataset, protocol.dataset_kind, "train")
+    raw = mnist.flatten(pixels[indices["train"]])
     selection = mnist.prepare_clouds(selection_pool, metrics, directions, "selection", protocol)
     train_indices = {**indices, "selection_cloud_indices": selection[2]}
 
@@ -174,7 +189,7 @@ def inner_features(raw, args, protocol, indices):
     val, fit = partition[:count], partition[count:]
     if count < 2 or len(fit) <= max(max(args.k_values), protocol.components):
         raise ValueError("The inner density split is too small for the requested K and PCA grid.")
-    randomized = args.dataset == "mnist"
+    randomized = args.dataset != "digits"
     model = PCA(n_components=protocol.components, svd_solver="randomized" if randomized else "full",
                 random_state=args.inner_seed)
     x = model.fit_transform(raw[fit])
@@ -352,6 +367,8 @@ def prior_state(prior):
 def restore(path, protocol, args, device):
     states = torch.load(path, weights_only=True, map_location="cpu")
     mixture = {name: ClusterPrior(**fields).to(device) for name, fields in states["priors"].items()}
+    for prior in mixture.values():
+        prior.sort_by_prototype = getattr(args, "sort_by_prototype", False)
     winner = states["winner"]
     k = len(mixture[winner].probabilities)
     model = LocalField(protocol.components, k, args.embedding, protocol.width, protocol.depth).to(device).eval()
@@ -478,7 +495,7 @@ def run(args, device):
     folders, protocol, seeds = read_baselines(args)
     excluded = getattr(protocol, "audit_exclusion", np.empty(0, dtype=np.int64))
     exclusion_sha = getattr(protocol, "audit_exclusion_sha256", None)
-    default_name = "mnist_confirm_cluster" if len(excluded) else f"{args.dataset}_cluster"
+    default_name = f"{args.dataset}_confirm_cluster" if len(excluded) else f"{args.dataset}_cluster"
     args.output = args.output or BASE / default_name
     if any(folder.resolve() == args.output.resolve() for folder in folders.values()):
         raise ValueError("Cluster output must be separate from the original baseline archives.")
@@ -582,7 +599,7 @@ def run(args, device):
         "audit_inputs_sha256": archive_sha(args.output / "audit_inputs.npz"),
         "starts_sha256": {"selection": selection_sha, "audit": audit_sha},
         "audit_exclusion_sha256": exclusion_sha, "excluded_official_test_count": len(excluded),
-        "earlier_audit_split_archive_sha256": archive_sha(args.old_mnist_split) if len(excluded) else None,
+        "earlier_audit_split_archive_sha256": archive_sha(protocol.earlier_audit_split) if len(excluded) else None,
         "baseline_archive_sha256": {
             name: {field: archive_sha(folder / field) for field in ("protocol.json", "split_indices.npz")}
             for name, folder in folders.items()
@@ -599,16 +616,22 @@ def run(args, device):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", choices=("digits", "mnist"), default="digits")
+    parser.add_argument("--dataset", choices=("digits", "mnist", "fashion"), default="digits")
     parser.add_argument("--mnist-data", type=Path, default=BASE / "datasets" / "mnist.npz")
+    parser.add_argument("--fashion-data", type=Path, default=BASE / "datasets" / "fashion_mnist",
+                        help="Cache for the official Fashion-MNIST gzip archives.")
     parser.add_argument("--mnist-complement", action="store_true",
                         help="Require matching frozen official test exclusions in both MNIST baselines.")
     parser.add_argument("--old-mnist-split", type=Path, default=BASE / "mnist_velocity" / "split_indices.npz",
                         help="Earlier official test audit cloud archive defining the exclusion set.")
+    parser.add_argument("--old-fashion-split", type=Path, default=BASE / "fashion_velocity" / "split_indices.npz",
+                        help="Earlier Fashion-MNIST audit cloud archive defining the required exclusions.")
     parser.add_argument("--velocity-baseline", type=Path)
     parser.add_argument("--global-baseline", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--sort-by-prototype", action="store_true",
+                        help="Group exact CPU local affine maps by prototype at batches of 1,024 and up.")
     parser.add_argument("--group", type=int, choices=(16, 64), default=16)
     parser.add_argument("--seeds", type=int, nargs="+")
     parser.add_argument("--updates", type=int, help="Use the original neural update count unless explicitly overridden.")
@@ -626,6 +649,8 @@ def parse_args():
     args = parser.parse_args()
     if args.mnist_complement and args.dataset != "mnist":
         parser.error("--mnist-complement requires --dataset mnist.")
+    if args.sort_by_prototype and args.device != "cpu":
+        parser.error("--sort-by-prototype is a CPU backend.")
     args.k_values = sorted(set(args.k_values))
     if (min(args.k_values) < 2 or not 0 < args.inner_fraction < 0.5 or not np.isfinite(args.ridge)
             or args.ridge <= 0 or min(args.kmeans_restarts, args.minibatch_threshold, args.embedding,

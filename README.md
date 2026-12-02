@@ -79,6 +79,15 @@ python overnight_time.py --device cuda --root overnight/confirm --confirm --sele
 - [Local endpoint corrections](results/overnight/mnist_postsolve/confirmation/summary.json) compare trace-only, full covariance, and an optional coordinate-quantile correction at two calls to the frozen field. `python mnist_postsolve.py --help` lists the replay options for a specified velocity and global checkpoint archive.
 - [Matched training time](results/overnight/mnist/compute_matched_velocity.json) compares the 6,500-step endpoint objective with 10,800 ordinary velocity updates, selected from a prior timing ratio. `python compare_mnist_compute.py --plan` reproduces the update calculation.
 - [The full Gaussian mixture fit](results/overnight/cluster_transfer/mnist_em/summary.json) starts EM at the same fitted full-covariance affine prior and keeps its selected component count. Use `python mnist_gmm_control.py` after the complement prior fit.
+- [The Fashion-MNIST confirmation](results/overnight/fashion/gradient_confirmation.json) repeats the gradient cap and projection on five fresh fits and official test images outside the first audit. The loader uses pinned [Fashion-MNIST release](https://github.com/zalandoresearch/fashion-mnist) checksums.
+- [Exact sorted CPU correction timings](results/overnight/mnist_postsolve/exact_cpu_timing.json) compare implementations on the same frozen models. `python mnist_postsolve.py --device cpu --sort-by-prototype` uses the sorted implementation for batches of at least 1,024.
+- [Affine mixture CPU timing](results/overnight/cluster_transfer/exact_cpu_timing.json) verifies the same CPU batching change on frozen priors. Recompute after both MNIST cluster fits with `python benchmark_cluster_cpu.py`.
+
+The complement fit uses the array's seven preset objectives. Run this after the original Fashion-MNIST sweep has written `reproduction/overnight/fashion_velocity/split_indices.npz`.
+
+```bash
+sbatch --wait --array=0-6%3 overnight_mnist_cpu.slurm fashion fashion_confirm_cpu --seeds 349 367 389 401 419 --generation-seed 881351 --audit-repeats 3 --audit-exclude-split reproduction/overnight/fashion_velocity/split_indices.npz
+```
 
 ## Run the project
 

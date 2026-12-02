@@ -28,6 +28,7 @@ from mnist_transfer import (
     starts_digest,
 )
 from overnight_evaluation import bootstrap_weights, summarize
+from prototype_affine import SORTED_BATCH_MINIMUM, sorted_affine
 from train import configure_device, synchronize
 
 
@@ -76,6 +77,7 @@ def nearest(points, centers):
 class EndpointCorrection(nn.Module):
     def __init__(self, source_mean, target_mean, mapping, centers=None):
         super().__init__()
+        self.sort_by_prototype = False
         self.register_buffer("source_mean", torch.as_tensor(source_mean, dtype=torch.float32))
         self.register_buffer("target_mean", torch.as_tensor(target_mean, dtype=torch.float32))
         self.register_buffer("mapping", torch.as_tensor(mapping, dtype=torch.float32))
@@ -91,6 +93,9 @@ class EndpointCorrection(nn.Module):
         return (2 * (endpoints @ self.centers.T) - self.center_norms).argmax(dim=1)
 
     def apply_local(self, endpoints, route):
+        if (self.sort_by_prototype and self.mapping.ndim == 3 and endpoints.device.type == "cpu"
+                and len(endpoints) >= SORTED_BATCH_MINIMUM):
+            return sorted_affine(endpoints, route, self.mapping, self.target_mean, self.source_mean)
         centered = endpoints - self.source_mean[route]
         if self.mapping.ndim == 1:
             return centered * self.mapping[route, None] + self.target_mean[route]
@@ -412,6 +417,9 @@ def run(args):
                     maps["local_bures"], source_covariances, calibration["cells"], rank_specs, device,
                 )
                 maps.update(rank_maps)
+            if getattr(args, "sort_by_prototype", False):
+                maps["local_bures"].sort_by_prototype = True
+                calibration["cpu_sorted_affine_minimum_batch"] = SORTED_BATCH_MINIMUM
             calibration.update(query_seconds=query_seconds, prototype_fit_seconds=prior_seconds,
                                teacher_sha256=sha256(checkpoint),
                                calibration_latent_sha256=hashlib.sha256(z.tobytes()).hexdigest())
@@ -534,6 +542,8 @@ def parse_args(argv=None):
                         help="Enable bounded quantile refinement after the same local Bures map.")
     parser.add_argument("--include-low-rank", action="store_true",
                         help="Compare fixed-strength spectral and covariance-weighted Bures residual factors.")
+    parser.add_argument("--sort-by-prototype", action="store_true",
+                        help="Group exact CPU local affine maps by prototype at batches of 1,024 and up.")
     args = parser.parse_args(argv)
     sizes = (args.prototypes, args.calibration_points, args.draws)
     if min(sizes) < 2 or args.timing_repetitions < 0:
@@ -542,6 +552,8 @@ def parse_args(argv=None):
         parser.error("Use shrinkage in [0,1) and finite nonnegative SW₂ slack.")
     if args.seeds is not None and (len(args.seeds) < 2 or len(args.seeds) != len(set(args.seeds))):
         parser.error("Use at least two distinct paired training seeds.")
+    if args.sort_by_prototype and args.device != "cpu":
+        parser.error("--sort-by-prototype is a CPU backend.")
     if args.dataset is None:
         artifact = "mnist.npz" if args.dataset_kind == "mnist" else "fashion_mnist"
         args.dataset = base / "datasets" / artifact

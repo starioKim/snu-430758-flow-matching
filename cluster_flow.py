@@ -14,6 +14,7 @@ from torch.nn.functional import one_hot
 from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
 from flow import ROOT, assignment, config_hash, write_json
+from prototype_affine import SORTED_BATCH_MINIMUM, sorted_affine
 from regimes import regime_configs, target_sampler
 from terminal_transport import read_starts, write_candidate
 from train import configure_device, solve, synchronize
@@ -29,6 +30,7 @@ class ClusterPrior(nn.Module):
 
     def __init__(self, probabilities, means, factors):
         super().__init__()
+        self.sort_by_prototype = False
         self.register_buffer("probabilities", torch.as_tensor(probabilities, dtype=torch.float64))
         self.register_buffer("means", torch.as_tensor(means, dtype=torch.float32))
         self.register_buffer("factors", torch.as_tensor(factors, dtype=torch.float32))
@@ -45,6 +47,9 @@ class ClusterPrior(nn.Module):
         return torch.cat((first[:, None], starts[:, 1:]), dim=1), clusters
 
     def decode(self, whitened, clusters):
+        if (self.sort_by_prototype and whitened.device.type == "cpu"
+                and len(whitened) >= SORTED_BATCH_MINIMUM):
+            return sorted_affine(whitened, clusters, self.factors.to(whitened.dtype), self.means.to(whitened.dtype))
         factors = self.factors[clusters].to(whitened.dtype)
         return self.means[clusters].to(whitened.dtype) + torch.bmm(factors, whitened.unsqueeze(2)).squeeze(2)
 
