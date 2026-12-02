@@ -11,6 +11,7 @@ from overnight_evaluation import (
     cloud_metrics,
     confirm_index,
     resampled,
+    select_regimes,
     summarize,
     targets_for,
 )
@@ -69,9 +70,9 @@ def gap_change(coarse, fine, weights):
                      np.abs(resampled(fine, weights)) - np.abs(resampled(coarse, weights)))
 
 
-def audit(root, protocol, draws, seed):
+def audit(root, protocol, draws, seed, requested=None):
     reports = {}
-    for regime in protocol["regimes"]:
+    for regime in select_regimes(protocol, requested):
         name = regime["name"]
         target = targets_for(root, regime, "audit")
         weights = bootstrap_weights(len(regime["training_seeds"]), len(target["targets"]),
@@ -116,6 +117,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "results/overnight/coupling_solver_audit.json")
     parser.add_argument("--bootstrap-draws", type=int, default=10_000)
     parser.add_argument("--bootstrap-seed", type=int, default=273901)
+    parser.add_argument("--regimes", nargs="+", help="Restrict the fixed comparisons to listed prepared regimes.")
     args = parser.parse_args()
     discovery = read_config(args.root / "index.json")
     confirmation = read_config(args.confirm / "index.json")
@@ -123,8 +125,8 @@ def main():
     write_json(args.output, {
         "bootstrap_draws": args.bootstrap_draws,
         "bootstrap_seed": args.bootstrap_seed,
-        "discovery": audit(args.root, discovery, args.bootstrap_draws, args.bootstrap_seed),
-        "confirmation": audit(args.confirm, confirmation, args.bootstrap_draws, args.bootstrap_seed),
+        "discovery": audit(args.root, discovery, args.bootstrap_draws, args.bootstrap_seed, args.regimes),
+        "confirmation": audit(args.confirm, confirmation, args.bootstrap_draws, args.bootstrap_seed, args.regimes),
     })
 
 

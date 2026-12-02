@@ -92,6 +92,11 @@ def measure(model, points, names, edges, device, repetitions):
 
 
 def run(args, device):
+    settings = [entry for entry in schedules(args.reference_steps)
+                if (not args.settings or entry[0] in args.settings)
+                and (not args.max_nfe or entry[1] <= args.max_nfe or entry[1] == 4 * args.reference_steps)]
+    if args.settings and set(args.settings) != {entry[0] for entry in settings}:
+        raise ValueError("Requested settings must appear in the selected budgets and solver schedules.")
     for regime in args.regimes:
         starts = args.data / regime / "starts.npz"
         start_hash = hashlib.sha256(starts.read_bytes()).hexdigest()
@@ -103,9 +108,7 @@ def run(args, device):
         for seed in args.seeds:
             for group in args.groups:
                 model, teacher = open_teacher(args.teachers / regime, group, seed, device)
-                for setting, nfe, names, edges in schedules(args.reference_steps):
-                    if args.max_nfe and nfe > args.max_nfe and nfe != 4 * args.reference_steps:
-                        continue
+                for setting, nfe, names, edges in settings:
                     identifier = f"fm_{group}_{setting}"
                     archive = args.output / identifier / regime / f"seed{seed}.npz"
                     meta = archive.with_suffix(".json")
@@ -154,6 +157,7 @@ if __name__ == "__main__":
     parser.add_argument("--seeds", nargs="+", type=int, default=[17, 29, 43, 61, 89])
     parser.add_argument("--reference-steps", type=int, default=128)
     parser.add_argument("--max-nfe", type=int, default=8, help="Maximum finite budget, plus the RK4 reference.")
+    parser.add_argument("--settings", nargs="+", help="Sample only named settings such as euler_4 or rk4_512.")
     parser.add_argument("--eval-batch", type=int, default=16_384)
     parser.add_argument("--timing-repetitions", type=int, default=5)
     args = parser.parse_args()

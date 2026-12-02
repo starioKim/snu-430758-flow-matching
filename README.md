@@ -98,13 +98,29 @@ The [decoded-image audits](results/overnight/decoded_features/) compare the froz
 
 The [residual completion tests](results/overnight/pixel_completion/) keep the same retained latent samples and add a train-only pixel residual in the orthogonal PCA complement. The local conditional mean improves both CNN-feature metrics against raw images on MNIST and Fashion-MNIST under both evaluators. Global residual noise lowers pixel sliced Wasserstein distance while worsening both CNN-feature metrics. The audit records clipping-induced shifts in the retained PCA scores.
 
+The [decoded generator comparison](results/overnight/decoded_features/) adds a 784D pixel-space flow with the same OT group, network width, and update count. At two calls, it has higher CNN-feature errors than the 32D flow on both datasets. Raising the solver to 128 calls improves the frozen pixel field and leaves a substantial gap. The [solver figure](results/overnight/direct_pixel/solver_comparison.pdf) shows both frozen CNNs. Fitting a nonlinear residual flow slightly improves the fitted local Gaussian in most contrasts. Its two-call samples have higher errors than the zero-call local conditional mean under both CNNs. The [matched latency measurement](results/overnight/decoded_end_to_end_timing/) includes routing and decoding from pregenerated Gaussian noise through clipped pixels at batch sizes 1, 32, and 1,024.
+
+The [coverage audit](results/overnight/pixel_completion/) compares real-to-generated and generated-to-real nearest distances using equally sized banks. Local mean improves both directions relative to PCA-only and local Gaussian. Class-matched coverage improves by 3.8–5.3 percentage points over PCA-only and remains 7.3–15.4 points below independent real banks. These intervals describe reweighting of the fixed three clouds and their shared real controls.
+
 ```bash
 kind=fashion
 python mnist_decoded_features.py --dataset-kind "$kind" --image-sw2
+python mnist_decoded_features.py --dataset-kind "$kind" --image-sw2 --cnn-seed 712117 --output "reproduction/overnight/${kind}_decoded_features_second"
 python pixel_completion.py --dataset "$kind" --output "reproduction/overnight/${kind}_pixel_completion"
 python evaluate_pixel_completion.py --dataset-kind "$kind" --completion "reproduction/overnight/${kind}_pixel_completion"
 python plot_pixel_completion.py --replot results/overnight/pixel_completion/fixed_examples.npz
+python direct_pixel_transfer.py --dataset-kind "$kind" --device cpu
+python direct_pixel_transfer.py --dataset-kind "$kind" --device cpu --replay-from "reproduction/overnight/${kind}_direct_pixel_velocity"
+python direct_pixel_solver_audit.py --dataset-kind "$kind"
+python plot_direct_pixel_solver.py
+python residual_pixel_flow.py --dataset "$kind" --output "reproduction/overnight/${kind}_residual_pixel_flow"
+python evaluate_pixel_completion.py --dataset-kind "$kind" --completion "reproduction/overnight/${kind}_residual_pixel_flow" --output "reproduction/overnight/${kind}_residual_flow_features.json"
+python audit_completion_coverage.py --dataset-kind "$kind" --residual-flow
 ```
+
+### Curved local components
+
+The [quadratic chart study](results/overnight/quadratic_chart/) fits a curved conditional normal mean within each cluster, with zero neural evaluations. At eight components, the chart cuts thin-moon width error from .969 to .182. Sixteen affine components still score better. The quadratic component cannot separate nearby branches assigned to the same cell. Recompute the five-regime study after preparing `overnight/confirm` with `python quadratic_chart_audit.py --threads 2`.
 
 ## Run the project
 

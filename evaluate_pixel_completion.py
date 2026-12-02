@@ -17,6 +17,7 @@ from mnist_decoded_features import (
 )
 from overnight_evaluation import bootstrap_weights, summarize
 from pixel_completion import METHODS, PixelCompletion
+from residual_pixel_flow import ALL_METHODS, FLOW_CALLS, decode_method, load_velocity
 
 
 def check_equal(actual, expected, message):
@@ -43,9 +44,13 @@ def read_sources(args):
         doc["dataset_sha256"] != dataset_sha for doc in (fit, cnn, frozen)
     ):
         raise ValueError("Archives do not use the same official image dataset.")
+    flow_protocol = fit.get("residual_flow")
+    methods = ALL_METHODS if flow_protocol is not None else METHODS
+    if (flow_protocol is not None and flow_protocol["network_calls"] != FLOW_CALLS):
+        raise ValueError("Residual velocity call counts differ from the fixed sampler budgets.")
     if len(set(fit["seeds"])) != len(fit["seeds"]) or not fit["seeds"] or (
         fit["seeds"] != export["seeds"] or not set(fit["seeds"]).issubset(cnn["seeds"])
-        or tuple(export["methods"]) != METHODS
+        or tuple(export["methods"]) != methods
     ):
         raise ValueError("Decoder arms or seeds do not match the frozen specification.")
     selection_path, audit_path = [args.cluster / f"{split}_inputs.npz" for split in ("selection", "audit")]
@@ -77,13 +82,16 @@ def read_sources(args):
                            or fit["shared_basis"]["train_images"] != len(train)
                            or fit["fit_train_image_ids_sha256"] != array_digest(train)):
         raise ValueError("The full audit requires all frozen seeds, all cloud rows and only the complete train pool.")
+    if (flow_protocol is not None and not args.smoke and (flow_protocol["training_images"] != len(train)
+            or flow_protocol["training_image_ids_sha256"] != array_digest(train))):
+        raise ValueError("The full residual velocity audit requires the complete frozen train pool.")
     for seed in fit["seeds"]:
         key = str(seed)
         if fit["by_seed"][key]["cluster_weights_sha256"] != cnn["cluster_weight_sha256"][key] or (
             fit["by_seed"][key]["family"] != cluster["choices_by_seed"][key]["winner"]
         ):
             raise ValueError("Decoder did not use the same density-selected latent prior as the frozen CNN audit.")
-    return fit, cnn, frozen, audit, anchors, ids, starts.reshape(*ids.shape, -1)
+    return fit, cnn, frozen, audit, anchors, ids, starts.reshape(*ids.shape, -1), methods
 
 
 def load_frozen_cnn(args, lock, anchors):
@@ -114,7 +122,7 @@ def load_frozen_cnn(args, lock, anchors):
 
 
 @torch.inference_mode()
-def verify_and_replay(args, seed, fit, audit, canonical_ids, canonical_starts, pca):
+def verify_and_replay(args, seed, fit, audit, canonical_ids, canonical_starts, pca, methods=METHODS):
     key = str(seed)
     receipt = fit["by_seed"][key]
     checkpoint = args.cluster / "weights" / f"seed{seed}.pt"
@@ -130,7 +138,13 @@ def verify_and_replay(args, seed, fit, audit, canonical_ids, canonical_starts, p
         raise ValueError("The decoder used a different mixture than the selected prior.")
     prior = ClusterPrior(**state["priors"][state["winner"]])
     with np.load(decoder_path, allow_pickle=False) as arrays:
-        decoder = PixelCompletion(**dict(arrays))
+        fields = dict(arrays)
+    fields["scale"] = float(fields["scale"])
+    decoder = PixelCompletion(**fields)
+    velocity = None
+    if methods == ALL_METHODS:
+        path = args.completion / "residual_velocities" / f"seed{seed}.pt"
+        velocity = load_velocity(path, receipt["residual_flow"])
     if (not np.allclose(decoder.retained, pca[0], atol=2e-6, rtol=2e-6)
             or not np.allclose(decoder.pixel_mean, pca[1], atol=2e-6, rtol=2e-6)
             or float(decoder.scale) != fit["retained_scale"]):
@@ -155,8 +169,8 @@ def verify_and_replay(args, seed, fit, audit, canonical_ids, canonical_starts, p
         if array_digest(noise) != arrays["residual_noise_sha256"].item():
             raise ValueError("Residual methods no longer share the archived noise stream.")
         images, controls = {}, {}
-        for method in METHODS:
-            before = decoder.decode(latents, noise, method, components=components, clip=False)
+        for method in methods:
+            before = decode_method(decoder, velocity, latents, components, noise, method)
             clipped = np.clip(before, 0, 1)
             saved = arrays[method].reshape(ids.size, 784)
             if saved.dtype != np.float32 or not np.allclose(clipped, saved, atol=2e-6, rtol=2e-6):
@@ -187,22 +201,29 @@ def aggregate(records, weights):
     def estimate(values):
         return summarize(values, weights) if weights is not None else {"mean": float(values.mean()), "ci95": None}
 
-    return {
+    report = {
         "means": {name: {metric: estimate(value) for metric, value in row.items()} for name, row in matrices.items()},
         "minus_pca": {name: {metric: estimate(value - matrices["pca"][metric]) for metric, value in row.items()}
                       for name, row in matrices.items() if name != "pca"},
     }
+    if all(name in matrices for name in FLOW_CALLS):
+        report["residual_flow_minus_controls"] = {
+            f"{method}_minus_{reference}": {
+                metric: estimate(value - matrices[reference][metric]) for metric, value in matrices[method].items()
+            } for method in FLOW_CALLS for reference in ("local_mean", "local_gaussian")
+        }
+    return report
 
 
 def run(args):
-    fit, cnn, frozen, audit, anchors, canonical_ids, starts = read_sources(args)
+    fit, cnn, frozen, audit, anchors, canonical_ids, starts, methods = read_sources(args)
     model, metrics, pixels_directions, pca = load_frozen_cnn(args, cnn, anchors)
     raw_test, labels = official.load_partition(args.dataset, args.dataset_kind, "test")
-    records = {ref: {method: {} for method in METHODS} for ref in ("raw", "pca_roundtrip")}
-    clipping = {method: {} for method in METHODS}
+    records = {ref: {method: {} for method in methods} for ref in ("raw", "pca_roundtrip")}
+    clipping = {method: {} for method in methods}
     seeds, refs, ids, max_baseline_error = fit["seeds"], None, None, {}
     for seed in seeds:
-        rows, images, controls = verify_and_replay(args, seed, fit, audit, canonical_ids, starts, pca)
+        rows, images, controls = verify_and_replay(args, seed, fit, audit, canonical_ids, starts, pca, methods)
         if refs is None:
             ids = rows - official._TRAIN_COUNT
             raw = official.flatten(raw_test[ids.ravel()])
@@ -213,7 +234,7 @@ def run(args):
                     for name, value in (("raw", raw), ("pca_roundtrip", recon))}
         else:
             check_equal(rows, ids + official._TRAIN_COUNT, "Different seeds use different audit image rows.")
-        for method in METHODS:
+        for method in methods:
             profile = image_profiles(model, images[method], ids.shape, metrics, pixels_directions)
             for ref, target in refs.items():
                 measured = image_distances(profile, target)

@@ -1,0 +1,266 @@
+{
+  "dataset": "fashion",
+  "dataset_sha256": "4208722e2f95c92b7e6f0789caf8e8b31dee57cf57b10c3956b314f438b6f3d2",
+  "fit_locked_before_reading_test_images": true,
+  "cnn_checkpoint_sha256": "f1c6692777196cb9cb3c53a27178a73bb423d051264f72b0b2c74db971110622",
+  "audit_exclusion_sha256": "45ffb74f1e648601b2172704191a7f0658b18ea94f5fd2eee16ebbbc80a3bd56",
+  "smoke": false,
+  "seeds": [
+    349,
+    367,
+    389,
+    401,
+    419
+  ],
+  "group": 16,
+  "solver": "midpoint",
+  "nfe": 2,
+  "normalization": {
+    "fit_train_count": 54000,
+    "fit_train_ids_sha256": "c67fa57ceefbd12825c4c5034ddd1a68b268dd19c5a24ddf6a962312086e58b6",
+    "pixel_mean_sha256": "8d9548632d3d88b0d7f37854a72109446933186123b9ba8eb5e8edaaad033d36",
+    "global_pixel_scale": 0.2949450670279117,
+    "standardization_seconds": 0.48492189904209226
+  },
+  "fit_settings": {
+    "components": 784,
+    "width": 128,
+    "depth": 3,
+    "batch": 256,
+    "fit_updates": 6500,
+    "fit_objective": "velocity",
+    "jitter": 0.04,
+    "split_seed": 610714,
+    "generation_seed": 881351
+  },
+  "by_seed": {
+    "349": {
+      "checkpoint_sha256": "a2baf831364a350e31bed9e16940107b320f61948997b6b241233b289933c33d",
+      "fit": {
+        "train_seconds": 78.70902253699023,
+        "assignment_seconds": 16.02959903900046,
+        "independent_squared_pair_cost": 1569.0295469876803,
+        "assigned_squared_pair_cost": 1487.8966434232273,
+        "coupling_indices_sha256": "d0d6b758a85d32b356242e99c094e12f57760581b52a45d190c02ac5319ea64c",
+        "terminal_training_jitter": 0.04
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "1a9037a9bc258996b0442e49d340053b0c05fd03275d1167d50b9a9a1c288452",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.009762830042745918,
+        "warmed_seconds_per_image": 9.53401371361906e-06
+      },
+      "matched_pca_control": {
+        "objective": "velocity",
+        "checkpoint_sha256": "cbf42555966d268eb15afff525f8fb69aa54fb129e110c2c492bb66123601434",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 17.9352208529599,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "e87d2a0453a06c7aa5b76d2ae41a401103d79d292b70d5a0fdf5b25ea4a1672c",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.0025713469949550927,
+          "warmed_seconds_per_image": 2.5110810497608327e-06
+        }
+      }
+    },
+    "367": {
+      "checkpoint_sha256": "007c994bfbef9c3f90fb9f80ee473a4e61f285c44669866fc9598873253b9122",
+      "fit": {
+        "train_seconds": 78.28035058104433,
+        "assignment_seconds": 15.963105538510717,
+        "independent_squared_pair_cost": 1569.1953958834135,
+        "assigned_squared_pair_cost": 1488.1594668719952,
+        "coupling_indices_sha256": "48b0c2493045b8580c55eb7cd3fd57cff5de4136d268d1518687f6aebe1a8b72",
+        "terminal_training_jitter": 0.04
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "1a9037a9bc258996b0442e49d340053b0c05fd03275d1167d50b9a9a1c288452",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.009732546983286738,
+        "warmed_seconds_per_image": 9.504440413365955e-06
+      },
+      "matched_pca_control": {
+        "objective": "velocity",
+        "checkpoint_sha256": "16962c1393eccd3fcf5b33b1464605c570a5afbaf21b39ca54a85ff71da38f6f",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 17.669332916964777,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "e87d2a0453a06c7aa5b76d2ae41a401103d79d292b70d5a0fdf5b25ea4a1672c",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.002563932503107935,
+          "warmed_seconds_per_image": 2.503840335066343e-06
+        }
+      }
+    },
+    "389": {
+      "checkpoint_sha256": "545c3f896ecaf648caa3a4e646bb4ad7f7657dda0f7f19ca4d47a4dbdfed33ac",
+      "fit": {
+        "train_seconds": 78.15540378598962,
+        "assignment_seconds": 15.397905447753146,
+        "independent_squared_pair_cost": 1569.2551124737079,
+        "assigned_squared_pair_cost": 1488.1955583308293,
+        "coupling_indices_sha256": "9811c6218794f848fdb8db3ef3162c86f1e9061a0548cd6bd607a2b214c564e0",
+        "terminal_training_jitter": 0.04
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "1a9037a9bc258996b0442e49d340053b0c05fd03275d1167d50b9a9a1c288452",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.009817560494411737,
+        "warmed_seconds_per_image": 9.587461420323962e-06
+      },
+      "matched_pca_control": {
+        "objective": "velocity",
+        "checkpoint_sha256": "aa74ea53682d08fd4b82d83ce89a751a3626a8e9038ff75975707f9f41cd636f",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 17.59547629102599,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "e87d2a0453a06c7aa5b76d2ae41a401103d79d292b70d5a0fdf5b25ea4a1672c",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.0025056350277736783,
+          "warmed_seconds_per_image": 2.4469092068102327e-06
+        }
+      }
+    },
+    "401": {
+      "checkpoint_sha256": "2f320350aa67feaca64d3f59a350cdb769e1816af88db27d7759b04c47371e1b",
+      "fit": {
+        "train_seconds": 79.26582247996703,
+        "assignment_seconds": 16.24911207985133,
+        "independent_squared_pair_cost": 1568.744986760066,
+        "assigned_squared_pair_cost": 1487.7107301870492,
+        "coupling_indices_sha256": "19a2d714678395fb5d2ca5b72e3d3d6c800b8e0f7d745cc7586e175fa95d6cbc",
+        "terminal_training_jitter": 0.04
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "1a9037a9bc258996b0442e49d340053b0c05fd03275d1167d50b9a9a1c288452",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.009785493486560881,
+        "warmed_seconds_per_image": 9.55614598296961e-06
+      },
+      "matched_pca_control": {
+        "objective": "velocity",
+        "checkpoint_sha256": "e592eda755c9e320fb6347f25896a1c4ee507c2ac5ce549d61c9390dba5a8f69",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 17.621296903002076,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "e87d2a0453a06c7aa5b76d2ae41a401103d79d292b70d5a0fdf5b25ea4a1672c",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.002555380458943546,
+          "warmed_seconds_per_image": 2.4954887294370565e-06
+        }
+      }
+    },
+    "419": {
+      "checkpoint_sha256": "f5e13de4dc3127c6395311975e7cae1e47eff0b31515daa386420a6131471f83",
+      "fit": {
+        "train_seconds": 78.75480141898151,
+        "assignment_seconds": 15.941294438554905,
+        "independent_squared_pair_cost": 1569.259897198017,
+        "assigned_squared_pair_cost": 1488.131615628756,
+        "coupling_indices_sha256": "252e5c4a7feda1eb548c6bb747131401f8ae6812b5058087c1a32480e11fcc5e",
+        "terminal_training_jitter": 0.04
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "1a9037a9bc258996b0442e49d340053b0c05fd03275d1167d50b9a9a1c288452",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.009800756466574967,
+        "warmed_seconds_per_image": 9.571051236889616e-06
+      },
+      "matched_pca_control": {
+        "objective": "velocity",
+        "checkpoint_sha256": "0fe4da8dcf039d7011027e1b55e58eb88ac22309606144b0cf303c5df468cd98",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 17.740457630949095,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "e87d2a0453a06c7aa5b76d2ae41a401103d79d292b70d5a0fdf5b25ea4a1672c",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.0025363789754919708,
+          "warmed_seconds_per_image": 2.4769325932538777e-06
+        }
+      }
+    }
+  },
+  "device": "CPU",
+  "torch": "2.10.0+cu128",
+  "cpu_threads": 2
+}
