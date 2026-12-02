@@ -89,6 +89,20 @@ The complement fit uses the array's seven preset objectives. Run this after the 
 sbatch --wait --array=0-6%3 overnight_mnist_cpu.slurm fashion fashion_confirm_cpu --seeds 349 367 389 401 419 --generation-seed 881351 --audit-repeats 3 --audit-exclude-split reproduction/overnight/fashion_velocity/split_indices.npz
 ```
 
+### Tests after decoding to pixels
+
+The [decoded-image audits](results/overnight/decoded_features/) compare the frozen samplers with real images and with their PCA reconstructions. Each image evaluator is trained only on raw training images. The two evaluator seeds check sensitivity to the choice of CNN features, and the pixel score uses a fixed set of image-space projections.
+
+The [residual completion tests](results/overnight/pixel_completion/) keep the same retained latent samples and add a train-only pixel residual in the orthogonal PCA complement. The local conditional mean improves both CNN-feature metrics against raw images on MNIST and Fashion-MNIST under both evaluators. Global residual noise lowers pixel sliced Wasserstein distance while worsening both CNN-feature metrics. The audit records clipping-induced shifts in the retained PCA scores.
+
+```bash
+kind=fashion
+python mnist_decoded_features.py --dataset-kind "$kind" --image-sw2
+python pixel_completion.py --dataset "$kind" --output "reproduction/overnight/${kind}_pixel_completion"
+python evaluate_pixel_completion.py --dataset-kind "$kind" --completion "reproduction/overnight/${kind}_pixel_completion"
+python plot_pixel_completion.py --replot results/overnight/pixel_completion/fixed_examples.npz
+```
+
 ## Run the project
 
 Use Python 3.11 or newer. For GPU training install a CUDA build of PyTorch appropriate for the driver. The archived training used PyTorch 2.10.0+cu128 on an RTX A6000. The CPU path and all plotting commands use the same source.
