@@ -18,5 +18,17 @@
     "results/overnight/quadratic_chart/comparison.pdf": "dddbf2aff925ec80c6bb70d8ca33a47b9a74e768b01c5b12ebc7f31bfbf7b5fb"
   },
   "refitted_quadratic_numeric_results_excluding_measured_seconds_identical": true,
-  "refitted_quadratic_protocol_sha256": "cb8b5d92bdab8ae0d1837ce47c270e89087e6546ec93dab03084a83f39742578"
+  "refitted_quadratic_protocol_sha256": "cb8b5d92bdab8ae0d1837ce47c270e89087e6546ec93dab03084a83f39742578",
+  "second_archive_replay": {
+    "extracted_release_commit": "2394c17",
+    "report_pages": 4,
+    "compiled_report_sha256": "eed1ee8e8d031ef2ac95c8e5732e94ad8b189d6ebe2f4d337f1e1a86a4c878c5",
+    "report_epoch": 1796237400,
+    "compiled_pdf_matched_archived_binary": true,
+    "branch_refit_slurm_job": 52012,
+    "branch_numeric_and_protocol_replay_identical_excluding_measured_seconds": true,
+    "branch_protocol_sha256": "dc755a00f16a519b33a4aeb4cc85657c8b36dc3ec94eb6c06cd9b8f9b0bd0455",
+    "branch_figure_sha256": "f4db4222508c828e9d4d90821cb4dce70506dbddcf5e352dbd053525b6ca1b1f",
+    "population_numeric_replay_identical_excluding_measured_seconds_and_path": true
+  }
 }

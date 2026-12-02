@@ -81,6 +81,36 @@
                 0.0940579803742839
               ]
             }
+          },
+          "global_capped": {
+            "feature_sw2": {
+              "mean": 0.6955350477894007,
+              "ci95": [
+                0.684607923411679,
+                0.7057048223812064
+              ]
+            },
+            "feature_nn_radius_w1": {
+              "mean": 1.2340389549344157,
+              "ci95": [
+                1.2084683991444762,
+                1.2589092413894833
+              ]
+            },
+            "predicted_class_tv": {
+              "mean": 0.2591145833333333,
+              "ci95": [
+                0.23410807291666666,
+                0.2892626953125
+              ]
+            },
+            "pixel_sw2": {
+              "mean": 0.08698493948650964,
+              "ci95": [
+                0.08486881539500121,
+                0.08985973897670667
+              ]
+            }
           }
         },
         "endpoint_minus_velocity": {
@@ -110,6 +140,66 @@
             "ci95": [
               0.00583821932463133,
               0.008161375668075174
+            ]
+          }
+        },
+        "capped_minus_global": {
+          "feature_sw2": {
+            "mean": -0.10848014146317558,
+            "ci95": [
+              -0.11348176312587246,
+              -0.10394388858367529
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": -0.050227589237814146,
+            "ci95": [
+              -0.06040749618725385,
+              -0.03947228961954052
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": -0.11126302083333334,
+            "ci95": [
+              -0.12298177083333334,
+              -0.09869791666666666
+            ]
+          },
+          "pixel_sw2": {
+            "mean": -0.0046018841610198594,
+            "ci95": [
+              -0.005332181921973428,
+              -0.003995456070595999
+            ]
+          }
+        },
+        "capped_minus_velocity": {
+          "feature_sw2": {
+            "mean": 0.05734459835483072,
+            "ci95": [
+              0.05431616255630041,
+              0.06026247253635614
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": 0.018103993334807455,
+            "ci95": [
+              0.01213243930445363,
+              0.026679807552136482
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": 0.05130208333333333,
+            "ci95": [
+              0.04544270833333333,
+              0.05781250000000001
+            ]
+          },
+          "pixel_sw2": {
+            "mean": 0.0023032531956367675,
+            "ci95": [
+              0.001585549212510376,
+              0.0030750239992499784
             ]
           }
         }
@@ -175,6 +265,36 @@
                 0.08978163977140387
               ]
             }
+          },
+          "global_capped": {
+            "feature_sw2": {
+              "mean": 0.6150823570415191,
+              "ci95": [
+                0.6061034569389245,
+                0.6245068519316318
+              ]
+            },
+            "feature_nn_radius_w1": {
+              "mean": 1.2103070657234638,
+              "ci95": [
+                1.186204948257073,
+                1.2323313301894814
+              ]
+            },
+            "predicted_class_tv": {
+              "mean": 0.17213541666666668,
+              "ci95": [
+                0.1513671875,
+                0.1970703125
+              ]
+            },
+            "pixel_sw2": {
+              "mean": 0.0833684399328848,
+              "ci95": [
+                0.08077727356220302,
+                0.08749421274354671
+              ]
+            }
           }
         },
         "endpoint_minus_velocity": {
@@ -204,6 +324,66 @@
             "ci95": [
               0.002186361041401329,
               0.0046564081721366035
+            ]
+          }
+        },
+        "capped_minus_global": {
+          "feature_sw2": {
+            "mean": -0.1090088434182537,
+            "ci95": [
+              -0.113782078104463,
+              -0.10547425834707788
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": -0.06316366327616076,
+            "ci95": [
+              -0.07215515275796255,
+              -0.05505009446448336
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": -0.10696614583333333,
+            "ci95": [
+              -0.1181640625,
+              -0.09609375
+            ]
+          },
+          "pixel_sw2": {
+            "mean": -0.0030128950674913426,
+            "ci95": [
+              -0.003912655367305175,
+              -0.002214088779884664
+            ]
+          }
+        },
+        "capped_minus_velocity": {
+          "feature_sw2": {
+            "mean": 0.03794548431235094,
+            "ci95": [
+              0.03551872274986172,
+              0.040686576081051674
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": 0.020954976021312178,
+            "ci95": [
+              0.013931371388025582,
+              0.02840930460952222
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": 0.0271484375,
+            "ci95": [
+              0.01907552083333333,
+              0.03307291666666667
+            ]
+          },
+          "pixel_sw2": {
+            "mean": 0.000353931605365206,
+            "ci95": [
+              -0.00019486753051862297,
+              0.0009088181962379733
             ]
           }
         }
@@ -269,6 +449,36 @@
                 0.08938408923399307
               ]
             }
+          },
+          "global_capped": {
+            "feature_sw2": {
+              "mean": 0.5915742956448571,
+              "ci95": [
+                0.5832412005980337,
+                0.6001859950052862
+              ]
+            },
+            "feature_nn_radius_w1": {
+              "mean": 1.201497625086146,
+              "ci95": [
+                1.175574828882236,
+                1.2256596187129616
+              ]
+            },
+            "predicted_class_tv": {
+              "mean": 0.14420572916666666,
+              "ci95": [
+                0.12792968750000003,
+                0.165625
+              ]
+            },
+            "pixel_sw2": {
+              "mean": 0.08315638400828619,
+              "ci95": [
+                0.0803220969695696,
+                0.08757586401204419
+              ]
+            }
           }
         },
         "endpoint_minus_velocity": {
@@ -298,6 +508,66 @@
             "ci95": [
               0.0015332430465891723,
               0.003912667016733615
+            ]
+          }
+        },
+        "capped_minus_global": {
+          "feature_sw2": {
+            "mean": -0.11156627225079693,
+            "ci95": [
+              -0.11554158539042415,
+              -0.10873060049677385
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": -0.07139624938524018,
+            "ci95": [
+              -0.08154781473179659,
+              -0.06166892502612124
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": -0.1076171875,
+            "ci95": [
+              -0.11796875000000001,
+              -0.09733072916666667
+            ]
+          },
+          "pixel_sw2": {
+            "mean": -0.0025543875803974974,
+            "ci95": [
+              -0.0034538272653620084,
+              -0.0017137913643942015
+            ]
+          }
+        },
+        "capped_minus_velocity": {
+          "feature_sw2": {
+            "mean": 0.035306760074116296,
+            "ci95": [
+              0.032765613069371556,
+              0.03797046624026389
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": 0.027495912252925338,
+            "ci95": [
+              0.02057072994415648,
+              0.03526876242831349
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": 0.022265625,
+            "ci95": [
+              0.016927083333333332,
+              0.027734375
+            ]
+          },
+          "pixel_sw2": {
+            "mean": 0.00011957858808244552,
+            "ci95": [
+              -0.00039882989678650667,
+              0.0006776648170506124
             ]
           }
         }
@@ -365,6 +635,36 @@
                 0.0940579803742839
               ]
             }
+          },
+          "global_capped": {
+            "feature_sw2": {
+              "mean": 0.7021807633854744,
+              "ci95": [
+                0.6915379060859079,
+                0.7128905706293859
+              ]
+            },
+            "feature_nn_radius_w1": {
+              "mean": 1.3045171204139479,
+              "ci95": [
+                1.2882563374587335,
+                1.3243555770255626
+              ]
+            },
+            "predicted_class_tv": {
+              "mean": 0.40130208333333334,
+              "ci95": [
+                0.38027343750000003,
+                0.42526367187499997
+              ]
+            },
+            "pixel_sw2": {
+              "mean": 0.08698493948650964,
+              "ci95": [
+                0.08486881539500121,
+                0.08985973897670667
+              ]
+            }
           }
         },
         "endpoint_minus_velocity": {
@@ -394,6 +694,66 @@
             "ci95": [
               0.00583821932463133,
               0.008161375668075174
+            ]
+          }
+        },
+        "capped_minus_global": {
+          "feature_sw2": {
+            "mean": -0.0899129364679882,
+            "ci95": [
+              -0.09351281466481105,
+              -0.08641639196637654
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": -0.08924398099382719,
+            "ci95": [
+              -0.09783405645284801,
+              -0.08076484445482493
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": -0.09752604166666666,
+            "ci95": [
+              -0.111328125,
+              -0.08574218750000001
+            ]
+          },
+          "pixel_sw2": {
+            "mean": -0.0046018841610198594,
+            "ci95": [
+              -0.005332181921973428,
+              -0.003995456070595999
+            ]
+          }
+        },
+        "capped_minus_velocity": {
+          "feature_sw2": {
+            "mean": 0.04899146142414043,
+            "ci95": [
+              0.0468180190657416,
+              0.05099531290084771
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": 0.03225976076597969,
+            "ci95": [
+              0.026684171070034304,
+              0.03659558875951916
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": 0.045638020833333334,
+            "ci95": [
+              0.03411458333333334,
+              0.05748697916666667
+            ]
+          },
+          "pixel_sw2": {
+            "mean": 0.0023032531956367675,
+            "ci95": [
+              0.001585549212510376,
+              0.0030750239992499784
             ]
           }
         }
@@ -459,6 +819,36 @@
                 0.08978163977140387
               ]
             }
+          },
+          "global_capped": {
+            "feature_sw2": {
+              "mean": 0.6295973101385658,
+              "ci95": [
+                0.6204054028970267,
+                0.6402592430238049
+              ]
+            },
+            "feature_nn_radius_w1": {
+              "mean": 1.2575613732022854,
+              "ci95": [
+                1.2413948358269407,
+                1.2838108106749133
+              ]
+            },
+            "predicted_class_tv": {
+              "mean": 0.31438802083333334,
+              "ci95": [
+                0.29335937500000003,
+                0.3400390625
+              ]
+            },
+            "pixel_sw2": {
+              "mean": 0.0833684399328848,
+              "ci95": [
+                0.08077727356220302,
+                0.08749421274354671
+              ]
+            }
           }
         },
         "endpoint_minus_velocity": {
@@ -488,6 +878,66 @@
             "ci95": [
               0.002186361041401329,
               0.0046564081721366035
+            ]
+          }
+        },
+        "capped_minus_global": {
+          "feature_sw2": {
+            "mean": -0.09582780111839637,
+            "ci95": [
+              -0.09934261184787835,
+              -0.09321269196517615
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": -0.09454967746666322,
+            "ci95": [
+              -0.10234371277503669,
+              -0.08592306533828377
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": -0.10794270833333333,
+            "ci95": [
+              -0.12115885416666666,
+              -0.09648437499999998
+            ]
+          },
+          "pixel_sw2": {
+            "mean": -0.0030128950674913426,
+            "ci95": [
+              -0.003912655367305175,
+              -0.002214088779884664
+            ]
+          }
+        },
+        "capped_minus_velocity": {
+          "feature_sw2": {
+            "mean": 0.03519290041236596,
+            "ci95": [
+              0.033511726861040904,
+              0.03702311112750963
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": 0.029788246510239938,
+            "ci95": [
+              0.02652891945714752,
+              0.03367028445936739
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": 0.028450520833333333,
+            "ci95": [
+              0.019661458333333333,
+              0.04114746093749998
+            ]
+          },
+          "pixel_sw2": {
+            "mean": 0.000353931605365206,
+            "ci95": [
+              -0.00019486753051862297,
+              0.0009088181962379733
             ]
           }
         }
@@ -553,6 +1003,36 @@
                 0.08938408923399307
               ]
             }
+          },
+          "global_capped": {
+            "feature_sw2": {
+              "mean": 0.6070674737487366,
+              "ci95": [
+                0.5984703527116152,
+                0.6170730719789144
+              ]
+            },
+            "feature_nn_radius_w1": {
+              "mean": 1.2422024195897392,
+              "ci95": [
+                1.225397760895139,
+                1.2676319896010682
+              ]
+            },
+            "predicted_class_tv": {
+              "mean": 0.2850260416666667,
+              "ci95": [
+                0.2654296875,
+                0.30859375
+              ]
+            },
+            "pixel_sw2": {
+              "mean": 0.08315638400828619,
+              "ci95": [
+                0.0803220969695696,
+                0.08757586401204419
+              ]
+            }
           }
         },
         "endpoint_minus_velocity": {
@@ -584,8 +1064,140 @@
               0.003912667016733615
             ]
           }
+        },
+        "capped_minus_global": {
+          "feature_sw2": {
+            "mean": -0.09957835399912701,
+            "ci95": [
+              -0.10250126923724712,
+              -0.09774941663248896
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": -0.10036464924924075,
+            "ci95": [
+              -0.10878734905272723,
+              -0.09089993416952591
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": -0.11321614583333334,
+            "ci95": [
+              -0.12447916666666667,
+              -0.10514322916666666
+            ]
+          },
+          "pixel_sw2": {
+            "mean": -0.0025543875803974974,
+            "ci95": [
+              -0.0034538272653620084,
+              -0.0017137913643942015
+            ]
+          }
+        },
+        "capped_minus_velocity": {
+          "feature_sw2": {
+            "mean": 0.03344131177125199,
+            "ci95": [
+              0.031766652130992876,
+              0.03522619796351089
+            ]
+          },
+          "feature_nn_radius_w1": {
+            "mean": 0.035627821801851194,
+            "ci95": [
+              0.03028301582671702,
+              0.04094048763508909
+            ]
+          },
+          "predicted_class_tv": {
+            "mean": 0.025260416666666667,
+            "ci95": [
+              0.016469726562500002,
+              0.037109375
+            ]
+          },
+          "pixel_sw2": {
+            "mean": 0.00011957858808244552,
+            "ci95": [
+              -0.00039882989678650667,
+              0.0006776648170506124
+            ]
+          }
         }
       }
+    }
+  },
+  "gradient_control_by_seed": {
+    "349": {
+      "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+      "auxiliary_norm_cap_relative_to_base": 0.35,
+      "project_conflicts": false,
+      "rollout_updates": 5700,
+      "nonzero_base_gradient_updates": 5700,
+      "raw_conflict_rate": 0.2750877192982456,
+      "norm_cap_rate": 0.973859649122807,
+      "mean_raw_auxiliary_norm_relative_to_base": 1.7685368695175439,
+      "mean_projected_auxiliary_norm_relative_to_base": 1.7685368695175439,
+      "mean_applied_auxiliary_norm_relative_to_base": 0.3454187868352522,
+      "base_loss": "velocity_mse",
+      "auxiliary_loss": "weighted_global_rollout"
+    },
+    "367": {
+      "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+      "auxiliary_norm_cap_relative_to_base": 0.35,
+      "project_conflicts": false,
+      "rollout_updates": 5700,
+      "nonzero_base_gradient_updates": 5700,
+      "raw_conflict_rate": 0.2847368421052632,
+      "norm_cap_rate": 0.9736842105263158,
+      "mean_raw_auxiliary_norm_relative_to_base": 1.7688875753837718,
+      "mean_projected_auxiliary_norm_relative_to_base": 1.7688875753837718,
+      "mean_applied_auxiliary_norm_relative_to_base": 0.34536085697642543,
+      "base_loss": "velocity_mse",
+      "auxiliary_loss": "weighted_global_rollout"
+    },
+    "389": {
+      "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+      "auxiliary_norm_cap_relative_to_base": 0.35,
+      "project_conflicts": false,
+      "rollout_updates": 5700,
+      "nonzero_base_gradient_updates": 5700,
+      "raw_conflict_rate": 0.28421052631578947,
+      "norm_cap_rate": 0.972280701754386,
+      "mean_raw_auxiliary_norm_relative_to_base": 1.7796229098135965,
+      "mean_projected_auxiliary_norm_relative_to_base": 1.7796229098135965,
+      "mean_applied_auxiliary_norm_relative_to_base": 0.3454074578536184,
+      "base_loss": "velocity_mse",
+      "auxiliary_loss": "weighted_global_rollout"
+    },
+    "401": {
+      "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+      "auxiliary_norm_cap_relative_to_base": 0.35,
+      "project_conflicts": false,
+      "rollout_updates": 5700,
+      "nonzero_base_gradient_updates": 5700,
+      "raw_conflict_rate": 0.2808771929824561,
+      "norm_cap_rate": 0.9726315789473684,
+      "mean_raw_auxiliary_norm_relative_to_base": 1.7581825657894736,
+      "mean_projected_auxiliary_norm_relative_to_base": 1.7581825657894736,
+      "mean_applied_auxiliary_norm_relative_to_base": 0.3452424701891447,
+      "base_loss": "velocity_mse",
+      "auxiliary_loss": "weighted_global_rollout"
+    },
+    "419": {
+      "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+      "auxiliary_norm_cap_relative_to_base": 0.35,
+      "project_conflicts": false,
+      "rollout_updates": 5700,
+      "nonzero_base_gradient_updates": 5700,
+      "raw_conflict_rate": 0.2754385964912281,
+      "norm_cap_rate": 0.9736842105263158,
+      "mean_raw_auxiliary_norm_relative_to_base": 1.7758297354714911,
+      "mean_projected_auxiliary_norm_relative_to_base": 1.7758297354714911,
+      "mean_applied_auxiliary_norm_relative_to_base": 0.34539964107044957,
+      "base_loss": "velocity_mse",
+      "auxiliary_loss": "weighted_global_rollout"
     }
   }
 }

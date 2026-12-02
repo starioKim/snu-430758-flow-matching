@@ -1,0 +1,1314 @@
+{
+  "dataset": "mnist",
+  "dataset_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+  "fit_locked_before_reading_test_images": true,
+  "cnn_checkpoint_sha256": "c535d51f20857003f54a9a43bb1aea4858ccba9151b7885fb42e800e6154d93e",
+  "audit_exclusion_sha256": "5f86d6d19ea49f4a472206ad4d6fe2c6071bf4d22cc114540d6f92db1fa436f6",
+  "smoke": false,
+  "seeds": [
+    233,
+    257,
+    281,
+    307,
+    331
+  ],
+  "group": 16,
+  "solver": "midpoint",
+  "nfe": 2,
+  "normalization": {
+    "fit_train_count": 54000,
+    "fit_train_ids_sha256": "7bd83431600b2e23cf08037e52f7cafb4299e8821bf9f74f92bf0b106d2c2a0e",
+    "pixel_mean_sha256": "af1fdc12f84365bd4d0fc206eae2851b3346123e1770f33410c2dd7e3d0a295a",
+    "global_pixel_scale": 0.2593095840063125,
+    "standardization_seconds": 0.369016328942962
+  },
+  "fit_settings": {
+    "components": 784,
+    "width": 128,
+    "depth": 3,
+    "batch": 256,
+    "fit_updates": 6500,
+    "fit_objective": "global",
+    "jitter": 0.04,
+    "split_seed": 610714,
+    "generation_seed": 763931,
+    "rollout_warmup": 800,
+    "rollout_ramp": 600,
+    "rollout_budgets": [
+      1,
+      2,
+      4
+    ],
+    "endpoint_batch": 128,
+    "rollout_projections": 32,
+    "bandwidth_neighbors": 12,
+    "bandwidth_calibration_points": 512,
+    "global_weight": 1.0,
+    "cap_global_rollout": true
+  },
+  "by_seed": {
+    "233": {
+      "checkpoint_sha256": "8cc607bfff2791b12ed0ebe3fdb59760aa87092a15569bb3acb9c77151bce410",
+      "fit": {
+        "train_seconds": 121.82463854691014,
+        "assignment_seconds": 21.802690039970912,
+        "independent_squared_pair_cost": 1569.3725844163162,
+        "assigned_squared_pair_cost": 1484.3278813664363,
+        "coupling_indices_sha256": "93bb78217ede96a151185288405376ffd353a6ed7cb8a4c5e5fdff7e122c97ab",
+        "terminal_training_jitter": 0.04,
+        "rollout_bandwidths": [
+          29.84184265974816,
+          59.68368531949632,
+          119.36737063899264
+        ],
+        "rollout_coordinate_variance": 1.0000008344650269,
+        "rollout_bandwidth_calibration_points": 512,
+        "rollout_history": [
+          {
+            "update": 1000,
+            "budget": 2,
+            "ramp": 0.3333333333333333,
+            "velocity_mse": 1.375523328781128,
+            "projected_error": 0.09222549200057983,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1250,
+            "budget": 4,
+            "ramp": 0.75,
+            "velocity_mse": 1.3465601205825806,
+            "projected_error": 0.08379192650318146,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3472533226013184,
+            "projected_error": 0.06329262256622314,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3146617412567139,
+            "projected_error": 0.08827145397663116,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3256795406341553,
+            "projected_error": 0.10751800239086151,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3230891227722168,
+            "projected_error": 0.0771678239107132,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3259321451187134,
+            "projected_error": 0.08504128456115723,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3184565305709839,
+            "projected_error": 0.1182619258761406,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.334446668624878,
+            "projected_error": 0.06806375831365585,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3389739990234375,
+            "projected_error": 0.07562202960252762,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3206400871276855,
+            "projected_error": 0.0825047641992569,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3750,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.325689673423767,
+            "projected_error": 0.06037868559360504,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4000,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.312690258026123,
+            "projected_error": 0.07444563508033752,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4250,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3140840530395508,
+            "projected_error": 0.10834551602602005,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3459572792053223,
+            "projected_error": 0.062325045466423035,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.298647403717041,
+            "projected_error": 0.06070958822965622,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3130074739456177,
+            "projected_error": 0.0857883095741272,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.2742823362350464,
+            "projected_error": 0.05899636447429657,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3375319242477417,
+            "projected_error": 0.07711789757013321,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2994343042373657,
+            "projected_error": 0.09644719958305359,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3250539302825928,
+            "projected_error": 0.04941711202263832,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3472514152526855,
+            "projected_error": 0.06292276829481125,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2894771099090576,
+            "projected_error": 0.1103055328130722,
+            "local_mmd": 0.0
+          }
+        ],
+        "rollout_gradient_control": {
+          "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+          "auxiliary_norm_cap_relative_to_base": 0.35,
+          "project_conflicts": false,
+          "rollout_updates": 5700,
+          "nonzero_base_gradient_updates": 5700,
+          "raw_conflict_rate": 0.13263157894736843,
+          "norm_cap_rate": 0.9729824561403508,
+          "mean_raw_auxiliary_norm_relative_to_base": 1.5517531866776315,
+          "mean_projected_auxiliary_norm_relative_to_base": 1.5517531866776315,
+          "mean_applied_auxiliary_norm_relative_to_base": 0.3454288522820724,
+          "base_loss": "velocity_mse",
+          "auxiliary_loss": "weighted_global_rollout"
+        }
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "607de054f1429a2d6265b3834eb1c36442168f88a80e49809b91816c4467f0cf",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.009654464025516063,
+        "warmed_seconds_per_image": 9.42818752491803e-06
+      },
+      "matched_pca_control": {
+        "objective": "global",
+        "checkpoint_sha256": "5fd6a00c5870d701cd9f22d897499a074fbe92264e1b91b602326af946592fcc",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 29.215183452004567,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "0dd1d18ded236c68a83c418f3868c60ae171ce9fd59a5c5a510740afab5355aa",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.0025644319830462337,
+          "warmed_seconds_per_image": 2.5043281084435876e-06
+        }
+      }
+    },
+    "257": {
+      "checkpoint_sha256": "8766a7f035dd15f3950014c790f987a2784bfa814d017e981d4aeb297cd58d60",
+      "fit": {
+        "train_seconds": 123.60664779203944,
+        "assignment_seconds": 22.988480882602744,
+        "independent_squared_pair_cost": 1569.1946325307993,
+        "assigned_squared_pair_cost": 1484.1835483398438,
+        "coupling_indices_sha256": "55e2d740ac1252488f03aabecd0fd46dd59083e48e716b61d6f83494ec7c200d",
+        "terminal_training_jitter": 0.04,
+        "rollout_bandwidths": [
+          29.84184265974816,
+          59.68368531949632,
+          119.36737063899264
+        ],
+        "rollout_coordinate_variance": 1.0000008344650269,
+        "rollout_bandwidth_calibration_points": 512,
+        "rollout_history": [
+          {
+            "update": 1000,
+            "budget": 2,
+            "ramp": 0.3333333333333333,
+            "velocity_mse": 1.3610774278640747,
+            "projected_error": 0.08014922589063644,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1250,
+            "budget": 4,
+            "ramp": 0.75,
+            "velocity_mse": 1.3592727184295654,
+            "projected_error": 0.10203011333942413,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3211175203323364,
+            "projected_error": 0.06303150951862335,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.311783790588379,
+            "projected_error": 0.06851324439048767,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3314522504806519,
+            "projected_error": 0.09913498163223267,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3494324684143066,
+            "projected_error": 0.07638177275657654,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.328932762145996,
+            "projected_error": 0.08204342424869537,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3362070322036743,
+            "projected_error": 0.10558128356933594,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3101929426193237,
+            "projected_error": 0.0794786736369133,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.2948989868164062,
+            "projected_error": 0.08008032292127609,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3157663345336914,
+            "projected_error": 0.12097529321908951,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3750,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.284049153327942,
+            "projected_error": 0.08248923718929291,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4000,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3223639726638794,
+            "projected_error": 0.07725141197443008,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4250,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3343374729156494,
+            "projected_error": 0.09655505418777466,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3169240951538086,
+            "projected_error": 0.0667181983590126,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.2876157760620117,
+            "projected_error": 0.07836724817752838,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.307618260383606,
+            "projected_error": 0.0834948793053627,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.2859523296356201,
+            "projected_error": 0.05755504593253136,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3306914567947388,
+            "projected_error": 0.07915438711643219,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2960481643676758,
+            "projected_error": 0.10838186740875244,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3177698850631714,
+            "projected_error": 0.07002672553062439,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3193515539169312,
+            "projected_error": 0.0763593465089798,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3125152587890625,
+            "projected_error": 0.10573451966047287,
+            "local_mmd": 0.0
+          }
+        ],
+        "rollout_gradient_control": {
+          "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+          "auxiliary_norm_cap_relative_to_base": 0.35,
+          "project_conflicts": false,
+          "rollout_updates": 5700,
+          "nonzero_base_gradient_updates": 5700,
+          "raw_conflict_rate": 0.14508771929824563,
+          "norm_cap_rate": 0.9731578947368421,
+          "mean_raw_auxiliary_norm_relative_to_base": 1.562684176260965,
+          "mean_projected_auxiliary_norm_relative_to_base": 1.562684176260965,
+          "mean_applied_auxiliary_norm_relative_to_base": 0.3455048999451754,
+          "base_loss": "velocity_mse",
+          "auxiliary_loss": "weighted_global_rollout"
+        }
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "607de054f1429a2d6265b3834eb1c36442168f88a80e49809b91816c4467f0cf",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.009688152000308037,
+        "warmed_seconds_per_image": 9.461085937800817e-06
+      },
+      "matched_pca_control": {
+        "objective": "global",
+        "checkpoint_sha256": "45ba4ba43115cd32f8bf25f73b468876f22bd2d87884c5986c23b4c517af0ac5",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 29.101574347005226,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "0dd1d18ded236c68a83c418f3868c60ae171ce9fd59a5c5a510740afab5355aa",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.002592635981272906,
+          "warmed_seconds_per_image": 2.5318710754618223e-06
+        }
+      }
+    },
+    "281": {
+      "checkpoint_sha256": "284fc2fd10095fba1fcea1878d8999b82937e070512dbec9a3e9dda272d02692",
+      "fit": {
+        "train_seconds": 123.35075769107789,
+        "assignment_seconds": 22.77258056984283,
+        "independent_squared_pair_cost": 1569.3364198467548,
+        "assigned_squared_pair_cost": 1484.320383976863,
+        "coupling_indices_sha256": "754881c3d818690895abbc168bd716163f25d9e376d7c8fb8cf8040cb0d75a62",
+        "terminal_training_jitter": 0.04,
+        "rollout_bandwidths": [
+          29.84184265974816,
+          59.68368531949632,
+          119.36737063899264
+        ],
+        "rollout_coordinate_variance": 1.0000008344650269,
+        "rollout_bandwidth_calibration_points": 512,
+        "rollout_history": [
+          {
+            "update": 1000,
+            "budget": 2,
+            "ramp": 0.3333333333333333,
+            "velocity_mse": 1.3758697509765625,
+            "projected_error": 0.08440753072500229,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1250,
+            "budget": 4,
+            "ramp": 0.75,
+            "velocity_mse": 1.3539271354675293,
+            "projected_error": 0.10064039379358292,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.333876609802246,
+            "projected_error": 0.05637276917695999,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3496161699295044,
+            "projected_error": 0.07344421744346619,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3148828744888306,
+            "projected_error": 0.09572292864322662,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3761231899261475,
+            "projected_error": 0.06740733236074448,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3054931163787842,
+            "projected_error": 0.07733429223299026,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.326493501663208,
+            "projected_error": 0.0735008716583252,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3403080701828003,
+            "projected_error": 0.058340657502412796,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3385405540466309,
+            "projected_error": 0.08763492107391357,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3125025033950806,
+            "projected_error": 0.10126271098852158,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3750,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3248358964920044,
+            "projected_error": 0.06438329070806503,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4000,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.304697036743164,
+            "projected_error": 0.07401224225759506,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4250,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3322972059249878,
+            "projected_error": 0.09980451315641403,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3212519884109497,
+            "projected_error": 0.07995027303695679,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.2959386110305786,
+            "projected_error": 0.0791354849934578,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3275843858718872,
+            "projected_error": 0.07740955799818039,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3055754899978638,
+            "projected_error": 0.07529572397470474,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3156027793884277,
+            "projected_error": 0.07862723618745804,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3074747323989868,
+            "projected_error": 0.08547087013721466,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3058383464813232,
+            "projected_error": 0.06691121309995651,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.2939693927764893,
+            "projected_error": 0.0686957985162735,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2950043678283691,
+            "projected_error": 0.09296366572380066,
+            "local_mmd": 0.0
+          }
+        ],
+        "rollout_gradient_control": {
+          "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+          "auxiliary_norm_cap_relative_to_base": 0.35,
+          "project_conflicts": false,
+          "rollout_updates": 5700,
+          "nonzero_base_gradient_updates": 5700,
+          "raw_conflict_rate": 0.14771929824561403,
+          "norm_cap_rate": 0.9724561403508772,
+          "mean_raw_auxiliary_norm_relative_to_base": 1.5207894736842105,
+          "mean_projected_auxiliary_norm_relative_to_base": 1.5207894736842105,
+          "mean_applied_auxiliary_norm_relative_to_base": 0.34541855126096493,
+          "base_loss": "velocity_mse",
+          "auxiliary_loss": "weighted_global_rollout"
+        }
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "607de054f1429a2d6265b3834eb1c36442168f88a80e49809b91816c4467f0cf",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.009644098987337202,
+        "warmed_seconds_per_image": 9.418065417321486e-06
+      },
+      "matched_pca_control": {
+        "objective": "global",
+        "checkpoint_sha256": "722484de579cdeed4b19928996b282c7180ac7b9b6c8b9517a9cbdb67feb7bd1",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 29.133312013931572,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "0dd1d18ded236c68a83c418f3868c60ae171ce9fd59a5c5a510740afab5355aa",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.002572750498075038,
+          "warmed_seconds_per_image": 2.5124516582764045e-06
+        }
+      }
+    },
+    "307": {
+      "checkpoint_sha256": "546932c19c912fd86782f4bb31a1b72ddc8bedde80b4b16f8b98e398f0f9ff12",
+      "fit": {
+        "train_seconds": 123.53911381401122,
+        "assignment_seconds": 22.76490040088538,
+        "independent_squared_pair_cost": 1569.3551618088943,
+        "assigned_squared_pair_cost": 1484.318620643029,
+        "coupling_indices_sha256": "e5858f8df3309ff1f4796a4dce1329eedc3855f0cbfb05f06464e8b337c95f04",
+        "terminal_training_jitter": 0.04,
+        "rollout_bandwidths": [
+          29.84184265974816,
+          59.68368531949632,
+          119.36737063899264
+        ],
+        "rollout_coordinate_variance": 1.0000008344650269,
+        "rollout_bandwidth_calibration_points": 512,
+        "rollout_history": [
+          {
+            "update": 1000,
+            "budget": 2,
+            "ramp": 0.3333333333333333,
+            "velocity_mse": 1.340807557106018,
+            "projected_error": 0.07577873021364212,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1250,
+            "budget": 4,
+            "ramp": 0.75,
+            "velocity_mse": 1.3890330791473389,
+            "projected_error": 0.07922693341970444,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3666764497756958,
+            "projected_error": 0.07118561863899231,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3325287103652954,
+            "projected_error": 0.07867014408111572,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.359694004058838,
+            "projected_error": 0.09226764738559723,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3298277854919434,
+            "projected_error": 0.06677602976560593,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3477362394332886,
+            "projected_error": 0.0724543109536171,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3226287364959717,
+            "projected_error": 0.10160212218761444,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3208863735198975,
+            "projected_error": 0.0717085748910904,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3240822553634644,
+            "projected_error": 0.08192475140094757,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3145344257354736,
+            "projected_error": 0.09994306415319443,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3750,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3030426502227783,
+            "projected_error": 0.06505824625492096,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4000,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.301979660987854,
+            "projected_error": 0.09488984197378159,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4250,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2923307418823242,
+            "projected_error": 0.06890369951725006,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3014500141143799,
+            "projected_error": 0.06042095646262169,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.2996186017990112,
+            "projected_error": 0.09777051210403442,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2977689504623413,
+            "projected_error": 0.09268249571323395,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.2864632606506348,
+            "projected_error": 0.07206641137599945,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.2998487949371338,
+            "projected_error": 0.07115228474140167,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2795902490615845,
+            "projected_error": 0.09534334391355515,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3049777746200562,
+            "projected_error": 0.05895354971289635,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.290908932685852,
+            "projected_error": 0.07415842264890671,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3311879634857178,
+            "projected_error": 0.09202069789171219,
+            "local_mmd": 0.0
+          }
+        ],
+        "rollout_gradient_control": {
+          "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+          "auxiliary_norm_cap_relative_to_base": 0.35,
+          "project_conflicts": false,
+          "rollout_updates": 5700,
+          "nonzero_base_gradient_updates": 5700,
+          "raw_conflict_rate": 0.14789473684210527,
+          "norm_cap_rate": 0.9726315789473684,
+          "mean_raw_auxiliary_norm_relative_to_base": 1.5280782277960527,
+          "mean_projected_auxiliary_norm_relative_to_base": 1.5280782277960527,
+          "mean_applied_auxiliary_norm_relative_to_base": 0.345421142578125,
+          "base_loss": "velocity_mse",
+          "auxiliary_loss": "weighted_global_rollout"
+        }
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "607de054f1429a2d6265b3834eb1c36442168f88a80e49809b91816c4467f0cf",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.00951673451345414,
+        "warmed_seconds_per_image": 9.293686048295058e-06
+      },
+      "matched_pca_control": {
+        "objective": "global",
+        "checkpoint_sha256": "c6725f0af7bcf96de3b48922df09cf6a7e2bb18943ffc05908b494c526e3025f",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 28.273905964917503,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "0dd1d18ded236c68a83c418f3868c60ae171ce9fd59a5c5a510740afab5355aa",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.002529474499169737,
+          "warmed_seconds_per_image": 2.4701899405954464e-06
+        }
+      }
+    },
+    "331": {
+      "checkpoint_sha256": "6276ab818770b52aefea97bbb6f555dbf883b40fcba46ef7718805fa52a10d58",
+      "fit": {
+        "train_seconds": 123.647579818964,
+        "assignment_seconds": 22.536333994939923,
+        "independent_squared_pair_cost": 1569.5059820838342,
+        "assigned_squared_pair_cost": 1484.4818709622896,
+        "coupling_indices_sha256": "162b5176fcd3adca0e678b67908040d51bc34b654766f01c748df2f59ec2e687",
+        "terminal_training_jitter": 0.04,
+        "rollout_bandwidths": [
+          29.84184265974816,
+          59.68368531949632,
+          119.36737063899264
+        ],
+        "rollout_coordinate_variance": 1.0000008344650269,
+        "rollout_bandwidth_calibration_points": 512,
+        "rollout_history": [
+          {
+            "update": 1000,
+            "budget": 2,
+            "ramp": 0.3333333333333333,
+            "velocity_mse": 1.3407546281814575,
+            "projected_error": 0.0794309601187706,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1250,
+            "budget": 4,
+            "ramp": 0.75,
+            "velocity_mse": 1.367169737815857,
+            "projected_error": 0.08351963013410568,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.334916114807129,
+            "projected_error": 0.06769363582134247,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 1750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3502739667892456,
+            "projected_error": 0.09440840780735016,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3349618911743164,
+            "projected_error": 0.08248338103294373,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3140223026275635,
+            "projected_error": 0.05549761280417442,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.335153341293335,
+            "projected_error": 0.09089544415473938,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 2750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.345424771308899,
+            "projected_error": 0.08183928579092026,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.304568886756897,
+            "projected_error": 0.07880783081054688,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.303174376487732,
+            "projected_error": 0.08193971961736679,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3163365125656128,
+            "projected_error": 0.08802195638418198,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 3750,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3051048517227173,
+            "projected_error": 0.07655414938926697,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4000,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3179179430007935,
+            "projected_error": 0.0722551941871643,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4250,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3148621320724487,
+            "projected_error": 0.09060009568929672,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4500,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.3052117824554443,
+            "projected_error": 0.07902860641479492,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 4750,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.295434832572937,
+            "projected_error": 0.09136594086885452,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5000,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2955222129821777,
+            "projected_error": 0.10599903017282486,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5250,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.2981678247451782,
+            "projected_error": 0.07394088059663773,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5500,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.3051484823226929,
+            "projected_error": 0.07046078145503998,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 5750,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.3189363479614258,
+            "projected_error": 0.0936305969953537,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6000,
+            "budget": 1,
+            "ramp": 1.0,
+            "velocity_mse": 1.287191390991211,
+            "projected_error": 0.06713023036718369,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6250,
+            "budget": 2,
+            "ramp": 1.0,
+            "velocity_mse": 1.319925308227539,
+            "projected_error": 0.05872423201799393,
+            "local_mmd": 0.0
+          },
+          {
+            "update": 6500,
+            "budget": 4,
+            "ramp": 1.0,
+            "velocity_mse": 1.2857670783996582,
+            "projected_error": 0.09598258882761002,
+            "local_mmd": 0.0
+          }
+        ],
+        "rollout_gradient_control": {
+          "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+          "auxiliary_norm_cap_relative_to_base": 0.35,
+          "project_conflicts": false,
+          "rollout_updates": 5700,
+          "nonzero_base_gradient_updates": 5700,
+          "raw_conflict_rate": 0.133859649122807,
+          "norm_cap_rate": 0.9736842105263158,
+          "mean_raw_auxiliary_norm_relative_to_base": 1.5127172423245614,
+          "mean_projected_auxiliary_norm_relative_to_base": 1.5127172423245614,
+          "mean_applied_auxiliary_norm_relative_to_base": 0.345375334087171,
+          "base_loss": "velocity_mse",
+          "auxiliary_loss": "weighted_global_rollout"
+        }
+      },
+      "network": {
+        "parameters": 234768,
+        "neural_evaluations": 2,
+        "linear_macs_per_neural_evaluation": 233600,
+        "linear_macs_per_image": 467200
+      },
+      "inference": {
+        "batch_size": 1024,
+        "start_sha256": "607de054f1429a2d6265b3834eb1c36442168f88a80e49809b91816c4467f0cf",
+        "repetitions": 12,
+        "warmed_seconds_per_batch": 0.00959800707641989,
+        "warmed_seconds_per_image": 9.373053785566299e-06
+      },
+      "matched_pca_control": {
+        "objective": "global",
+        "checkpoint_sha256": "ec22498effc9fe9b5aa14ac74f215e38b54d3bf336faafa29662d7325807ab05",
+        "network": {
+          "parameters": 41504,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 41088,
+          "linear_macs_per_image": 82176,
+          "inverse_pca_macs_per_image": 25088,
+          "linear_plus_inverse_pca_macs_per_image": 107264
+        },
+        "archived_fit_seconds": 29.18112567195203,
+        "archived_fit_device": "CPU",
+        "same_device_inference": {
+          "batch_size": 1024,
+          "start_sha256": "0dd1d18ded236c68a83c418f3868c60ae171ce9fd59a5c5a510740afab5355aa",
+          "repetitions": 12,
+          "warmed_seconds_per_batch": 0.0025710639893077314,
+          "warmed_seconds_per_image": 2.5108046770583314e-06
+        }
+      }
+    }
+  },
+  "device": "CPU",
+  "torch": "2.10.0+cu128",
+  "cpu_threads": 2
+}
