@@ -87,14 +87,19 @@ class EndpointCorrection(nn.Module):
             self.register_buffer("centers", values)
             self.register_buffer("center_norms", values.square().sum(dim=1))
 
-    def forward(self, endpoints):
-        if self.centers is None:
-            return (endpoints - self.source_mean) @ self.mapping.T + self.target_mean
-        route = (2 * (endpoints @ self.centers.T) - self.center_norms).argmax(dim=1)
+    def route(self, endpoints):
+        return (2 * (endpoints @ self.centers.T) - self.center_norms).argmax(dim=1)
+
+    def apply_local(self, endpoints, route):
         centered = endpoints - self.source_mean[route]
         if self.mapping.ndim == 1:
             return centered * self.mapping[route, None] + self.target_mean[route]
         return torch.bmm(self.mapping[route], centered.unsqueeze(2)).squeeze(2) + self.target_mean[route]
+
+    def forward(self, endpoints):
+        if self.centers is None:
+            return (endpoints - self.source_mean) @ self.mapping.T + self.target_mean
+        return self.apply_local(endpoints, self.route(endpoints))
 
 
 def fit_prototypes(train, k, seed):
@@ -167,9 +172,9 @@ def query_model(model, starts, device, batch=4096):
     return torch.cat([coarse(model, chunk, "midpoint", 2) for chunk in values.split(batch)])
 
 
-def manifest():
+def manifest(families=_FAMILIES):
     candidates = {"identity": ("identity", 0.0)}
-    for family in _FAMILIES:
+    for family in families:
         for strength in _STRENGTHS:
             candidates[f"{family}_s{round(strength * 100):03d}"] = (family, strength)
     return candidates
@@ -220,13 +225,13 @@ def scores_for(endpoint, models, candidates, chosen, cloud_context, anchors, dir
     return result
 
 
-def choose_policies(selection, candidates, slack):
+def choose_policies(selection, candidates, slack, families=_FAMILIES):
     def score(name, key):
         return float(np.mean([row[name][key] for row in selection.values()]))
 
     cap = score("identity", "sw2") + slack
     calibrated = {"identity": "identity"}
-    for family in _FAMILIES:
+    for family in families:
         pool = [name for name, (which, _) in candidates.items() if which == family and score(name, "sw2") <= cap]
         calibrated[family] = min(pool + ["identity"], key=lambda name: (
             score(name, "nn_radius_w1"), candidates[name][1], name))
@@ -293,9 +298,17 @@ def ledger(candidate, candidates, args, dims):
     family, _ = candidates[candidate]
     distance = args.prototypes * dims if family.startswith("local_") else 0
     transform = 0 if family == "identity" else (dims if family == "local_trace" else dims**2)
-    return {"nfe": 2, "extra_neural_calls": 0, "extra_distance_macs_per_sample": distance,
-            "extra_transform_macs_per_sample": transform,
-            "scalar_interpolation_products_per_sample": dims if transform else 0}
+    result = {"nfe": 2, "extra_neural_calls": 0, "extra_distance_macs_per_sample": distance,
+              "extra_transform_macs_per_sample": transform,
+              "scalar_interpolation_products_per_sample": dims if transform else 0}
+    if family == "local_quantile":
+        from bures_quantile import KNOTS
+
+        result["extra_transform_macs_per_sample"] += 2 * dims**2
+        result["axis_knot_searches_per_sample"] = dims
+        result["knots_per_axis"] = KNOTS
+        result["quantile_interpolation_products_per_sample"] = dims
+    return result
 
 
 def aggregate(audit, seeds, weights):
@@ -306,6 +319,15 @@ def aggregate(audit, seeds, weights):
                    "minus_identity": {metric: summarize(vals - values["identity"][metric], weights)
                                       for metric, vals in metrics.items()}}
             for name, metrics in values.items()}
+
+
+def quantile_ablation(audit, seeds, weights):
+    values = {
+        name: {metric: np.asarray([audit[seed][name][metric] for seed in seeds]) for metric in _METRICS}
+        for name in ("local_bures_s100", "local_quantile_s100")
+    }
+    return {metric: summarize(values["local_quantile_s100"][metric] - values["local_bures_s100"][metric], weights)
+            for metric in _METRICS}
 
 
 def run(args):
@@ -330,7 +352,9 @@ def run(args):
     for folder in directories.values():
         validate_cloud(folder, selection_clouds, "selection")
     seeds = proto["seeds"] if args.seeds is None else args.seeds
-    candidates = manifest()
+    include_quantile = getattr(args, "include_quantile", False)
+    families = _FAMILIES + ("local_quantile",) if include_quantile else _FAMILIES
+    candidates = manifest(families)
     fits, policies = {}, {}
     for objective, folder in directories.items():
         selection, fits[objective] = {}, {}
@@ -343,6 +367,13 @@ def run(args):
             generated = query_model(model, z, device).cpu().numpy()
             query_seconds = perf_counter() - before
             maps, calibration = fit_transports(train, generated, centers, target_routes, args.shrinkage, device)
+            if include_quantile:
+                from bures_quantile import fit_quantile
+
+                maps["local_quantile"], calibration["quantile"] = fit_quantile(
+                    train, generated, target_routes, maps["local_bures"], calibration["cells"],
+                    args.shrinkage, covariance, device,
+                )
             calibration.update(query_seconds=query_seconds, prototype_fit_seconds=prior_seconds,
                                teacher_sha256=sha256(checkpoint),
                                calibration_latent_sha256=hashlib.sha256(z.tobytes()).hexdigest())
@@ -354,7 +385,7 @@ def run(args):
                                          anchors, directions, centers, selection_masses)
             write_json(args.out / "selection" / objective / f"seed{seed}.json", selection[seed])
             fits[objective][seed] = (model, maps, calibration)
-        policies[objective] = choose_policies(selection, candidates, args.sw2_slack)
+        policies[objective] = choose_policies(selection, candidates, args.sw2_slack, families)
     write_json(args.out / "locked_policy.json", {
         "selection_only": True, "candidates": candidates, "policies": policies,
         "selection_starts_sha256": starts_digest(selection_clouds),
@@ -381,7 +412,7 @@ def run(args):
         policy = policies[objective]
         # Full-strength controls are fixed independent of model selection.
         chosen = sorted(set(["identity", policy["sw2_first"], *policy["by_family"].values(),
-                             *(f"{family}_s100" for family in _FAMILIES)]))
+                             *(f"{family}_s100" for family in families)]))
         audit, ledgers = {}, {}
         source_summary = read_config(folder / "summary.json")
         for seed, (model, maps, calibration) in fits[objective].items():
@@ -403,6 +434,8 @@ def run(args):
                     extra = calibration["query_seconds"] + calibration["global_fit_seconds"]
                     if family.startswith("local_"):
                         extra += prior_seconds + calibration["local_fit_seconds"]
+                    if family == "local_quantile":
+                        extra += calibration["quantile"]["fit_seconds"]
                 calls = ledger(candidate, candidates, args, regime.components)
                 ledgers[seed][candidate] = dict(
                     calls, teacher_fit_seconds=teacher_seconds, extra_fit_seconds=extra,
@@ -414,6 +447,8 @@ def run(args):
             "locked_policy": policy, "audit": aggregate(audit, seeds, weights),
             "per_seed_costs": ledgers, "fit_diagnostics": {seed: fit[-1] for seed, fit in fits[objective].items()},
         }
+        if include_quantile:
+            summary[objective]["quantile_minus_bures_at_full_strength"] = quantile_ablation(audit, seeds, weights)
     write_json(args.out / "summary.json", {
         "dataset_sha256": MNIST_SHA256, "protocol": proto, "group": _GROUP, "solver": "midpoint",
         "neural_nfe": 2, "seeds": seeds, "prototypes": args.prototypes,
@@ -434,7 +469,7 @@ def parse_args(argv=None):
     parser.add_argument("--dataset", type=Path, default=base / "datasets" / "mnist.npz")
     parser.add_argument("--velocity", type=Path, default=base / "mnist_velocity")
     parser.add_argument("--global", dest="global_run", type=Path, default=base / "mnist_global")
-    parser.add_argument("--out", type=Path, default=base / "mnist_postsolve")
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--seeds", nargs="+", type=int)
     parser.add_argument("--prototypes", type=int, default=32)
@@ -443,6 +478,8 @@ def parse_args(argv=None):
     parser.add_argument("--sw2-slack", type=float, default=0.025)
     parser.add_argument("--timing-repetitions", type=int, default=12)
     parser.add_argument("--draws", type=int, default=10000)
+    parser.add_argument("--include-quantile", action="store_true",
+                        help="Enable bounded quantile refinement after the same local Bures map.")
     args = parser.parse_args(argv)
     sizes = (args.prototypes, args.calibration_points, args.draws)
     if min(sizes) < 2 or args.timing_repetitions < 0:
@@ -451,6 +488,8 @@ def parse_args(argv=None):
         parser.error("Use shrinkage in [0,1) and finite nonnegative SW₂ slack.")
     if args.seeds is not None and (len(args.seeds) < 2 or len(args.seeds) != len(set(args.seeds))):
         parser.error("Use at least two distinct paired training seeds.")
+    if args.out is None:
+        args.out = base / ("mnist_postsolve_quantile" if args.include_quantile else "mnist_postsolve")
     return args
 
 

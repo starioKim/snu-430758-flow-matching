@@ -1,0 +1,1066 @@
+{
+  "coordinates_sha256": "6fb0d45af54f16ee3377e5bb3a544e4f3c5130aaf3f9b862fc24833334ba80a8",
+  "geometry": {
+    "panel_order": [
+      "independent",
+      "minibatch",
+      "full"
+    ],
+    "printed_counts": [
+      27,
+      12,
+      3
+    ],
+    "nominal_continuum_pixel_cutoff_by_panel": [
+      [
+        3.6380343755449944,
+        3.710060574384867
+      ],
+      [
+        3.8476545816267564,
+        3.9985362012507033
+      ],
+      [
+        3.3541019662496847,
+        4.123105625617661
+      ]
+    ],
+    "nominal_continuum_intersection_bounds": [
+      3.8476545816267564,
+      3.710060574384867
+    ],
+    "nominal_cost_rounding_pixel_cutoff_by_panel": [
+      [
+        4.709020846890423,
+        4.713918425798016
+      ],
+      [
+        4.706711135289193,
+        4.730542736432922
+      ],
+      [
+        4.692708364724748,
+        4.724098068279789
+      ]
+    ],
+    "nominal_common_cost_consistent_cutoff": [
+      4.709020846890423,
+      4.713918425798016
+    ],
+    "cost_compatible_aspect_range": [
+      0.9,
+      1.1
+    ],
+    "cost_compatible_cutoff_union_bounds": [
+      4.404121524294461,
+      5.031056091912909
+    ],
+    "continuous_independent_count_window_upper_bound_over_compatible_aspects": 4.081066631823354,
+    "no_continuous_solution_over_cost_compatible_aspects": true,
+    "sampled_at_nominal_midpoint": {
+      "closed": {
+        "5": [
+          7,
+          7,
+          5
+        ],
+        "8": [
+          13,
+          7,
+          5
+        ],
+        "10": [
+          11,
+          9,
+          5
+        ],
+        "20": [
+          18,
+          12,
+          5
+        ],
+        "30": [
+          27,
+          14,
+          5
+        ],
+        "40": [
+          29,
+          13,
+          5
+        ],
+        "50": [
+          31,
+          14,
+          5
+        ],
+        "64": [
+          31,
+          15,
+          5
+        ],
+        "80": [
+          32,
+          14,
+          5
+        ],
+        "100": [
+          33,
+          15,
+          5
+        ],
+        "200": [
+          34,
+          15,
+          5
+        ],
+        "256": [
+          34,
+          15,
+          5
+        ]
+      },
+      "interior": {
+        "5": [
+          2,
+          2,
+          0
+        ],
+        "8": [
+          8,
+          2,
+          0
+        ],
+        "10": [
+          6,
+          4,
+          1
+        ],
+        "20": [
+          14,
+          8,
+          2
+        ],
+        "30": [
+          24,
+          12,
+          2
+        ],
+        "40": [
+          26,
+          11,
+          2
+        ],
+        "50": [
+          28,
+          13,
+          4
+        ],
+        "64": [
+          28,
+          14,
+          4
+        ],
+        "80": [
+          29,
+          13,
+          4
+        ],
+        "100": [
+          32,
+          14,
+          4
+        ],
+        "200": [
+          33,
+          15,
+          4
+        ],
+        "256": [
+          34,
+          15,
+          5
+        ]
+      }
+    },
+    "temporal_sensitivity": {
+      "aspect_samples": [
+        0.9,
+        0.905,
+        0.91,
+        0.915,
+        0.92,
+        0.925,
+        0.93,
+        0.935,
+        0.9400000000000001,
+        0.9450000000000001,
+        0.9500000000000001,
+        0.9550000000000001,
+        0.9600000000000001,
+        0.9650000000000001,
+        0.9700000000000001,
+        0.9750000000000001,
+        0.9800000000000001,
+        0.9850000000000001,
+        0.9900000000000001,
+        0.9950000000000001,
+        1.0,
+        1.0050000000000001,
+        1.01,
+        1.0150000000000001,
+        1.02,
+        1.0250000000000001,
+        1.03,
+        1.0350000000000001,
+        1.04,
+        1.0450000000000002,
+        1.05,
+        1.0550000000000002,
+        1.06,
+        1.0650000000000002,
+        1.07,
+        1.0750000000000002,
+        1.08,
+        1.0850000000000002,
+        1.09,
+        1.0950000000000002,
+        1.1
+      ],
+      "trial_count": 20664,
+      "compatible_records": [
+        {
+          "xy_aspect": 0.9,
+          "time_subdivisions": 56,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.404121524294461,
+            4.405345441208424
+          ]
+        },
+        {
+          "xy_aspect": 0.905,
+          "time_subdivisions": 56,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.41896327864275,
+            4.4210061158335225
+          ]
+        },
+        {
+          "xy_aspect": 0.91,
+          "time_subdivisions": 56,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.43383716438866,
+            4.436697814202245
+          ]
+        },
+        {
+          "xy_aspect": 0.9600000000000001,
+          "time_subdivisions": 49,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.585137672083862,
+            4.589906407301085
+          ]
+        },
+        {
+          "xy_aspect": 0.9650000000000001,
+          "time_subdivisions": 49,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.600526180597342,
+            4.605107010583518
+          ]
+        },
+        {
+          "xy_aspect": 0.9900000000000001,
+          "time_subdivisions": 43,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.6795581833950255,
+            4.682751904909457
+          ]
+        },
+        {
+          "xy_aspect": 0.9950000000000001,
+          "time_subdivisions": 43,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.693440479725513,
+            4.6983218543987055
+          ]
+        },
+        {
+          "xy_aspect": 1.0,
+          "time_subdivisions": 43,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.709020846890423,
+            4.713918425798016
+          ]
+        },
+        {
+          "xy_aspect": 1.0050000000000001,
+          "time_subdivisions": 43,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.724627545207311,
+            4.729541355734805
+          ]
+        },
+        {
+          "xy_aspect": 1.01,
+          "time_subdivisions": 43,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.7402603146003734,
+            4.74519038386278
+          ]
+        },
+        {
+          "xy_aspect": 1.0150000000000001,
+          "time_subdivisions": 43,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.755918897981685,
+            4.760865252826632
+          ]
+        },
+        {
+          "xy_aspect": 1.02,
+          "time_subdivisions": 43,
+          "omit_endpoints": true,
+          "cutoff_px": [
+            4.771603041216224,
+            4.776565708227032
+          ]
+        }
+      ]
+    },
+    "marker_sensitivity_method": "Shared offsets per marker across panels, uniform +/-0.5 pixels on each axis; two manual markers receive an extra independent +/-0.5 pixel shift. 256 draws, fixed time rule and cutoff.",
+    "marker_sensitivity": [
+      {
+        "subdivisions": null,
+        "omit_endpoints": false,
+        "aspect": 1.0,
+        "cutoff": 4.711469636344219,
+        "votes": 0,
+        "count_quantiles_p05_p50_p95": [
+          [
+            33.0,
+            14.0,
+            4.0
+          ],
+          [
+            35.0,
+            15.0,
+            5.0
+          ],
+          [
+            36.0,
+            16.0,
+            5.0
+          ]
+        ]
+      },
+      {
+        "subdivisions": 43,
+        "omit_endpoints": true,
+        "aspect": 1.0,
+        "cutoff": 4.711469636344219,
+        "votes": 19,
+        "count_quantiles_p05_p50_p95": [
+          [
+            25.0,
+            12.0,
+            2.0
+          ],
+          [
+            27.0,
+            13.0,
+            3.0
+          ],
+          [
+            29.0,
+            14.0,
+            4.0
+          ]
+        ]
+      },
+      {
+        "subdivisions": 43,
+        "omit_endpoints": true,
+        "aspect": 0.9950000000000001,
+        "cutoff": 4.69588116706211,
+        "votes": 21,
+        "count_quantiles_p05_p50_p95": [
+          [
+            25.0,
+            12.0,
+            2.0
+          ],
+          [
+            27.0,
+            13.0,
+            3.0
+          ],
+          [
+            29.0,
+            14.0,
+            4.0
+          ]
+        ]
+      },
+      {
+        "subdivisions": 43,
+        "omit_endpoints": true,
+        "aspect": 1.0050000000000001,
+        "cutoff": 4.727084450471058,
+        "votes": 21,
+        "count_quantiles_p05_p50_p95": [
+          [
+            26.0,
+            12.0,
+            2.0
+          ],
+          [
+            27.0,
+            13.0,
+            3.0
+          ],
+          [
+            29.0,
+            14.0,
+            4.0
+          ]
+        ]
+      },
+      {
+        "subdivisions": 43,
+        "omit_endpoints": true,
+        "aspect": 0.9900000000000001,
+        "cutoff": 4.681155044152241,
+        "votes": 22,
+        "count_quantiles_p05_p50_p95": [
+          [
+            25.0,
+            12.0,
+            2.0
+          ],
+          [
+            27.0,
+            13.0,
+            3.0
+          ],
+          [
+            29.0,
+            14.0,
+            4.0
+          ]
+        ]
+      },
+      {
+        "subdivisions": 43,
+        "omit_endpoints": true,
+        "aspect": 1.01,
+        "cutoff": 4.742725349231577,
+        "votes": 24,
+        "count_quantiles_p05_p50_p95": [
+          [
+            26.0,
+            12.0,
+            2.0
+          ],
+          [
+            27.0,
+            13.0,
+            3.0
+          ],
+          [
+            29.0,
+            14.0,
+            4.0
+          ]
+        ]
+      }
+    ]
+  },
+  "seed_search": {
+    "seed_inclusive_bounds": [
+      0,
+      9999
+    ],
+    "offset_grid": [
+      0,
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      48,
+      64,
+      96,
+      128,
+      192,
+      256
+    ],
+    "normal_offsets_including_partial_point": true,
+    "layouts": [
+      "point_major",
+      "axis_major"
+    ],
+    "conditional_top_three_per_seed_and_top_32_per_engine": true,
+    "positive_control": {
+      "seed": 147,
+      "normal_stream_offset": 32,
+      "layout": "axis_major",
+      "standardized_marginal_quantile_rms": 0.0007953950310101829,
+      "standardized_coordinate_rms": 0.0007953950310101762,
+      "coordinate_pixel_rms": 0.11534411264275915,
+      "max_point_pixel_error": 0.27185663526466186,
+      "mapping_candidate_axis_for_observed_yx": [
+        1,
+        0
+      ],
+      "mapping_axis_signs": [
+        -1,
+        1
+      ]
+    },
+    "engines": {
+      "PCG64": {
+        "best_marginal_candidates": [
+          {
+            "seed": 11,
+            "normal_stream_offset": 0,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.002282946132975794,
+            "standardized_coordinate_rms": 0.002342538237312263,
+            "coordinate_pixel_rms": 0.34171130164088365,
+            "max_point_pixel_error": 1.4105017735970395,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              -1,
+              1
+            ]
+          },
+          {
+            "seed": 11,
+            "normal_stream_offset": 1,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.015887608786283498,
+            "standardized_coordinate_rms": 0.28914546864651425,
+            "coordinate_pixel_rms": 42.2188988176036,
+            "max_point_pixel_error": 131.49117747367708,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 11,
+            "normal_stream_offset": 2,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.024810393884914905,
+            "standardized_coordinate_rms": 0.052089750544556314,
+            "coordinate_pixel_rms": 7.615170014659005,
+            "max_point_pixel_error": 44.465289123231976,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              -1,
+              1
+            ]
+          },
+          {
+            "seed": 9466,
+            "normal_stream_offset": 32,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.07356549019276024,
+            "standardized_coordinate_rms": 0.294382680646884,
+            "coordinate_pixel_rms": 42.96457233833889,
+            "max_point_pixel_error": 195.39836760261585,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 4120,
+            "normal_stream_offset": 32,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.07611630329977373,
+            "standardized_coordinate_rms": 0.2901779145619442,
+            "coordinate_pixel_rms": 42.34136055811141,
+            "max_point_pixel_error": 154.22801347125898,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              1,
+              -1
+            ]
+          }
+        ],
+        "best_joint_among_top_32_marginals": {
+          "seed": 11,
+          "normal_stream_offset": 0,
+          "layout": "point_major",
+          "standardized_marginal_quantile_rms": 0.002282946132975794,
+          "standardized_coordinate_rms": 0.002342538237312263,
+          "coordinate_pixel_rms": 0.34171130164088365,
+          "max_point_pixel_error": 1.4105017735970395,
+          "mapping_candidate_axis_for_observed_yx": [
+            1,
+            0
+          ],
+          "mapping_axis_signs": [
+            -1,
+            1
+          ]
+        }
+      },
+      "RandomState": {
+        "best_marginal_candidates": [
+          {
+            "seed": 8475,
+            "normal_stream_offset": 0,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.07850763158812489,
+            "standardized_coordinate_rms": 0.3095720049955977,
+            "coordinate_pixel_rms": 45.24378035789613,
+            "max_point_pixel_error": 158.36593996057184,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              1,
+              1
+            ]
+          },
+          {
+            "seed": 8475,
+            "normal_stream_offset": 1,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.08114724477291962,
+            "standardized_coordinate_rms": 0.30249524614932144,
+            "coordinate_pixel_rms": 44.204709588527365,
+            "max_point_pixel_error": 157.10394049540784,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              1,
+              1
+            ]
+          },
+          {
+            "seed": 5054,
+            "normal_stream_offset": 64,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.08163568240301246,
+            "standardized_coordinate_rms": 0.2730127878453449,
+            "coordinate_pixel_rms": 39.876090233323566,
+            "max_point_pixel_error": 137.5695415438652,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              1,
+              1
+            ]
+          },
+          {
+            "seed": 3493,
+            "normal_stream_offset": 64,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.0818734066913585,
+            "standardized_coordinate_rms": 0.29946175523993634,
+            "coordinate_pixel_rms": 43.723966775514064,
+            "max_point_pixel_error": 121.60646274135247,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 5905,
+            "normal_stream_offset": 4,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.08304945436108155,
+            "standardized_coordinate_rms": 0.2948049478816502,
+            "coordinate_pixel_rms": 43.10035539488212,
+            "max_point_pixel_error": 146.84875081079034,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          }
+        ],
+        "best_joint_among_top_32_marginals": {
+          "seed": 9817,
+          "normal_stream_offset": 16,
+          "layout": "point_major",
+          "standardized_marginal_quantile_rms": 0.08698482724171215,
+          "standardized_coordinate_rms": 0.25439966727043,
+          "coordinate_pixel_rms": 37.166314109656305,
+          "max_point_pixel_error": 114.3975080414503,
+          "mapping_candidate_axis_for_observed_yx": [
+            0,
+            1
+          ],
+          "mapping_axis_signs": [
+            1,
+            -1
+          ]
+        }
+      },
+      "torch_float32_contiguous": {
+        "best_marginal_candidates": [
+          {
+            "seed": 9194,
+            "normal_stream_offset": 16,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.07945890227169922,
+            "standardized_coordinate_rms": 0.2980900662790736,
+            "coordinate_pixel_rms": 43.469466331583455,
+            "max_point_pixel_error": 162.47982648883402,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 6716,
+            "normal_stream_offset": 192,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.08186163281941698,
+            "standardized_coordinate_rms": 0.26397011113617025,
+            "coordinate_pixel_rms": 38.56822114933783,
+            "max_point_pixel_error": 139.37668663207722,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              1,
+              1
+            ]
+          },
+          {
+            "seed": 9470,
+            "normal_stream_offset": 48,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.08207072755710852,
+            "standardized_coordinate_rms": 0.29335950266282884,
+            "coordinate_pixel_rms": 42.851507176468644,
+            "max_point_pixel_error": 124.22287170490449,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 8975,
+            "normal_stream_offset": 192,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.08321849623503465,
+            "standardized_coordinate_rms": 0.28414094657616423,
+            "coordinate_pixel_rms": 41.4622771412529,
+            "max_point_pixel_error": 126.85200945382444,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 5184,
+            "normal_stream_offset": 64,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.08323447283211571,
+            "standardized_coordinate_rms": 0.27768898391269586,
+            "coordinate_pixel_rms": 40.54340309866462,
+            "max_point_pixel_error": 141.36904852569654,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              -1,
+              1
+            ]
+          }
+        ],
+        "best_joint_among_top_32_marginals": {
+          "seed": 4171,
+          "normal_stream_offset": 64,
+          "layout": "axis_major",
+          "standardized_marginal_quantile_rms": 0.08388396581504123,
+          "standardized_coordinate_rms": 0.24346100222442657,
+          "coordinate_pixel_rms": 35.579315255845714,
+          "max_point_pixel_error": 120.52847390418634,
+          "mapping_candidate_axis_for_observed_yx": [
+            1,
+            0
+          ],
+          "mapping_axis_signs": [
+            -1,
+            -1
+          ]
+        }
+      },
+      "torch_float32_separate": {
+        "best_marginal_candidates": [
+          {
+            "seed": 4531,
+            "normal_stream_offset": 2,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.07859467929651165,
+            "standardized_coordinate_rms": 0.2744198999547518,
+            "coordinate_pixel_rms": 40.07489199017351,
+            "max_point_pixel_error": 134.95304437238198,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              1,
+              1
+            ]
+          },
+          {
+            "seed": 4531,
+            "normal_stream_offset": 1,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.07859467929651165,
+            "standardized_coordinate_rms": 0.2744198999547518,
+            "coordinate_pixel_rms": 40.07489199017351,
+            "max_point_pixel_error": 134.95304437238198,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              1,
+              1
+            ]
+          },
+          {
+            "seed": 9194,
+            "normal_stream_offset": 16,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.07945890227169922,
+            "standardized_coordinate_rms": 0.2980900662790736,
+            "coordinate_pixel_rms": 43.469466331583455,
+            "max_point_pixel_error": 162.47982648883402,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 9194,
+            "normal_stream_offset": 8,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.07945890227169922,
+            "standardized_coordinate_rms": 0.2980900662790736,
+            "coordinate_pixel_rms": 43.469466331583455,
+            "max_point_pixel_error": 162.47982648883402,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 6716,
+            "normal_stream_offset": 192,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.08186163281941698,
+            "standardized_coordinate_rms": 0.26397011113617025,
+            "coordinate_pixel_rms": 38.56822114933783,
+            "max_point_pixel_error": 139.37668663207722,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              1,
+              1
+            ]
+          }
+        ],
+        "best_joint_among_top_32_marginals": {
+          "seed": 4171,
+          "normal_stream_offset": 64,
+          "layout": "axis_major",
+          "standardized_marginal_quantile_rms": 0.08388396581504123,
+          "standardized_coordinate_rms": 0.24346100222442657,
+          "coordinate_pixel_rms": 35.579315255845714,
+          "max_point_pixel_error": 120.52847390418634,
+          "mapping_candidate_axis_for_observed_yx": [
+            1,
+            0
+          ],
+          "mapping_axis_signs": [
+            -1,
+            -1
+          ]
+        }
+      },
+      "torch_float64_contiguous": {
+        "best_marginal_candidates": [
+          {
+            "seed": 6829,
+            "normal_stream_offset": 32,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.0813026324150122,
+            "standardized_coordinate_rms": 0.28716805041206184,
+            "coordinate_pixel_rms": 41.92943036243021,
+            "max_point_pixel_error": 160.89140645584035,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 1935,
+            "normal_stream_offset": 256,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.08152508978964652,
+            "standardized_coordinate_rms": 0.29762013975228535,
+            "coordinate_pixel_rms": 43.512923720728,
+            "max_point_pixel_error": 201.03283000915837,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              1,
+              1
+            ]
+          },
+          {
+            "seed": 2405,
+            "normal_stream_offset": 256,
+            "layout": "point_major",
+            "standardized_marginal_quantile_rms": 0.0819572264472262,
+            "standardized_coordinate_rms": 0.2764720394417362,
+            "coordinate_pixel_rms": 40.34800040489049,
+            "max_point_pixel_error": 134.4939828811936,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "seed": 3095,
+            "normal_stream_offset": 192,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.08263936946229342,
+            "standardized_coordinate_rms": 0.28554346284281357,
+            "coordinate_pixel_rms": 41.69948940243319,
+            "max_point_pixel_error": 190.06368235900206,
+            "mapping_candidate_axis_for_observed_yx": [
+              1,
+              0
+            ],
+            "mapping_axis_signs": [
+              -1,
+              1
+            ]
+          },
+          {
+            "seed": 8032,
+            "normal_stream_offset": 2,
+            "layout": "axis_major",
+            "standardized_marginal_quantile_rms": 0.0834710547931872,
+            "standardized_coordinate_rms": 0.2619095023959777,
+            "coordinate_pixel_rms": 38.27499075761675,
+            "max_point_pixel_error": 130.79785709455655,
+            "mapping_candidate_axis_for_observed_yx": [
+              0,
+              1
+            ],
+            "mapping_axis_signs": [
+              -1,
+              -1
+            ]
+          }
+        ],
+        "best_joint_among_top_32_marginals": {
+          "seed": 3287,
+          "normal_stream_offset": 96,
+          "layout": "point_major",
+          "standardized_marginal_quantile_rms": 0.08842383304577614,
+          "standardized_coordinate_rms": 0.257917764140699,
+          "coordinate_pixel_rms": 37.619414401590674,
+          "max_point_pixel_error": 126.4662264801098,
+          "mapping_candidate_axis_for_observed_yx": [
+            1,
+            0
+          ],
+          "mapping_axis_signs": [
+            1,
+            -1
+          ]
+        }
+      }
+    }
+  }
+}

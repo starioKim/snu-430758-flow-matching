@@ -1,0 +1,98 @@
+{
+  "coordinate_archive_sha256": "6fb0d45af54f16ee3377e5bb3a544e4f3c5130aaf3f9b862fc24833334ba80a8",
+  "seed": 11,
+  "generator": "NumPy PCG64 default_rng",
+  "normal_stream_offset": 0,
+  "target_recipe": "flow.moons(rng, 64, 0.025) after source; center by target sample mean and scale by 1.6",
+  "parameters_estimated_from_raster": {
+    "geometric_scale": 1.5997239992371113,
+    "native_noise_sd": 0.024901922673349845,
+    "upper_and_lower_point_counts": [
+      34,
+      30
+    ]
+  },
+  "source_only_isotropic_pixel_scale": 157.17513303174874,
+  "source_only_pixel_intercept_yx": [
+    559.9478454541812,
+    518.5683357621718
+  ],
+  "source_pixel_fit": {
+    "rms_per_coordinate": 0.34327262032538036,
+    "max_per_point": 1.435021198319886
+  },
+  "target_pixel_check_using_source_calibration": {
+    "rms_per_coordinate": 0.5564845433690264,
+    "max_per_point": 3.585511205945701
+  },
+  "panel_order": [
+    "independent",
+    "minibatch",
+    "full"
+  ],
+  "stroke_assignment_agreement_out_of_64": [
+    62,
+    60,
+    64
+  ],
+  "reconstructed_costs": [
+    4.807573125441504,
+    0.9933551284069151,
+    0.7484138807968389
+  ],
+  "rounding_matches_all_printed_costs": true,
+  "continuous_near_counts": [
+    35,
+    15,
+    5
+  ],
+  "matching_uniform_interior_grids": [
+    {
+      "subdivisions": 49,
+      "time_points_excluding_endpoints": 48,
+      "exact_count_interval_by_panel": [
+        [
+          0.029682567320359808,
+          0.0305424395810802
+        ],
+        [
+          0.02848561196745609,
+          0.030404454671986533
+        ],
+        [
+          0.017153193629294215,
+          0.032886832940697205
+        ]
+      ]
+    },
+    {
+      "subdivisions": 52,
+      "time_points_excluding_endpoints": 51,
+      "exact_count_interval_by_panel": [
+        [
+          0.029642205939992044,
+          0.030569789438168883
+        ],
+        [
+          0.028837233200942156,
+          0.030843174880394706
+        ],
+        [
+          0.016869396321575043,
+          0.03271165125063245
+        ]
+      ]
+    }
+  ],
+  "cutoff": 0.03,
+  "near_counts_for_interior_of_50_point_uniform_grid": [
+    27,
+    12,
+    3
+  ],
+  "grid_search_subdivision_bounds": [
+    5,
+    256
+  ],
+  "interpretation": "Coordinate and pairing recipe reconstructed from raster. Costs and count labels were not used in the pixel calibration. The time grid was selected by comparing reproduced and printed counts; the lecture does not specify a unique rule."
+}

@@ -1,0 +1,106 @@
+{
+  "independent_draws": 500,
+  "seed_sequence_root": 318521,
+  "seed_sequence_children": "numpy.random.SeedSequence(root).spawn(500)",
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 390175,
+  "panel_order": [
+    "independent",
+    "minibatch",
+    "full"
+  ],
+  "common_near_threshold": 0.03,
+  "common_uniform_interior_subdivisions": 49,
+  "mean_squared_cost": {
+    "mean": [
+      4.520491272765518,
+      1.176628763901748,
+      0.7266980724682329
+    ],
+    "std_across_draws": [
+      0.5024127860785821,
+      0.19255248265276673,
+      0.15130743617197734
+    ],
+    "bootstrap_95_interval_on_mean": [
+      [
+        4.475948541335732,
+        4.565816850985713
+      ],
+      [
+        1.159580405773825,
+        1.1935335147686696
+      ],
+      [
+        0.7133754275261225,
+        0.7399077482603545
+      ]
+    ],
+    "seed_11": [
+      4.807573125441504,
+      0.9933551284069151,
+      0.7484138807968389
+    ],
+    "ensemble_fraction_below_seed_11": [
+      0.734,
+      0.172,
+      0.588
+    ],
+    "ensemble_fraction_at_or_below_seed_11": [
+      0.734,
+      0.172,
+      0.588
+    ]
+  },
+  "near_meetings": {
+    "mean": [
+      30.514,
+      12.746,
+      2.666
+    ],
+    "std_across_draws": [
+      6.004157210434727,
+      3.7133626437837304,
+      1.7170732894558465
+    ],
+    "bootstrap_95_interval_on_mean": [
+      [
+        29.996,
+        31.032
+      ],
+      [
+        12.424,
+        13.068
+      ],
+      [
+        2.518,
+        2.814
+      ]
+    ],
+    "seed_11": [
+      27,
+      12,
+      3
+    ],
+    "ensemble_fraction_below_seed_11": [
+      0.262,
+      0.388,
+      0.508
+    ],
+    "ensemble_fraction_at_or_below_seed_11": [
+      0.326,
+      0.482,
+      0.714
+    ]
+  },
+  "share_of_mean_full_cost_reduction": {
+    "estimate": 0.8814034746547972,
+    "paired_bootstrap_95_interval": [
+      0.8784564017350086,
+      0.8842301993838848
+    ],
+    "seed_11_share": 0.939657147491015,
+    "seed_11_empirical_percentile_over_individual_draw_shares": 98.8
+  },
+  "scope": "Ensemble draws are independent of the reconstructed seed-11 figure. Metrics are paired within each draw. The interval resamples whole draws. The fixed time grid is one recovered compatible convention, and the original lecture code is unavailable."
+}

@@ -21,13 +21,15 @@ An integrator can improve projected sample quality while worsening fidelity near
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Minibatch optimal transport (OT) changes which endpoints are paired, and larger pairing groups can yield straighter trajectories at higher training cost \citep{pooladian2023,tong2024,boite2026}. In few-step sampling, an integrator or training objective can change the final distributions even at the same number of network evaluations. We test whether a solver that improves global projection quality also better preserves the local width of a target.
+Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Minibatch optimal transport (OT) changes which endpoints are paired, and larger pairing groups can yield straighter trajectories at higher training cost \citep{pooladian2023,tong2024,boite2026}. In few-step sampling, an integrator can change the final distribution at the same number of network evaluations. We expect projected accuracy to understate errors normal to a thin target. We also expect locally estimated covariance to help most when the target varies much more along its support than across it.
 
 \section{Lecture reproduction}
 
-We draw 64 standard Gaussian points and 64 points from the noisy two-moons mixture of Lecture 11. The same clouds are paired independently, by squared-distance assignment within four groups of 16, or by full assignment \citep{chun2026}. Across 500 independent cloud draws, the mean squared distances are $3.32$, $1.24$, and $0.95$, respectively. OT-16 recovers 87.8\% of the full cost reduction (paired bootstrap 95\% interval 87.5--88.2\%), compared with 94.09\% in the slide's single draw.
+We recover the plotted point clouds in Lecture 11 Figure 2 \citep{chun2026}. With NumPy's default generator at seed 11, we draw 64 standard Gaussian points. From the same generator, we draw uniform semicircle angles, equiprobable branches, and coordinate noise of standard deviation .025. We center the resulting two-moons cloud and scale it by 1.6. A coordinate transform fitted on the Gaussian markers alone predicts the two clouds to within .34 and .55 pixels RMS per coordinate.
 
-Digitizing the three panels of Lecture 11 Figure 2 recovers 93.99\% without using the printed costs to fit coordinates or edges. Re-solving full OT matches 62 of the 64 reconstructed edges and changes cost by less than $0.001\%$. If the pixel scale is anchored to the printed full cost of 0.75, continuous-time near-meeting counts are 34, 15, and 5, versus 27, 12, and 3 in the slide. The count is sensitive to marker location, the distance cutoff, and time discretization. The repository records the source checksum and the digitized coordinates.
+Using the recovered samples, the mean squared costs for independent, within-group OT-16, and full OT-64 pairing are 4.8076, .9934, and .7484, which round to the slide's 4.81, .99, and .75. Counting pairs within .03 over the 48 interior points of a 50-point uniform time grid gives the printed counts 27, 12, and 3. Exact continuous minimization gives 35, 15, and 5. More than one interior grid gives the printed counts, so the grid the lecturer used remains unknown.
+
+Across 500 new draws from the reconstructed recipe, OT-16 recovers 88.14\% of the reduction in mean pairing cost (paired 95\% bootstrap interval 87.85--88.42\%). The slide's individual gain is at the 98.8th percentile of new draws. The mean near-meeting counts on the same time grid are 30.51, 12.75, and 2.67.
 
 \begin{samepage}
 \section{Global quality and local geometry}
@@ -35,7 +37,7 @@ Digitizing the three panels of Lecture 11 Figure 2 recovers 93.99\% without usin
 \end{samepage}
 
 \paragraph{Audit protocol.}
-For two moons and eight ring modes at noise widths 0.02 and 0.12, we compare sliced Wasserstein distance ($\mathrm{SW}_2$) with the $W_1$ distance between the target and generated distributions of distances to the noiseless support, normalized by the noise width. The fixed-budget analysis retains common starts and resamples five model seeds and twelve independent audit clouds in paired bootstrap intervals. From three separate selection clouds we freeze settings that jointly minimize the worst error relative to two limits. The $\mathrm{SW}_2$ limit is the best RK4 selection score plus 2.5\% of the target's RMS radius. The support limit is that reference's $W_1/\sigma$ plus 0.25. Confirmation uses the frozen settings and limits with independent training and evaluation draws.
+For two moons and eight ring modes at noise widths .02 and .12, we compare $\mathrm{SW}_2$ with $W_1$ between the target and generated distributions of distances to the noiseless support, normalized by the noise width. Each unconditional field uses a three-layer width-128 SiLU MLP, 6,500 Adam updates, and batches of 256. We retain common starts and resample five model seeds and twelve audit clouds in paired bootstrap intervals. On three separate selection clouds, we minimize the larger of the two errors relative to its limit. The limits allow 2.5\% of the target RMS radius and .25 in $W_1/\sigma$ above the $\mathrm{SW}_2$-best RK4 reference. Confirmation uses frozen choices and limits with independent training and evaluation draws.
 
 \paragraph{Fixed four-evaluation comparison.}
 On thin moons, changing the OT-16 integrator from Euler to midpoint improves $\mathrm{SW}_2$ from .0419 to .0386 (paired change interval $[-.00558,-.00072]$), while support-distance $W_1/\sigma$ rises from 1.606 to 2.076 (change interval $[.266,.655]$). With fresh fits and clouds, the changes are $-.00397$ and $+.719$, respectively. Splitting each arc into four equal-angle sectors and comparing distances within sectors still increases the latter error by .726 ($[.610,.844]$). Thick moons also show the reversal. Both errors increase on the thin ring. The thick-ring differences are small and do not persist across both audits (Figure~\ref{fig:effects}a).
@@ -43,7 +45,7 @@ On thin moons, changing the OT-16 integrator from Euler to midpoint improves $\m
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/overnight_effects.pdf}
-  \caption{Negative values indicate lower error. Markers show paired differences divided by the corresponding baseline mean, with paired 95\% bootstrap intervals in the same units. The distance-profile error is support-distance $W_1/\sigma$ on synthetic data and nearest-training-anchor radius $W_1$ on Digits. Panel (a) resamples model seeds and evaluation clouds. Panel (b) resamples model seeds on the fixed held-out split.}
+  \caption{Paired changes divided by the mean before each change, with 95\% bootstrap intervals. Negative values indicate lower error. Panel (a) uses Euler as the denominator and resamples seeds and clouds. In (b), rollout is compared with velocity regression and MMD with rollout alone, resampling seeds. Local scores are $W_1/\sigma$ for distance to support in (a) and radius $W_1$ to training anchors in (b).}
   \label{fig:effects}
 \end{figure}
 

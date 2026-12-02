@@ -14,6 +14,12 @@ cd "${SLURM_SUBMIT_DIR:?Submit from the repository root}"
 export MKL_NUM_THREADS="$SLURM_CPUS_PER_TASK"
 export OPENBLAS_NUM_THREADS="$SLURM_CPUS_PER_TASK"
 export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK"
-objectives=(velocity global local)
+dataset_kind="${1:-mnist}"
+if (( $# > 0 )); then
+    shift
+fi
+objectives=(velocity global local spherical anisotropic)
 objective="${objectives[$SLURM_ARRAY_TASK_ID]}"
-exec "${FLOW_PYTHON:-python}" -u mnist_transfer.py --device cuda --fit-objective "$objective" --groups 16 --out "reproduction/overnight/mnist_$objective" "$@"
+run_stem="${FLOW_IMAGE_RUN_STEM:-$dataset_kind}"
+exec "${FLOW_PYTHON:-python}" -u mnist_transfer.py --device cuda --dataset-kind "$dataset_kind" \
+  --fit-objective "$objective" --groups 16 --out "reproduction/overnight/${run_stem}_$objective" "$@"

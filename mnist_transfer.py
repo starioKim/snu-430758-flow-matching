@@ -42,6 +42,27 @@ _TEST_COUNT = 10000
 _RK4_STEPS = 64
 
 
+def dataset_identity(kind):
+    if kind == "fashion":
+        from fashion_mnist_data import DATASET_SHA256, SOURCE_URL
+
+        return DATASET_SHA256, SOURCE_URL, "Fashion-MNIST 28x28"
+    if kind != "mnist":
+        raise ValueError(f"Unknown 28-by-28 dataset {kind}.")
+    return MNIST_SHA256, MNIST_URL, "MNIST 28x28"
+
+
+def load_partition(path, kind, split):
+    if split not in ("train", "test"):
+        raise ValueError(f"Unknown official dataset partition {split}.")
+    if kind == "fashion":
+        from fashion_mnist_data import load_test, load_training
+
+        return (load_training if split == "train" else load_test)(path)
+    with np.load(path, allow_pickle=False) as source:
+        return source[f"x_{split}"], source[f"y_{split}"]
+
+
 def sha256(path):
     with path.open("rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
@@ -120,9 +141,7 @@ def audit_indices(labels, limit, seed, excluded=()):
 
 
 def prepare_training(args):
-    # NpzFile loads only the named arrays, so the official test remains unopened.
-    with np.load(args.dataset, allow_pickle=False) as source:
-        pixels, labels = source["x_train"], source["y_train"]
+    pixels, labels = load_partition(args.dataset, getattr(args, "dataset_kind", "mnist"), "train")
     if pixels.shape != (_TRAIN_COUNT, 28, 28) or labels.shape != (_TRAIN_COUNT,):
         raise ValueError("Unexpected official training split shape.")
     train, selection = train_test_split(np.arange(_TRAIN_COUNT), test_size=6000,
@@ -149,8 +168,7 @@ def prepare_training(args):
 
 
 def load_audit(args, pca, scale):
-    with np.load(args.dataset, allow_pickle=False) as source:
-        pixels, labels = source["x_test"], source["y_test"]
+    pixels, labels = load_partition(args.dataset, getattr(args, "dataset_kind", "mnist"), "test")
     if pixels.shape != (_TEST_COUNT, 28, 28) or labels.shape != (_TEST_COUNT,):
         raise ValueError("Unexpected official test split shape.")
     indices = audit_indices(labels, args.audit_limit, args.split_seed + 4, getattr(args, "audit_exclusion", ()))
@@ -263,7 +281,8 @@ def audit_models(args, grid, clouds, metrics, directions, device):
 
 def read_replay_protocol(args):
     protocol = read_config(args.out / "protocol.json")
-    if protocol["dataset_sha256"] != MNIST_SHA256:
+    kind = getattr(args, "dataset_kind", "mnist")
+    if protocol.get("dataset_kind", "mnist") != kind or protocol["dataset_sha256"] != dataset_identity(kind)[0]:
         raise ValueError("Frozen report uses a different dataset.")
     for key in vars(args):
         if key not in ("out", "dataset", "recompute_audit_clouds", "device") and key in protocol:
@@ -272,7 +291,15 @@ def read_replay_protocol(args):
 
 
 def run(args):
-    digest = acquire(args.dataset)
+    expected, source_url, title = dataset_identity(args.dataset_kind)
+    if args.dataset_kind == "fashion":
+        from fashion_mnist_data import prepare
+
+        digest = prepare(args.dataset)
+    else:
+        digest = acquire(args.dataset)
+    if digest != expected:
+        raise ValueError("Verified source files differ from the official dataset identity.")
     if args.recompute_audit_clouds:
         read_replay_protocol(args)
     else:
@@ -303,8 +330,10 @@ def run(args):
         return
     protocol_path = args.out / "protocol.json"
     fields = {key: value for key, value in vars(args).items() if key not in (
-        "dataset", "out", "recompute_audit_clouds", "audit_exclude_split", "audit_exclusion"
+        "dataset", "dataset_kind", "out", "recompute_audit_clouds", "audit_exclude_split", "audit_exclusion"
     )}
+    if args.dataset_kind != "mnist":
+        fields["dataset_kind"] = args.dataset_kind
     fields["audit_exclusion_sha256"] = exclusion_fingerprint(args.audit_exclusion)
     if protocol_path.is_file():
         previous = read_config(protocol_path)
@@ -315,7 +344,7 @@ def run(args):
     sizes["audit"] = min(args.audit_limit or eligible_count, eligible_count)
     if sizes["audit"] < 2 * args.audit_repeats:
         raise ValueError("The remaining official test images cannot fill the requested audit clouds.")
-    proto = dict(fields, dataset="MNIST 28x28", source_url=MNIST_URL, dataset_sha256=digest,
+    proto = dict(fields, dataset=title, source_url=source_url, dataset_sha256=digest,
                  budgets=list(_BUDGETS), official_test_separate=True, split_sizes=sizes,
                  pca_global_scale=scale, explained_variance_ratio=float(pca.explained_variance_ratio_.sum()),
                  local_pca="train-only randomized PCA", cloud_sampling="Disjoint within each split, without replacement.",
@@ -331,7 +360,7 @@ def run(args):
     fit_costs = {group: {} for group in args.groups}
     for group in args.groups:
         for seed in args.seeds:
-            print(f"MNIST {args.fit_objective}, OT-{group}, seed {seed}", flush=True)
+            print(f"{title} {args.fit_objective}, OT-{group}, seed {seed}", flush=True)
             teacher, stats = fit_velocity(train, group, seed, args, device)
             fit_costs[group][seed] = stats
             persist_model(args.out / "weights" / f"group{group}_seed{seed}.pt", teacher)
@@ -377,7 +406,8 @@ def run(args):
 def parse_args(argv=None):
     base = ROOT / "reproduction" / "overnight"
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=base / "datasets" / "mnist.npz")
+    parser.add_argument("--dataset-kind", choices=("mnist", "fashion"), default="mnist")
+    parser.add_argument("--dataset", type=Path, help="Official MNIST NPZ or Fashion-MNIST gzip cache.")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--groups", type=int, nargs="+", choices=(16, 64), default=[16, 64])
@@ -422,6 +452,8 @@ def parse_args(argv=None):
         parser.error("Dataset limits and seeds must be nonnegative.")
     if args.recompute_audit_clouds and args.audit_exclude_split:
         parser.error("Audit replay uses the archived test exclusions.")
+    if args.dataset_kind != "mnist" and args.audit_exclude_split:
+        parser.error("The archived complement protocol uses official MNIST test IDs.")
     if len(args.seeds) != len(set(args.seeds)) or len(args.groups) != len(set(args.groups)):
         parser.error("Use unique training seeds and OT groups.")
     if not 0 <= args.split_seed <= 2**32 - 5:
@@ -438,8 +470,11 @@ def parse_args(argv=None):
             parser.error("Bandwidth calibration needs more samples than its neighborhood size.")
         if not all(np.isfinite(x) and x >= 0 for x in (args.global_weight, args.local_weight)):
             parser.error("Rollout weights must be nonnegative and finite.")
+    if args.dataset is None:
+        artifact = "mnist.npz" if args.dataset_kind == "mnist" else "fashion_mnist"
+        args.dataset = base / "datasets" / artifact
     if args.out is None:
-        args.out = base / f"mnist_{args.fit_objective}"
+        args.out = base / f"{args.dataset_kind}_{args.fit_objective}"
     return args
 
 

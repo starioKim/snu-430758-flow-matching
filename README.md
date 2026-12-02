@@ -12,7 +12,7 @@ The [follow-up report](paper/overnight_report.pdf) checks the lecture panel dire
 | Cluster count and covariance controls | `python structural_prior_audit.py plot` |
 | Fixed official-MNIST examples | `python plot_mnist_transfer.py --replot results/overnight/mnist/mnist_fixed_examples.npz` |
 
-`cd paper && tectonic overnight_report.tex` builds the follow-up report. The [lecture figure archive](results/overnight/lecture_figure/README.md) documents the digitization and names the required copy of Lecture 11.
+`cd paper && tectonic overnight_report.tex` builds the follow-up report. Run `python lecture_recipe_reconstruction.py` from the repository root to regenerate the lecture point clouds, the printed costs and grid counts, and the 500-draw ensemble. It uses the archived marker coordinates for independent pixel alignment. `python plot_lecture_recipe.py` draws the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
 
 ### Synthetic training and fixed audit
 

@@ -8,7 +8,7 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 
 from flow import ROOT, read_config, write_json
-from mnist_transfer import (MNIST_SHA256, MNIST_URL, acquire, audit_indices, audit_metric_close,
+from mnist_transfer import (acquire, audit_indices, audit_metric_close, dataset_identity, load_partition,
                             read_exclusion, rng_for, stratified_limit)
 from overnight_evaluation import bootstrap_weights, summarize
 
@@ -19,7 +19,7 @@ PAIRS = (("velocity", "global"), ("global", "local"), ("velocity", "local"))
 METRICS = ("sw2", "nn_radius_w1", "class_tv", "class_tv_from_classifier_on_real",
            "sample_above_selection_p95")
 PROTOCOL_FIELDS = (
-    "dataset_sha256", "source_url", "official_test_separate", "split_sizes",
+    "dataset_kind", "dataset_sha256", "source_url", "official_test_separate", "split_sizes",
     "train_limit", "selection_limit", "audit_limit", "anchor_points", "eval_points",
     "split_seed", "generation_seed", "selection_repeats", "audit_repeats",
     "seeds", "groups", "budgets", "components", "width", "depth", "fit_updates", "batch", "jitter",
@@ -37,10 +37,9 @@ def verify_protocol(reports):
         fields = [key for key in PROTOCOL_FIELDS if candidate.get(key) != protocol.get(key)]
         if candidate["fit_objective"] != name or fields:
             raise ValueError(f"Objective or comparable protocol fields differ for {name}: {fields}.")
-    if (protocol["dataset_sha256"], protocol["source_url"], protocol["official_test_separate"]) != (
-        MNIST_SHA256, MNIST_URL, True
-    ):
-        raise ValueError("Reproduction does not identify the official MNIST dataset and split.")
+    digest, source, _ = dataset_identity(protocol.get("dataset_kind") or "mnist")
+    if (protocol["dataset_sha256"], protocol["source_url"], protocol["official_test_separate"]) != (digest, source, True):
+        raise ValueError("Reproduction does not identify the official dataset and split.")
     seeds, groups = protocol["seeds"], protocol["groups"]
     if len(seeds) != len(set(seeds)) or len(groups) != len(set(groups)):
         raise ValueError("Audit seeds and OT groups must each be unique.")
@@ -56,8 +55,12 @@ def verify_protocol(reports):
 def expected_split(path, protocol, excluded=()):
     # Compare completed runs only. The training runner locks its policy before
     # opening official test examples; the comparator verifies the saved audit.
-    with np.load(path, allow_pickle=False) as source:
-        train_labels, test_labels = source["y_train"], source["y_test"]
+    if protocol.get("dataset_kind") == "fashion":
+        _, train_labels = load_partition(path, "fashion", "train")
+        _, test_labels = load_partition(path, "fashion", "test")
+    else:
+        with np.load(path, allow_pickle=False) as source:
+            train_labels, test_labels = source["y_train"], source["y_test"]
     seed = protocol["split_seed"]
     count = len(train_labels)
     train, selection = train_test_split(np.arange(count), test_size=6000,
@@ -79,7 +82,7 @@ def expected_split(path, protocol, excluded=()):
         indices[f"{split}_cloud_indices"] = pool[pos]
         starts = rng.standard_normal((repeats * size, protocol["components"]), dtype=np.float32)
         starts_hashes[f"{split}_starts_sha256"] = hashlib.sha256(starts.tobytes()).hexdigest()
-    return indices, dict(starts_hashes, dataset_sha256=MNIST_SHA256)
+    return indices, dict(starts_hashes, dataset_sha256=protocol["dataset_sha256"])
 
 
 def verify_artifacts(directories, expected_indices, expected_clouds):
@@ -128,9 +131,14 @@ def read_matrices(directory, group, seeds, settings, audit_start, audit_cloud_sh
 
 
 def run(path, directories, draws, bootstrap_seed):
-    acquire(path)
     reports = {name: read_config(directory / "summary.json") for name, directory in directories.items()}
     protocol = verify_protocol(reports)
+    if protocol.get("dataset_kind") == "fashion":
+        from fashion_mnist_data import prepare
+
+        prepare(path)
+    else:
+        acquire(path)
     excluded = read_exclusion(directories["velocity"], protocol)
     for directory in directories.values():
         if not np.array_equal(read_exclusion(directory, protocol), excluded):
@@ -204,7 +212,8 @@ if __name__ == "__main__":
     for objective in MOMENT_OBJECTIVES:
         parser.add_argument(f"--{objective}", type=Path,
                             help="Optional rollout moment objective trained with the same protocol.")
-    parser.add_argument("--dataset", type=Path, default=base / "datasets" / "mnist.npz")
+    parser.add_argument("--dataset", type=Path,
+                        help="Override the official data cache for the family in the velocity protocol.")
     parser.add_argument("--output", type=Path, default=base / "mnist_comparison.json")
     parser.add_argument("--draws", type=int, default=10000)
     parser.add_argument("--bootstrap-seed", type=int, default=225108)
@@ -212,4 +221,7 @@ if __name__ == "__main__":
     if args.draws < 1 or args.bootstrap_seed < 0:
         parser.error("Use positive bootstrap draws and a nonnegative seed.")
     directories = {name: getattr(args, name) for name in OBJECTIVES + MOMENT_OBJECTIVES if getattr(args, name)}
+    if args.dataset is None:
+        kind = read_config(directories["velocity"] / "protocol.json").get("dataset_kind", "mnist")
+        args.dataset = base / "datasets" / ("fashion_mnist" if kind == "fashion" else "mnist.npz")
     write_json(args.output, run(args.dataset, directories, args.draws, args.bootstrap_seed))
