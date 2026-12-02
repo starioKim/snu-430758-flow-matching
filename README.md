@@ -8,7 +8,7 @@ Use Python 3.11 or newer. For GPU training install a CUDA build of PyTorch appro
 
 ```bash
 python -m pip install -r requirements.txt
-export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 ```
 
 The repository includes the evaluation outputs for all 15 trained models. From the repository root, each command generates one figure without retraining.
