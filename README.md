@@ -140,6 +140,8 @@ The [conditional branch study](results/overnight/branch_chart/) uses training-on
 
 The [3D surface study](results/overnight/surface_charts/) fits quadratic means with two tangent coordinates. At 16 cells on nearby shells, adaptive branching reduces normalized support error from 1.437 to .046, with independent real draws at .022. Crossing spheres show higher SW2 despite lower local error. The [figure](results/overnight/surface_charts/comparison.pdf) can be rebuilt with `python plot_surface_charts.py`.
 
+The [tangent-dependent gate study](results/overnight/gated_branch/) lets branch weights vary along a patch. On the rare, angle-dependent target at eight cells, the arc fraction error across angle bins falls from .0474 to .0386 while the total rare-arc mass error grows from .0082 to .0107. The stationary-weight control has no clear benefit at eight cells. Run `python gated_branch_audit.py --threads 2` to rebuild the profiles and paired scores.
+
 ## Run the project
 
 Use Python 3.11 or newer. For GPU training install a CUDA build of PyTorch appropriate for the driver. The archived training used PyTorch 2.10.0+cu128 on an RTX A6000. The CPU path and all plotting commands use the same source.

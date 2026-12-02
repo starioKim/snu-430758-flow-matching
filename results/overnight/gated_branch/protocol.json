@@ -1,0 +1,70 @@
+{
+  "geometry": {
+    "radii": [
+      0.93,
+      1.07
+    ],
+    "angle_limit_radians": 2.3876104167282426,
+    "noise_sigma": 0.018
+  },
+  "laws": {
+    "stationary": "P(outer|theta)=.5",
+    "varying": "P(outer|theta)=.5+.4 sin(4 theta)",
+    "rare_varying": "P(outer|theta)=expit(-3+1.8 sin(4 theta))"
+  },
+  "seeds": [
+    811,
+    829,
+    853,
+    877,
+    907
+  ],
+  "k_grid": [
+    8,
+    16
+  ],
+  "train_points": 8192,
+  "validation_points": 4096,
+  "audit_shape": [
+    16,
+    2048,
+    2
+  ],
+  "projection_count": 128,
+  "data_seed": 967031,
+  "audit_seed": 314617,
+  "bootstrap_seed": 498809,
+  "bootstrap_draws": 10000,
+  "kmeans_n_init": 5,
+  "em_max_updates": 60,
+  "em_tolerance": 1e-05,
+  "common_initialization": "Each candidate uses the identical deterministic split at the median train residual of the single quadratic chart, including the same initial means, variances and weight.",
+  "variance_bounds_relative_to_single": [
+    0.025,
+    4.0
+  ],
+  "minimum_branch_probability": 0.05,
+  "gate": {
+    "equation": "expit(intercept + slope * clip(u,-3,3)/3)",
+    "ridge_on_slope_per_observation": 0.002,
+    "max_irls_updates": 12,
+    "irls_mean_objective_tolerance": 1e-08,
+    "domain": "Constrained |intercept|+|slope| <= logit(.95), with exact concave boundary optimization."
+  },
+  "cell_selection": {
+    "validate_after": "Fit both candidates on train records, then assign independent train-only validation to the frozen K-means centers.",
+    "minimum_records": 32,
+    "branch_gain_threshold": [
+      0.01,
+      "1.96\u00d7SE, take larger"
+    ]
+  },
+  "primary": "Rare-varying K8 adaptive logistic minus adaptive constant MAE of conditional outer branch prevalence.",
+  "angle_bins": {
+    "count": 24,
+    "edges": "fixed equal bins in bounded observed polar angle",
+    "conditional_mae": "weighted by target angular mass. Empty model bins are assigned zero and audited.",
+    "assignment": "Nearest of the two bounded exact arcs. The analytical law appears in evaluation only."
+  },
+  "secondary": "Stationary and varying laws, K16, forced variants, single quadratic and full GMM, outer mass, joint branch-and-angle TV, angle TV, global SW2, and support distance W1/\u03c3."
+}

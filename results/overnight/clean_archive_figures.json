@@ -37,5 +37,16 @@
     "compiled_report_sha256": "4caf5ab4926ee7bd8f560be7c78079ff60c2a5a75b7d90a2853808e0cee35e92",
     "report_epoch": 1796237400,
     "compiled_pdf_matched_archived_binary": true
+  },
+  "fourth_archive_replay": {
+    "extracted_release_commit": "cb3018d",
+    "report_pages": 4,
+    "compiled_report_sha256": "e95ff18c31a1b157844028aa8a7eac612643d69c7043c5f79f5fed3e4878094b",
+    "report_epoch": 1796237400,
+    "compiled_pdf_matched_archive": true,
+    "surrogate_audit_figure_sha256": "fade1554abed3e121a796646e671d04e772bc3b9ecb0b6c23cb2746eaaf53c93",
+    "surrogate_refit_from_regenerated_method_arrays_figure_byte_identical": true,
+    "surface_chart_figure_sha256": "d98f6c10218a534c96b1e89aa21d4d02560c98b341e00724d446ae2096ee724f",
+    "surrogate_numeric_comparisons_identical_excluding_provenance_hashes": true
   }
 }
