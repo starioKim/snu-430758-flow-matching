@@ -8,7 +8,7 @@
 \usepackage[hidelinks]{hyperref}
 \raggedbottom
 
-\title{Does Few-Step Flow Matching Preserve Local Geometry?}
+\title{Local Geometry in Few-Step Flow Matching}
 \providecommand{\ProjectAuthor}{Course Project}
 \author{\ProjectAuthor\\430.758 Generative Diffusion Models\\Seoul National University}
 
@@ -16,33 +16,54 @@
 \maketitle
 
 \begin{abstract}
-An integrator can improve projected sample quality while worsening fidelity near the target support. We verify Lecture 11's pairing-cost reductions and show analytically how sliced Wasserstein distance can favor a width error over a tangential displacement. Midpoint exhibits this reversal at four network evaluations on thin moons. A train-only mixture with local covariances largely resolves the width error, including on fresh training seeds and audit samples. On held-out digit features, adding an endpoint loss improves both scores at two evaluations. Our comparisons distinguish what the solver can fix from what depends on the learned model.
+We reproduce Lecture 11's pairing-cost reductions and measure how much of the OT-64 advantage OT-16 retains at low sampling budgets. On thin moons, midpoint improves sliced Wasserstein distance while worsening distances to the target support at four network evaluations. A simple width-error calculation explains how this can happen. Local covariances reduce the observed errors on fresh fits and samples, and an endpoint loss helps on held-out image features.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Minibatch optimal transport (OT) changes which endpoints are paired, and larger pairing groups can yield straighter trajectories at higher training cost \citep{pooladian2023,tong2024,boite2026}. In few-step sampling, an integrator can change the final distribution at the same number of network evaluations. We expect projected accuracy to understate errors normal to a thin target. We also expect locally estimated covariance to help most when the target varies much more along its support than across it.
+Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Minibatch optimal transport (OT) changes the pairs, and larger groups can yield straighter trajectories at higher training cost \citep{pooladian2023,tong2024,boite2026}. We ask whether OT-16 captures most of OT-64's gain over independent pairing at few Euler calls, and whether finer integration narrows the gap. We expect projection scores to understate errors normal to thin targets and local covariance to help where variation along the support dominates.
 
 \section{Lecture reproduction}
 
 We recover the plotted point clouds in Lecture 11 Figure 2 \citep{chun2026}. With NumPy's default generator at seed 11, we draw 64 standard Gaussian points. From the same generator, we draw uniform semicircle angles, equiprobable branches, and coordinate noise of standard deviation .025. We center the resulting two-moons cloud and scale it by 1.6. A coordinate transform fitted on the Gaussian markers alone predicts the two clouds to within .34 and .55 pixels RMS per coordinate.
 
-Using the recovered samples, the mean squared costs for independent, within-group OT-16, and full OT-64 pairing are 4.8076, .9934, and .7484, which round to the slide's 4.81, .99, and .75. Counting pairs within .03 over the 48 interior points of a 50-point uniform time grid gives the printed counts 27, 12, and 3. Exact continuous minimization gives 35, 15, and 5. More than one interior grid gives the printed counts, so the grid the lecturer used remains unknown.
+The mean squared costs for independent, OT-16, and OT-64 pairing are 4.8076, .9934, and .7484, matching the slide's 4.81, .99, and .75 after rounding. On a 50-point uniform grid with endpoints excluded, 27, 12, and 3 pairs come within .03. Continuous minimization gives 35, 15, and 5. Several grids match the slide's counts, leaving its original grid unknown.
 
-Across 500 new draws from the reconstructed recipe, OT-16 recovers 88.14\% of the reduction in mean pairing cost (paired 95\% bootstrap interval 87.85--88.42\%). The slide's individual gain is at the 98.8th percentile of new draws. The mean near-meeting counts on the same time grid are 30.51, 12.75, and 2.67.
+Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairing cost (paired 95\% interval 87.85--88.42\%). The slide's recovery fraction is at the 98.8th percentile. The mean counts on the same grid are 30.51, 12.75, and 2.67.
 
-\begin{samepage}
+\noindent\begin{minipage}{\linewidth}
 \section{Global quality and local geometry}
 \input{geometry_rank_reversal}
-\end{samepage}
+\end{minipage}
+\clearpage
 
 \paragraph{Audit protocol.}
 For two moons and eight ring modes at noise widths .02 and .12, we compare $\mathrm{SW}_2$ with $W_1$ between the target and generated distributions of distances to the noiseless support, normalized by the noise width. Each unconditional field uses a three-layer width-128 SiLU MLP, 6,500 Adam updates, and batches of 256. We retain common starts and resample five model seeds and twelve audit clouds in paired bootstrap intervals. On three separate selection clouds, we minimize the larger of the two errors relative to its limit. The limits allow 2.5\% of the target RMS radius and .25 in $W_1/\sigma$ above the $\mathrm{SW}_2$-best RK4 reference. Confirmation uses frozen choices and limits with independent training and evaluation draws.
 
+\paragraph{Coupling group at fixed cost.}
+At two Euler calls, OT-16 retains 91--93\% of OT-64's $\mathrm{SW}_2$ gain over independent pairing across the four confirmation conditions. The remaining gap nearly vanishes under RK4 on both moons. On the thin ring, it remains .0153 (95\% interval [.0043, .0275]), and OT-16 retains 75\% of the gain at four Euler calls (Table~\ref{tab:coupling-gaps}).
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Target & Euler, 2 calls & Euler, 4 calls & RK4, 512 calls \\
+    \midrule
+    Moons, thin  & .0248 & .0061 & $-.0006$ \\
+    Moons, thick & .0285 & .0086 & .0004 \\
+    Ring, thin   & .0268 & .0178 & .0153 \\
+    Ring, thick  & .0240 & .0099 & .0075 \\
+    \bottomrule
+  \end{tabular}
+  \caption{OT-16 minus OT-64 $\mathrm{SW}_2$ on fresh fits and test clouds at fixed call counts. Positive differences favor OT-64.}
+  \label{tab:coupling-gaps}
+\end{table}
+
 \paragraph{Fixed four-evaluation comparison.}
 On thin moons, changing the OT-16 integrator from Euler to midpoint improves $\mathrm{SW}_2$ from .0419 to .0386 (paired change interval $[-.00558,-.00072]$), while support-distance $W_1/\sigma$ rises from 1.606 to 2.076 (change interval $[.266,.655]$). With fresh fits and clouds, the changes are $-.00397$ and $+.719$, respectively. Splitting each arc into four equal-angle sectors and comparing distances within sectors still increases the latter error by .726 ($[.610,.844]$). Thick moons also show the reversal. Both errors increase on the thin ring. The thick-ring differences are small and do not persist across both audits (Figure~\ref{fig:effects}a).
 
-\begin{figure}[t]
+\begin{figure}[b]
   \centering
   \includegraphics[width=\linewidth]{figures/overnight_effects.pdf}
   \caption{Paired changes divided by the mean before each change, with 95\% bootstrap intervals. Negative values indicate lower error. Panel (a) uses Euler as the denominator and resamples seeds and clouds. In (b), rollout is compared with velocity regression and MMD with rollout alone, resampling seeds. Local scores are $W_1/\sigma$ for distance to support in (a) and radius $W_1$ to training anchors in (b).}

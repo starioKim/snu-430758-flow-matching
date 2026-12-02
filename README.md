@@ -1,4 +1,4 @@
-# Does Few-Step Flow Matching Preserve Local Geometry?
+# Local Geometry in Few-Step Flow Matching
 
 430.758 Generative Diffusion Models, Track D. The [current four-page report](paper/overnight_report.pdf) reconstructs Lecture 11 Figure 2 and tests whether a better solver improves both projected and local fidelity. It includes fixed-cost comparisons, local covariance controls, and held-out digit features. The [earlier OT group and solver study](paper/report.pdf) documents the original two-moons experiment and its four-regime extension.
 
@@ -34,6 +34,7 @@ Confirm the settings frozen by that selection with new seeds, keeping the origin
 python overnight_evaluation.py prepare --root overnight/confirm --seed 841073 --audit-clouds 16 --model-seeds 103 127 151 181 211
 python overnight_teachers.py --device cpu --output reproduction/overnight/confirm_teachers_cpu --seeds 103 127 151 181 211
 python overnight_baselines.py --device cpu --teachers reproduction/overnight/confirm_teachers_cpu --groups 1 16 64 --data overnight/confirm/data --output overnight/confirm/methods --seeds 103 127 151 181 211
+python coupling_solver_audit.py
 python cluster_flow.py --device cpu --groups 16 64 --data overnight/confirm/data --output overnight/confirm/methods --weights overnight/confirm/cluster_weights --seeds 103 127 151 181 211
 python overnight_evaluation.py audit --root overnight/confirm --confirm --selection overnight/cluster_selection.json --summary overnight/confirm/cluster_summary.json
 python structural_prior_audit.py run
@@ -41,6 +42,8 @@ python structural_prior_audit.py collect
 ```
 
 The plotted comparisons use five paired training seeds and 2,048 samples per evaluation cloud. Selection uses three clouds. The primary fixed comparison uses 12 audit clouds. Confirmation uses 16 fresh clouds. The methods receive the generated Gaussian start files. The evaluator alone reads its held-out target files. [Frozen settings and audit arrays of metrics](results/overnight/cluster/) identify the chosen models and the errors for every seed–cloud pair.
+
+The [fixed coupling comparisons](results/overnight/coupling_solver_audit.json) answer the proposal's original question using the three pairing groups under two- and four-call Euler and 512-call RK4. They report paired intervals for each group difference and the fraction of the full OT gain recovered by OT-16. Endpoint RMSE to RK4 uses the same starting points and the same velocity checkpoint and measures numerical discrepancy.
 
 ### Held-out digit features
 
@@ -167,4 +170,4 @@ cd paper
 tectonic report.tex
 ```
 
-The report uses the unmodified [NeurIPS 2026 style](https://neurips.cc/Conferences/2026/CallForPapers). The XeTeX build uses Times New Roman or TeX Gyre Termes. Edit the author line through `\ProjectAuthor` in `paper/report.tex`.
+The reports use the unmodified [NeurIPS 2026 style](https://neurips.cc/Conferences/2026/CallForPapers). The XeTeX build uses Times New Roman or TeX Gyre Termes. The author line is set through `\ProjectAuthor` in `paper/overnight_report.tex` and `paper/report.tex`.

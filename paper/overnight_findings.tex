@@ -2,6 +2,7 @@
 
 We fit $K$ clusters by $k$-means on 16,384 training points. Cluster $k$ has weight $p_k$, mean $\mu_k$, and regularized covariance $L_kL_k^{\mathsf T}$. For a standard Gaussian input $z$, set $C_k=\sum_{j\leq k}p_j$ and $u=\Phi(z_1)$. Choose the cluster whose interval $[C_{k-1},C_k)$ contains $u$. The value $s=\Phi^{-1}((u-C_{k-1})/p_k)$ is a standard Gaussian conditional on that cluster, independent of $z_2$. The sample $\mu_k+L_k(s,z_2)$ comes from the fitted mixture. A second method runs a cluster-conditioned flow before the affine map, training a two-layer width-64 velocity network for 2,800 updates on whitened points.
 
+\clearpage
 \begin{table}[t]
   \centering
   \small
@@ -19,7 +20,7 @@ We fit $K$ clusters by $k$-means on 16,384 training points. Cluster $k$ has weig
   \label{tab:confirmation}
 \end{table}
 
-On thin moons, the local flow reduces the mixture's support-distance error, while the two methods have the same joint pass count (76 of 80 seed--cloud pairs). On the thin ring, the affine mixture meets both selection limits in all 80 pairs. The unconditional two-evaluation solver has lower $\mathrm{SW}_2$ and much greater local error. Its high-budget RK4 reference has support-distance error 1.914 on the new ring seeds, compared with 0.024 from the mixture. In that case, spending more on integration leaves substantial model error.
+On thin moons, the local flow reduces the affine mixture's support-distance error by .674 (paired 95\% interval [.659, .690]). Both meet the limits in 76 of 80 seed--cloud pairs. On the thin ring, the affine mixture passes all 80. The unconditional two-call solver has lower $\mathrm{SW}_2$ and much greater local error. At 512-call RK4 its local error is 1.914, compared with .024 for the affine mixture.
 
 At batch size 2,048 on an RTX A6000, the affine sampler takes .325 ms on thin moons and .329 ms on the thin ring, including CDF routing. The selection-frozen three-call Euler and six-call SSPRK3 take 1.235 and 2.537 ms, respectively, and pass both limits in 52 and 32 of 80 confirmation pairs. Times average the per-seed medians of 30 interleaved, synchronized requests with device-resident inputs and outputs.
 
