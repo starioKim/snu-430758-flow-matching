@@ -98,6 +98,8 @@ sbatch --wait --array=0-6%3 overnight_mnist_cpu.slurm fashion fashion_confirm_cp
 
 ### Tests after decoding to pixels
 
+From an extracted archive, `bash replay_image_study.sh fashion` rebuilds the official split, three matched CPU flow fits, clustered sampler, two CNN evaluators, and decoded-image comparison. Use `mnist` for the other dataset and `--with-direct` to include the pixel-space velocity control. The script places its checkpoints and scores under `reproduction/overnight/image_study_cpu2` and accepts `--dry-run` to print the commands.
+
 The [decoded-image audits](results/overnight/decoded_features/) compare the frozen samplers with real images and with their PCA reconstructions. Each image evaluator is trained only on raw training images. The two evaluator seeds check sensitivity to the choice of CNN features, and the pixel score uses a fixed set of image-space projections.
 
 The [residual completion tests](results/overnight/pixel_completion/) keep the same retained latent samples and add a train-only pixel residual in the orthogonal PCA complement. The local conditional mean improves both CNN-feature metrics against raw images on MNIST and Fashion-MNIST under both evaluators. Global residual noise lowers pixel sliced Wasserstein distance while worsening both CNN-feature metrics. The audit records clipping-induced shifts in the retained PCA scores.
@@ -131,6 +133,8 @@ python audit_completion_coverage.py --dataset-kind "$kind" --residual-flow
 The [quadratic chart study](results/overnight/quadratic_chart/) fits a curved conditional normal mean within each cluster, with zero neural evaluations. At eight components, the chart cuts thin-moon width error from .969 to .182. Sixteen affine components still score better. The quadratic component cannot separate nearby branches assigned to the same cell. Recompute the five-regime study after preparing `overnight/confirm` with `python quadratic_chart_audit.py --threads 2`.
 
 The [conditional branch study](results/overnight/branch_chart/) uses training-only likelihood to choose one or two normal branches per cell. On nearby arcs at eight cells, local error falls from 1.419 to .051. At crossing arcs the local improvement comes with higher SW2 at eight cells, and training-only selection still chooses 32 cells. Recompute the six-regime comparison with `python branch_chart_audit.py --threads 2`.
+
+The [3D surface study](results/overnight/surface_charts/) fits quadratic means with two tangent coordinates. At 16 cells on nearby shells, adaptive branching reduces normalized support error from 1.437 to .046, with independent real draws at .022. Crossing spheres show higher SW2 despite lower local error. The [figure](results/overnight/surface_charts/comparison.pdf) can be rebuilt with `python plot_surface_charts.py`.
 
 ## Run the project
 

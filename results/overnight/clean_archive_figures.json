@@ -30,5 +30,12 @@
     "branch_protocol_sha256": "dc755a00f16a519b33a4aeb4cc85657c8b36dc3ec94eb6c06cd9b8f9b0bd0455",
     "branch_figure_sha256": "f4db4222508c828e9d4d90821cb4dce70506dbddcf5e352dbd053525b6ca1b1f",
     "population_numeric_replay_identical_excluding_measured_seconds_and_path": true
+  },
+  "third_archive_replay": {
+    "extracted_release_commit": "07badd3",
+    "report_pages": 4,
+    "compiled_report_sha256": "4caf5ab4926ee7bd8f560be7c78079ff60c2a5a75b7d90a2853808e0cee35e92",
+    "report_epoch": 1796237400,
+    "compiled_pdf_matched_archived_binary": true
   }
 }
