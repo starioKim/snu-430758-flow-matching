@@ -102,6 +102,8 @@ sbatch --wait --array=0-6%3 overnight_mnist_cpu.slurm fashion fashion_confirm_cp
 
 From an extracted archive, `bash replay_image_study.sh fashion` rebuilds the official split, three matched CPU flow fits, clustered sampler, two CNN evaluators, and decoded-image comparison. Use `mnist` for the other dataset and `--with-direct` to include the pixel-space velocity control. The script places its checkpoints and scores under `reproduction/overnight/image_study_cpu2` and accepts `--dry-run` to print the commands.
 
+The [clean image replay](results/overnight/image_release_replay.json) runs both commands with `--with-direct` from a fresh extraction. It reproduces all 30 complement flow checkpoints, all 10 direct pixel checkpoints, and all four CNN checkpoints byte for byte. The decoded MNIST feature scores differ by at most 7.43e−8. Fashion, pixel completion, and direct-pixel scores match exactly.
+
 The [decoded-image audits](results/overnight/decoded_features/) compare the frozen samplers with real images and with their PCA reconstructions. Each image evaluator is trained only on raw training images. The two evaluator seeds check sensitivity to the choice of CNN features, and the pixel score uses a fixed set of image-space projections.
 
 The [residual completion tests](results/overnight/pixel_completion/) keep the same retained latent samples and add a train-only pixel residual in the orthogonal PCA complement. The local conditional mean improves both CNN-feature metrics against raw images on MNIST and Fashion-MNIST under both evaluators. Global residual noise lowers pixel sliced Wasserstein distance while worsening both CNN-feature metrics. The audit records clipping-induced shifts in the retained PCA scores.

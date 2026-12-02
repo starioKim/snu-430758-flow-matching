@@ -48,5 +48,20 @@
     "surrogate_refit_from_regenerated_method_arrays_figure_byte_identical": true,
     "surface_chart_figure_sha256": "d98f6c10218a534c96b1e89aa21d4d02560c98b341e00724d446ae2096ee724f",
     "surrogate_numeric_comparisons_identical_excluding_provenance_hashes": true
+  },
+  "surface_charts_cold_refit": {
+    "source_release_commit": "cb3018d",
+    "figure_sha256": "d98f6c10218a534c96b1e89aa21d4d02560c98b341e00724d446ae2096ee724f",
+    "protocol_sha256": "bff1067efb689afe9da3f18c42a8c10d9d9b7fe74dafd66f9473423d5ccca089",
+    "figure_matches_binary": true,
+    "numeric_data_matched_except_measured_seconds": true,
+    "slurm_job": 52025
+  },
+  "gated_branch_cold_refit": {
+    "source_release_commit": "0e426f3",
+    "figure_sha256": "a95bc9362bd7924b79138e89779bf8059fb12d3d790b9b71c07ab68380c20f23",
+    "protocol_sha256": "732a78ae91814342a2aab5394620453a393572f8b9bf339127464d42365f7dbc",
+    "figure_matches_binary": true,
+    "numeric_data_matched_except_measured_seconds": true
   }
 }
