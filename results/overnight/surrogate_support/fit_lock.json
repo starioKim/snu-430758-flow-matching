@@ -1,0 +1,2107 @@
+{
+  "protocol": {
+    "cohorts": {
+      "discovery": [
+        "moons_002",
+        "moons_012",
+        "ring8_002",
+        "ring8_012"
+      ],
+      "confirmation": [
+        "moons_002",
+        "moons_012",
+        "ring8_002",
+        "ring8_012"
+      ],
+      "fresh20": [
+        "moons_002",
+        "ring8_002"
+      ]
+    },
+    "primary": "Fresh20 thin moons at OT-16, midpoint4 minus Euler4 surrogate local W1 and its paired interval.",
+    "direction": "Positive midpoint-minus-Euler means midpoint has larger width error.",
+    "nfe": 4,
+    "ot_group": 16,
+    "solvers": [
+      "euler_4",
+      "midpoint_4"
+    ],
+    "training": {
+      "points": 8192,
+      "k_validation_points": 4096,
+      "seed_sequence": [
+        803917,
+        "regime ordinal",
+        "0 fit, 1 K validation"
+      ],
+      "fit_separate_from_solver_training_and_all_audit_draws": true
+    },
+    "fit": {
+      "k_grid": [
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "kmeans_restarts": 5,
+      "k_rule": "Maximum exact validation log density under a one-quadratic normal mixture. Ties choose smaller K.",
+      "chart_gate": "Trace-ridged empirical PCA tangent variance divided by normal variance",
+      "chart_gate_at_least": 4.0,
+      "bounded_tangent_quantiles": [
+        0.01,
+        0.99
+      ],
+      "non_chart_cell": "K-means training cell centroid"
+    },
+    "sensitivity": {
+      "fixed_k": [
+        8,
+        32
+      ],
+      "cohort": "fresh20"
+    },
+    "distance": "Nearest point in a deterministic KD-tree bank. Charts are sampled over their bounded tangent coordinate. Node count uses a derivative bound to certify the nearest-node error.",
+    "maximum_node_distance_error": 0.0002,
+    "width_score": "Raw-coordinate W1 between each solver and independent target distances measured against the same frozen support. True sigma is available only in the oracle comparison.",
+    "uncertainty": "Crossed paired resampling of model seeds and audit clouds, conditional on the frozen support and archived sampling recipe. Intervals are pointwise.",
+    "bootstrap_seed": 273901,
+    "bootstrap_draws": 10000
+  },
+  "regimes": {
+    "moons_002": {
+      "selected_k": 32,
+      "by_k": {
+        "2": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 2.096040347974563,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.017321599345111,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 2,
+          "max_discretization_error": 0.0
+        },
+        "4": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 1.3823624368115617,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 30.155098759057424,
+              "points": 3544,
+              "u_bounds": [
+                -1.6602706989528464,
+                1.663669936594676
+              ],
+              "max_discretization_error": 0.000199979787810561
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 31.632323132382773,
+              "points": 3474,
+              "u_bounds": [
+                -1.6255252571108258,
+                1.696725293136088
+              ],
+              "max_discretization_error": 0.00019996350429709128
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4152796572416115,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 2,
+          "kdtree_nodes": 7020,
+          "max_discretization_error": 0.000199979787810561
+        },
+        "8": {
+          "cells": [
+            {
+              "type": "quadratic",
+              "anisotropy": 54.187672335272005,
+              "points": 2022,
+              "u_bounds": [
+                -1.61704455945256,
+                1.694890172913976
+              ],
+              "max_discretization_error": 0.0001999579189331433
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 54.328121350433904,
+              "points": 2020,
+              "u_bounds": [
+                -1.67221597664763,
+                1.6884470068055362
+              ],
+              "max_discretization_error": 0.0001999738951240268
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 52.49210839591982,
+              "points": 2138,
+              "u_bounds": [
+                -1.647233852086937,
+                1.7212806295488943
+              ],
+              "max_discretization_error": 0.00019991044785892367
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 53.83643717523036,
+              "points": 1986,
+              "u_bounds": [
+                -1.7603978075062536,
+                1.6138286489703593
+              ],
+              "max_discretization_error": 0.00019990656258979313
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 49.808175110026646,
+              "points": 1975,
+              "u_bounds": [
+                -1.670103314818335,
+                1.6943166664712228
+              ],
+              "max_discretization_error": 0.00019999971395595435
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 52.50373438469189,
+              "points": 1998,
+              "u_bounds": [
+                -1.668829674195241,
+                1.6359759600937405
+              ],
+              "max_discretization_error": 0.0001999883103400083
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 49.3364256464184,
+              "points": 1950,
+              "u_bounds": [
+                -1.70746124652191,
+                1.7000145705894345
+              ],
+              "max_discretization_error": 0.00019995587343128883
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 53.871001195132656,
+              "points": 2030,
+              "u_bounds": [
+                -1.7346255478567738,
+                1.6655255138739617
+              ],
+              "max_discretization_error": 0.00019991946126298132
+            }
+          ],
+          "quadratic_cells": 8,
+          "kdtree_nodes": 16119,
+          "max_discretization_error": 0.00019999971395595435
+        },
+        "16": {
+          "cells": [
+            {
+              "type": "quadratic",
+              "anisotropy": 32.28824777781173,
+              "points": 984,
+              "u_bounds": [
+                -1.7219373689838973,
+                1.6578345581140048
+              ],
+              "max_discretization_error": 0.00019999852457672308
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 27.040626459736703,
+              "points": 967,
+              "u_bounds": [
+                -1.7095606149578102,
+                1.6578942851105472
+              ],
+              "max_discretization_error": 0.0001998170992149127
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 30.502061246658876,
+              "points": 1000,
+              "u_bounds": [
+                -1.7958142703151159,
+                1.7215826219938413
+              ],
+              "max_discretization_error": 0.0001999871367398355
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 31.241965959883363,
+              "points": 950,
+              "u_bounds": [
+                -1.6435309516115222,
+                1.7604072502076995
+              ],
+              "max_discretization_error": 0.0001999850038630698
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 27.999724907110934,
+              "points": 956,
+              "u_bounds": [
+                -1.7256519107832922,
+                1.674276663010864
+              ],
+              "max_discretization_error": 0.0001998909341998072
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 31.540083581629098,
+              "points": 1095,
+              "u_bounds": [
+                -1.6954044054097845,
+                1.7966720705469068
+              ],
+              "max_discretization_error": 0.000199945587624516
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 27.84871557327119,
+              "points": 959,
+              "u_bounds": [
+                -1.7202652458230967,
+                1.7057430978607164
+              ],
+              "max_discretization_error": 0.00019979819715160312
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 23.863474380305504,
+              "points": 969,
+              "u_bounds": [
+                -1.7259340402444328,
+                1.7282820249672026
+              ],
+              "max_discretization_error": 0.00019986085123605972
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 23.49395836550132,
+              "points": 922,
+              "u_bounds": [
+                -1.6913526085310522,
+                1.6796926402515107
+              ],
+              "max_discretization_error": 0.000199819614127802
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 27.911502433267135,
+              "points": 1012,
+              "u_bounds": [
+                -1.7849526045743844,
+                1.6925125460981223
+              ],
+              "max_discretization_error": 0.00019998945292172129
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 28.082339773471396,
+              "points": 930,
+              "u_bounds": [
+                -1.6437869233609899,
+                1.6604826787167655
+              ],
+              "max_discretization_error": 0.00019980363586459207
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 25.003241178446366,
+              "points": 973,
+              "u_bounds": [
+                -1.7481933136471044,
+                1.7147675356093754
+              ],
+              "max_discretization_error": 0.00019988670411323094
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 37.29955626856322,
+              "points": 1026,
+              "u_bounds": [
+                -1.6714146800338512,
+                1.679759409581831
+              ],
+              "max_discretization_error": 0.00019996383010445156
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 25.66767566828904,
+              "points": 943,
+              "u_bounds": [
+                -1.6854415046117612,
+                1.7237082990531511
+              ],
+              "max_discretization_error": 0.00019993098474437263
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 32.32150413483011,
+              "points": 958,
+              "u_bounds": [
+                -1.6693598676450603,
+                1.7497514381903998
+              ],
+              "max_discretization_error": 0.0001999632033340682
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 28.180570211232705,
+              "points": 961,
+              "u_bounds": [
+                -1.72895762699406,
+                1.6753856996641983
+              ],
+              "max_discretization_error": 0.00019984656167044035
+            }
+          ],
+          "quadratic_cells": 16,
+          "kdtree_nodes": 15605,
+          "max_discretization_error": 0.00019999852457672308
+        },
+        "32": {
+          "cells": [
+            {
+              "type": "quadratic",
+              "anisotropy": 6.475634508231094,
+              "points": 474,
+              "u_bounds": [
+                -1.782078396928719,
+                1.6554719317493236
+              ],
+              "max_discretization_error": 0.00019972622090528246
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 9.03998884432464,
+              "points": 490,
+              "u_bounds": [
+                -1.6840944921326264,
+                1.6279636227977974
+              ],
+              "max_discretization_error": 0.00019972794681125813
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.661549449561888,
+              "points": 491,
+              "u_bounds": [
+                -1.7295629824318963,
+                1.6559267729308826
+              ],
+              "max_discretization_error": 0.00019991179242851586
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.356963313123125,
+              "points": 438,
+              "u_bounds": [
+                -1.561612262863832,
+                1.6106059753144504
+              ],
+              "max_discretization_error": 0.0001997222174165661
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 9.323840203786492,
+              "points": 509,
+              "u_bounds": [
+                -1.750418484986591,
+                1.6832136491690701
+              ],
+              "max_discretization_error": 0.00019973221279644745
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 8.73979942531512,
+              "points": 488,
+              "u_bounds": [
+                -1.7901157594817825,
+                1.7085970598233615
+              ],
+              "max_discretization_error": 0.00019999952980406297
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 8.372562905879478,
+              "points": 482,
+              "u_bounds": [
+                -1.718807574903056,
+                1.5891719530047264
+              ],
+              "max_discretization_error": 0.00019993661480021744
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 6.301482452098433,
+              "points": 491,
+              "u_bounds": [
+                -1.835451874783329,
+                1.9262649885553134
+              ],
+              "max_discretization_error": 0.0001996510267774523
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 8.416140564152814,
+              "points": 475,
+              "u_bounds": [
+                -1.6980802319939452,
+                1.6695154540306505
+              ],
+              "max_discretization_error": 0.00019984232701544723
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 6.678162515062351,
+              "points": 474,
+              "u_bounds": [
+                -1.705860174661814,
+                1.7326893063728819
+              ],
+              "max_discretization_error": 0.0001996179676893709
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 8.701546299076607,
+              "points": 585,
+              "u_bounds": [
+                -1.6825329908165194,
+                2.047004774434704
+              ],
+              "max_discretization_error": 0.00019981562699767844
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.929387689743189,
+              "points": 486,
+              "u_bounds": [
+                -1.7029415473013005,
+                1.7458213814430266
+              ],
+              "max_discretization_error": 0.00019976522696744524
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 8.533211574181177,
+              "points": 513,
+              "u_bounds": [
+                -1.7027865857733917,
+                1.72473101740448
+              ],
+              "max_discretization_error": 0.000199910238329016
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.062298099628844,
+              "points": 467,
+              "u_bounds": [
+                -1.5836314067644954,
+                1.77586981829148
+              ],
+              "max_discretization_error": 0.00019981158510737695
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.186211218717113,
+              "points": 494,
+              "u_bounds": [
+                -1.733125556895341,
+                1.666603563867342
+              ],
+              "max_discretization_error": 0.00019974865535720508
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 9.397066133519857,
+              "points": 479,
+              "u_bounds": [
+                -1.6300117493612978,
+                1.7456178547876828
+              ],
+              "max_discretization_error": 0.0001998651892413911
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 9.609285641502423,
+              "points": 498,
+              "u_bounds": [
+                -1.6994530125460294,
+                1.609772363762783
+              ],
+              "max_discretization_error": 0.00019992762111760982
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 8.648881034938338,
+              "points": 463,
+              "u_bounds": [
+                -1.7287706925401751,
+                1.5215030302072037
+              ],
+              "max_discretization_error": 0.00019958480026082185
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 6.691216865392643,
+              "points": 469,
+              "u_bounds": [
+                -2.0047882180563668,
+                1.6597583738677484
+              ],
+              "max_discretization_error": 0.00019966022546207332
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.1354627450186925,
+              "points": 466,
+              "u_bounds": [
+                -1.6204470572171845,
+                1.736310928345033
+              ],
+              "max_discretization_error": 0.00019985261541230392
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 6.806633532612243,
+              "points": 473,
+              "u_bounds": [
+                -1.757188159337275,
+                1.6470427769652614
+              ],
+              "max_discretization_error": 0.0001998140314863387
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.823507141704973,
+              "points": 487,
+              "u_bounds": [
+                -1.6278341114134491,
+                1.8005004126722282
+              ],
+              "max_discretization_error": 0.00019984460828716998
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 10.372665391620613,
+              "points": 515,
+              "u_bounds": [
+                -1.640860922866302,
+                1.5833238688245752
+              ],
+              "max_discretization_error": 0.00019965623501995495
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 11.45396865329399,
+              "points": 505,
+              "u_bounds": [
+                -1.6663561244489147,
+                1.6958934775764292
+              ],
+              "max_discretization_error": 0.00019975523657311326
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 9.218002421812717,
+              "points": 466,
+              "u_bounds": [
+                -1.5635312745556946,
+                1.775318870621208
+              ],
+              "max_discretization_error": 0.00019987240606901132
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.922305241372107,
+              "points": 479,
+              "u_bounds": [
+                -1.6815080354554346,
+                1.7793208303187527
+              ],
+              "max_discretization_error": 0.00019966689777509307
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 9.540722412488645,
+              "points": 568,
+              "u_bounds": [
+                -2.0090052463631,
+                1.6568860862379693
+              ],
+              "max_discretization_error": 0.0001999632602098603
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 6.544953573540286,
+              "points": 450,
+              "u_bounds": [
+                -1.7580043071450073,
+                1.736772676701597
+              ],
+              "max_discretization_error": 0.00019993641131170445
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.334082773163548,
+              "points": 502,
+              "u_bounds": [
+                -1.688939800910777,
+                1.8019180897987301
+              ],
+              "max_discretization_error": 0.00019965434318999735
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 7.414405998069263,
+              "points": 450,
+              "u_bounds": [
+                -1.742101074172841,
+                1.7576737928335107
+              ],
+              "max_discretization_error": 0.00019971262517691138
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 6.32044772548262,
+              "points": 473,
+              "u_bounds": [
+                -1.7529355588755213,
+                1.7134038672092535
+              ],
+              "max_discretization_error": 0.00019969826599911596
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 8.22353557146608,
+              "points": 480,
+              "u_bounds": [
+                -1.66489040651429,
+                1.6975630534986739
+              ],
+              "max_discretization_error": 0.00019958378342007068
+            }
+          ],
+          "quadratic_cells": 32,
+          "kdtree_nodes": 15580,
+          "max_discretization_error": 0.00019999952980406297
+        }
+      },
+      "validation_mean_log_density": {
+        "2": -1.7492922251995333,
+        "4": -0.7126284387961856,
+        "8": 0.5633609116232808,
+        "16": 0.588035271954281,
+        "32": 0.6001445007636358
+      },
+      "training_points_sha256": "6c502a60b8bba8699d34ce4bc724b0865e30d4e448c000b9132536ba88121fb3",
+      "validation_points_sha256": "5eab8a21c128b5b9773d0ac0951df3a16651749580b6fb8323157f4cc5960a59",
+      "banks_sha256": "835747730315927f74e92368ac5a35bb304f3553d0e0eab6cd3fc3149c9c64ee",
+      "fit_seconds": 0.17256564099807292,
+      "training_config_hash": "fdb9a6d7fef7253fd099035c54342de77b7f1f2a664b14c52dff15ee6393bb17"
+    },
+    "moons_012": {
+      "selected_k": 16,
+      "by_k": {
+        "2": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 1.8966783406833558,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.9180621368972397,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 2,
+          "max_discretization_error": 0.0
+        },
+        "4": {
+          "cells": [
+            {
+              "type": "quadratic",
+              "anisotropy": 4.776831895694318,
+              "points": 3649,
+              "u_bounds": [
+                -1.9322199461477436,
+                1.7974254218788042
+              ],
+              "max_discretization_error": 0.00019998032401456883
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 5.382378197642677,
+              "points": 3668,
+              "u_bounds": [
+                -1.748738528920512,
+                1.9334646635931894
+              ],
+              "max_discretization_error": 0.00019996356562270392
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.630274186481409,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.704481777289886,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 2,
+          "kdtree_nodes": 7319,
+          "max_discretization_error": 0.00019998032401456883
+        },
+        "8": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 3.913232063967543,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 4.102249550850085,
+              "points": 2244,
+              "u_bounds": [
+                -1.7038874195528204,
+                2.0378246461241907
+              ],
+              "max_discretization_error": 0.00019994290780510235
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.888879709988215,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.939494731130866,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.526670193544329,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 4.069480705356684,
+              "points": 2114,
+              "u_bounds": [
+                -1.8622661922963293,
+                1.738112861578349
+              ],
+              "max_discretization_error": 0.00019998191112031576
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.80237840404404,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.102459045541122,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 2,
+          "kdtree_nodes": 4364,
+          "max_discretization_error": 0.00019998191112031576
+        },
+        "16": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 1.1448371895390987,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0768789208620466,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2110406098855633,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2282474473043676,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3019268286702934,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.094136976956118,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1206967084663582,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1440183442923435,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0471102607936655,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4091576095550133,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1705311662182531,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2339724369652363,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.177226751779893,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0212735463772673,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3055935821485256,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1609324434972592,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 16,
+          "max_discretization_error": 0.0
+        },
+        "32": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 1.436629966599272,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2787721606621203,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2665620137321631,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.568685759184601,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.8132244602278045,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3346432592160793,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.4267849514763986,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.8636057849799985,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2618636937479109,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.8702509024971559,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.8202783991084852,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.6326387107409397,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.979575425852985,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.5591230959640232,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.5995058426725737,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4310127882113195,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3139149011916165,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.6657994940697352,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4165019461930626,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0602597197244397,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.43772592259843,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.0043891385165256,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.780399029329186,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.76887056914436,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2888432570051558,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.201375899632287,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.505291161180543,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.970541890311883,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.8693729405742059,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.6494534827596157,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.0637759687704453,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.024731976759241,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 32,
+          "max_discretization_error": 0.0
+        }
+      },
+      "validation_mean_log_density": {
+        "2": -1.8279285722857503,
+        "4": -1.531879087576785,
+        "8": -1.2489456318472096,
+        "16": -1.2377699625128118,
+        "32": -1.268002369787583
+      },
+      "training_points_sha256": "ef6908526262a17b6c199b139b1ac63e5e75600678f0cf47d707bdc7e04b3517",
+      "validation_points_sha256": "bdccdff213de258daff58740d0a2071ce61fb03ca37644b68a98554dff404b0d",
+      "banks_sha256": "388759c8b2511e2663dc0f9517dbf3d34b8048098d6c31d490e2f303e7b8d715",
+      "fit_seconds": 0.1441085300175473,
+      "training_config_hash": "f05d0daf6728973e5c0781424c8851d539d2fc5f7eec7790aca821b9723ee00c"
+    },
+    "ring8_002": {
+      "selected_k": 8,
+      "by_k": {
+        "2": {
+          "cells": [
+            {
+              "type": "quadratic",
+              "anisotropy": 6.827698084603545,
+              "points": 9707,
+              "u_bounds": [
+                -1.3435224690227707,
+                1.3323299031226115
+              ],
+              "max_discretization_error": 0.00019999386993006338
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 6.608777521185526,
+              "points": 9679,
+              "u_bounds": [
+                -1.361309120724812,
+                1.3607121967296778
+              ],
+              "max_discretization_error": 0.00019999376012974155
+            }
+          ],
+          "quadratic_cells": 2,
+          "kdtree_nodes": 19386,
+          "max_discretization_error": 0.00019999386993006338
+        },
+        "4": {
+          "cells": [
+            {
+              "type": "quadratic",
+              "anisotropy": 277.6768794723583,
+              "points": 2399,
+              "u_bounds": [
+                -1.0556000194315844,
+                1.1237220160541808
+              ],
+              "max_discretization_error": 0.00019993800642836238
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 285.221450850836,
+              "points": 2417,
+              "u_bounds": [
+                -1.0848487064114858,
+                1.101723881451117
+              ],
+              "max_discretization_error": 0.00019995106458886594
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 283.5718054128226,
+              "points": 2416,
+              "u_bounds": [
+                -1.073172142070578,
+                1.1153814138704203
+              ],
+              "max_discretization_error": 0.00019998984919942798
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 285.01044805900017,
+              "points": 2403,
+              "u_bounds": [
+                -1.058151196004956,
+                1.1224915354769867
+              ],
+              "max_discretization_error": 0.0001999351492130467
+            }
+          ],
+          "quadratic_cells": 4,
+          "kdtree_nodes": 9635,
+          "max_discretization_error": 0.00019998984919942798
+        },
+        "8": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 1.1233871285437966,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0327521354935592,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0467883524929043,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0771414684839151,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0513691071891393,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.025575576618523,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0663258869059984,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0688934764409976,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 8,
+          "max_discretization_error": 0.0
+        },
+        "16": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 2.637381273094781,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.3105072823777326,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.473945303335371,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.6667074106065822,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.7162018444870073,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1233871285437966,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.025125297315659,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.6004513235976754,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.5454395713977374,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.2712224751069696,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.5160764159564297,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.2138499145551025,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.2721655411118453,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.9966331969299356,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.9915545717148055,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.6975108663157068,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 16,
+          "max_discretization_error": 0.0
+        },
+        "32": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 1.150330467014505,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.46310793962888,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4174688166105727,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3542346882948928,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2541878895421874,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1812911831457884,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.5193381361384724,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4203733691684477,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2997042071762204,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2188121231911777,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.058839565826285,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4091102189513753,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4608402147288548,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.228618367492322,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4251500098008285,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.0337057355286885,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3402377691135365,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.759188739259165,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.8533375407023673,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.521558121205436,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.7329738673295032,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4276307649218465,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1605048496273451,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.155110034504982,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.90153709701802,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.5755740199769759,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.359465010668989,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2445729250473465,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.9143716894140372,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.7494652463020115,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3860004535221488,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3976661627798224,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 32,
+          "max_discretization_error": 0.0
+        }
+      },
+      "validation_mean_log_density": {
+        "2": 0.07300912146148615,
+        "4": 0.43475118142520275,
+        "8": 2.901400324580125,
+        "16": 2.8512699428557458,
+        "32": 2.8129517075609964
+      },
+      "training_points_sha256": "1b28a09a00d37f97f713b34bea60a169e97a1eb0347df644b4bb81bc1fb7f91c",
+      "validation_points_sha256": "b872fe84a01de78656f768daf06641ef19489d6f9d18782d32b6f25f097910c1",
+      "banks_sha256": "536b31540a717f1299b3ef1dce4b09154c0aa0aba700de438107a9e99a2f09e3",
+      "fit_seconds": 0.10217858606483787,
+      "training_config_hash": "0496fe350bc001fb61ea5a91608b0fcbb77b19e07cb9500944fa340971ae343e"
+    },
+    "ring8_012": {
+      "selected_k": 8,
+      "by_k": {
+        "2": {
+          "cells": [
+            {
+              "type": "quadratic",
+              "anisotropy": 5.948273832190415,
+              "points": 11267,
+              "u_bounds": [
+                -1.5388984319827275,
+                1.5598525610920915
+              ],
+              "max_discretization_error": 0.0001999985276076166
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 6.008438911870377,
+              "points": 11207,
+              "u_bounds": [
+                -1.5502082081943915,
+                1.5354423645261701
+              ],
+              "max_discretization_error": 0.0001999997336973779
+            }
+          ],
+          "quadratic_cells": 2,
+          "kdtree_nodes": 22474,
+          "max_discretization_error": 0.0001999997336973779
+        },
+        "4": {
+          "cells": [
+            {
+              "type": "quadratic",
+              "anisotropy": 15.132790388595964,
+              "points": 3445,
+              "u_bounds": [
+                -1.5078248365602096,
+                1.495792624793313
+              ],
+              "max_discretization_error": 0.0001999842201023462
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 14.6262122649695,
+              "points": 3472,
+              "u_bounds": [
+                -1.52214816581374,
+                1.5259067679600764
+              ],
+              "max_discretization_error": 0.0001999485082785696
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 14.881392775509381,
+              "points": 3412,
+              "u_bounds": [
+                -1.4898450976285742,
+                1.48446014794365
+              ],
+              "max_discretization_error": 0.00019998209508643427
+            },
+            {
+              "type": "quadratic",
+              "anisotropy": 14.009570010060433,
+              "points": 3408,
+              "u_bounds": [
+                -1.512476589912583,
+                1.5009706415571906
+              ],
+              "max_discretization_error": 0.0001999564346177313
+            }
+          ],
+          "quadratic_cells": 4,
+          "kdtree_nodes": 13737,
+          "max_discretization_error": 0.0001999842201023462
+        },
+        "8": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 1.043377249178538,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0353965233995337,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0822743816187734,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0628172254138544,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1292776368638209,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0407009034843169,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0741746671491754,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.120593004560581,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 8,
+          "max_discretization_error": 0.0
+        },
+        "16": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 2.3295514491445846,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.245450504287581,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0458340861751323,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.6348241423829197,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2021721275968213,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.866416476896052,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.452594373862229,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 3.1296869758104973,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.64326028663309,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.527492998836447,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.6006233259525233,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.6662974317263064,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.724833336491525,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.671121255050634,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.726158511266271,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.6850403824139315,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 16,
+          "max_discretization_error": 0.0
+        },
+        "32": {
+          "cells": [
+            {
+              "type": "point",
+              "anisotropy": 1.0739020154531655,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2742165499796474,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.097778300854587,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.511643900076808,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1680245532053806,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3888277179578843,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3789915686471184,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.181925073607103,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.150755292298024,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3117788227729854,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1241251078722518,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3493693631884944,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1525273528730688,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1732538475798988,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1081391610778355,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1977234893326987,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.829736893854866,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.5869627615641189,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1255268426350584,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.7400494761161942,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0043688668330035,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2992812032315868,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.1279257833140075,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.0581388253247885,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.3339361732091228,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.41023304224293,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 2.677210098339848,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.201195548257627,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.116852705056114,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.2395978286454936,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.4374535100288528,
+              "points": 1,
+              "max_discretization_error": 0.0
+            },
+            {
+              "type": "point",
+              "anisotropy": 1.5480285473297235,
+              "points": 1,
+              "max_discretization_error": 0.0
+            }
+          ],
+          "quadratic_cells": 0,
+          "kdtree_nodes": 32,
+          "max_discretization_error": 0.0
+        }
+      },
+      "validation_mean_log_density": {
+        "2": -1.556714535919776,
+        "4": -1.3199449716430465,
+        "8": -0.6819902814823484,
+        "16": -0.7247696386486959,
+        "32": -0.7810235359108176
+      },
+      "training_points_sha256": "12edc392ae929d305370aee914d04ea2512fef75fa81c268746bc4e64a76f981",
+      "validation_points_sha256": "a61dc9386d8df1adaee990934f9f0fcaa9802da401f4dde9527ea0dc4fdaa7ec",
+      "banks_sha256": "e7e604a4ac53528a607f4620a8cd58dc392fa8c5b43208a90ecb14ce76322446",
+      "fit_seconds": 0.12900986592285335,
+      "training_config_hash": "375544c0925113b31650c692e8c154000cd375f982b376289053f29b41fdf365"
+    }
+  },
+  "software": {
+    "python": "3.11.14",
+    "numpy": "2.1.3",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "native_threadpools": [
+      {
+        "internal_api": "mkl",
+        "prefix": "libmkl_rt",
+        "version": "2025.0-Product",
+        "architecture": null,
+        "num_threads": 2,
+        "threading_layer": "intel"
+      },
+      {
+        "internal_api": "openmp",
+        "prefix": "libiomp",
+        "version": null,
+        "architecture": null,
+        "num_threads": 2,
+        "threading_layer": null
+      },
+      {
+        "internal_api": "openblas",
+        "prefix": "libscipy_openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 2,
+        "threading_layer": "pthreads"
+      },
+      {
+        "internal_api": "openmp",
+        "prefix": "libgomp",
+        "version": null,
+        "architecture": null,
+        "num_threads": 2,
+        "threading_layer": null
+      }
+    ]
+  },
+  "fit_locked_without_opening_endpoint_or_target_archives": true
+}

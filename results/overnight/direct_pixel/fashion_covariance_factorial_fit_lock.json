@@ -1,0 +1,283 @@
+{
+  "dataset": "fashion",
+  "dataset_sha256": "4208722e2f95c92b7e6f0789caf8e8b31dee57cf57b10c3956b314f438b6f3d2",
+  "smoke": false,
+  "seeds": [
+    349,
+    367,
+    389,
+    401,
+    419
+  ],
+  "planned_arms": [
+    "native_pixel_velocity",
+    "covariance_pixel_velocity",
+    "covariance_source_raw_velocity",
+    "covariance_source_whitened_velocity"
+  ],
+  "planned_contrasts": [
+    [
+      "covariance_source_raw_velocity",
+      "native_pixel_velocity"
+    ],
+    [
+      "covariance_source_whitened_velocity",
+      "covariance_source_raw_velocity"
+    ],
+    [
+      "covariance_source_whitened_velocity",
+      "covariance_pixel_velocity"
+    ]
+  ],
+  "fit_settings": {
+    "components": 784,
+    "width": 128,
+    "depth": 3,
+    "batch": 256,
+    "fit_updates": 6500,
+    "fit_objective": "velocity",
+    "jitter": 0.04,
+    "split_seed": 610714,
+    "generation_seed": 881351
+  },
+  "solver": "midpoint",
+  "nfe": 2,
+  "group": 16,
+  "device": "CPU",
+  "cpu_threads": 2,
+  "torch": "2.10.0+cu128",
+  "training_rows": {
+    "fit_train_count": 54000,
+    "fit_train_ids_sha256": "c67fa57ceefbd12825c4c5034ddd1a68b268dd19c5a24ddf6a962312086e58b6",
+    "pixel_mean_sha256": "8d9548632d3d88b0d7f37854a72109446933186123b9ba8eb5e8edaaad033d36",
+    "global_pixel_scale": 0.2949450670279117,
+    "standardization_seconds": 0.5068270820192993
+  },
+  "frozen_evaluator_sha256": {
+    "first": "f1c6692777196cb9cb3c53a27178a73bb423d051264f72b0b2c74db971110622",
+    "second": "886931ae3e393d5d8f61f856742b958b5ba214c3b01b2e9a7d283fdd7c296348"
+  },
+  "native_archive": {
+    "fit_lock_sha256": "7e25802dfadcd671b779499d33911060a307b31376e5ce25ffdab1b916426664",
+    "summary_sha256": "a6e5b32ab4151d8ac846422df08e4cb541b3faae094505f8ff4263241465b84c"
+  },
+  "covariance_archive": {
+    "fit_lock_sha256": "aae5f15026496dd05020259a3efd20e5cbbca8f4e717fb6f4aa844e304184eae",
+    "summary_sha256": "c2dd98b949ee2d9eb569ddc1741b9942de1b66f60bee7bba7e6f1d0f5a67f925",
+    "covariance_map_sha256": "eef890c597bafc2fbf24604472c57286be6bccb5fbcb223412c1077dbeb6263b"
+  },
+  "fit_locked_before_reading_test_images": true,
+  "identical_raw_coupling_verified": true,
+  "by_seed": {
+    "349": {
+      "covariance_source_raw_velocity": {
+        "fit": {
+          "train_seconds": 87.76345840108115,
+          "source_transform_seconds": 2.587574527133256,
+          "assignment_seconds": 20.67113271774724,
+          "regression_coordinate_transform_seconds": 0.0,
+          "independent_squared_pair_cost_raw": 1569.672132399339,
+          "assigned_squared_pair_cost_raw": 906.8702806959885,
+          "coupling_indices_sha256": "43e8b52e282642a96ac5e924f837337edf9bc404e46936eedc062762692b799f",
+          "first_and_last_raw_pair_values_sha256": "7ca576061cf4f87a91473fe5bb0886969954dfa3cb0a033706f2c50312b540a1",
+          "initial_weights_sha256": "f651f7774ed27cea4bc9f40fdfcf38bc88ff770d8a315b70f488383b0e2d6000"
+        },
+        "checkpoint_sha256": "05945e4f61aeb3940ecb9ce78dbfecffcf9dab97ce53d0b83342776aee26dc50",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      },
+      "covariance_source_whitened_velocity": {
+        "fit": {
+          "train_seconds": 89.44880037300754,
+          "source_transform_seconds": 2.4727855874225497,
+          "assignment_seconds": 19.56502579303924,
+          "regression_coordinate_transform_seconds": 4.3876367409247905,
+          "independent_squared_pair_cost_raw": 1569.672132399339,
+          "assigned_squared_pair_cost_raw": 906.8702806959885,
+          "coupling_indices_sha256": "43e8b52e282642a96ac5e924f837337edf9bc404e46936eedc062762692b799f",
+          "first_and_last_raw_pair_values_sha256": "7ca576061cf4f87a91473fe5bb0886969954dfa3cb0a033706f2c50312b540a1",
+          "initial_weights_sha256": "f651f7774ed27cea4bc9f40fdfcf38bc88ff770d8a315b70f488383b0e2d6000"
+        },
+        "checkpoint_sha256": "7bbfe69c1852080042f6f05b77bdd5e1debffbd7e1ab1a31b7ea0b91c2c3c849",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      }
+    },
+    "367": {
+      "covariance_source_raw_velocity": {
+        "fit": {
+          "train_seconds": 84.95672685396858,
+          "source_transform_seconds": 2.505405826610513,
+          "assignment_seconds": 19.3941930772271,
+          "regression_coordinate_transform_seconds": 0.0,
+          "independent_squared_pair_cost_raw": 1568.867243727464,
+          "assigned_squared_pair_cost_raw": 906.7778939302884,
+          "coupling_indices_sha256": "43552c67f0d899b48409f1fd8332aafaa4001a77b8d51f6ce1fa8b5bb2447855",
+          "first_and_last_raw_pair_values_sha256": "45b02e85b59f9ee7dbcaf8c35d60cf12ec9e5251e202ba9c609c409bcb227baa",
+          "initial_weights_sha256": "932fb2fc5a43a1b26292d7c3d567225924ab1af72f5d0539382e3c42e9a12db4"
+        },
+        "checkpoint_sha256": "5a0f54ae470980f82d8c69e7c25935f6eba2d93095956f4345618ad50728dba8",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      },
+      "covariance_source_whitened_velocity": {
+        "fit": {
+          "train_seconds": 90.37176755501423,
+          "source_transform_seconds": 2.47505686187651,
+          "assignment_seconds": 20.526746245333925,
+          "regression_coordinate_transform_seconds": 4.372307011508383,
+          "independent_squared_pair_cost_raw": 1568.867243727464,
+          "assigned_squared_pair_cost_raw": 906.7778939302884,
+          "coupling_indices_sha256": "43552c67f0d899b48409f1fd8332aafaa4001a77b8d51f6ce1fa8b5bb2447855",
+          "first_and_last_raw_pair_values_sha256": "45b02e85b59f9ee7dbcaf8c35d60cf12ec9e5251e202ba9c609c409bcb227baa",
+          "initial_weights_sha256": "932fb2fc5a43a1b26292d7c3d567225924ab1af72f5d0539382e3c42e9a12db4"
+        },
+        "checkpoint_sha256": "07a40af9e893b230cd4573008ac2d8d063ed4df8854ac9414075f887a365edcb",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      }
+    },
+    "389": {
+      "covariance_source_raw_velocity": {
+        "fit": {
+          "train_seconds": 85.49706165096723,
+          "source_transform_seconds": 2.514732188777998,
+          "assignment_seconds": 19.79620449768845,
+          "regression_coordinate_transform_seconds": 0.0,
+          "independent_squared_pair_cost_raw": 1568.788431659405,
+          "assigned_squared_pair_cost_raw": 906.7203063495342,
+          "coupling_indices_sha256": "357bdfcee4d7b766d363861802d55e816ad5f6f03c4ef0601f16bedb4673b0f6",
+          "first_and_last_raw_pair_values_sha256": "8bacfe44b3fd11c4291e007daacbd70cd58699011b793466287ac3c5f79d5cdc",
+          "initial_weights_sha256": "e1d597fc40e7fa7a6fae55a57ae555ebc4dd34040c107cd68f27ee05e3ce234a"
+        },
+        "checkpoint_sha256": "9f5d202c3c1d9b405a723eff869babc9a7a5154a8fb651c3ca62bfbd2d842dba",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      },
+      "covariance_source_whitened_velocity": {
+        "fit": {
+          "train_seconds": 89.31081595097203,
+          "source_transform_seconds": 2.4514018590562046,
+          "assignment_seconds": 19.83649152459111,
+          "regression_coordinate_transform_seconds": 4.345303816720843,
+          "independent_squared_pair_cost_raw": 1568.788431659405,
+          "assigned_squared_pair_cost_raw": 906.7203063495342,
+          "coupling_indices_sha256": "357bdfcee4d7b766d363861802d55e816ad5f6f03c4ef0601f16bedb4673b0f6",
+          "first_and_last_raw_pair_values_sha256": "8bacfe44b3fd11c4291e007daacbd70cd58699011b793466287ac3c5f79d5cdc",
+          "initial_weights_sha256": "e1d597fc40e7fa7a6fae55a57ae555ebc4dd34040c107cd68f27ee05e3ce234a"
+        },
+        "checkpoint_sha256": "0d01aebdd55beda5b91e905f18bb6cf61d216ba7e19ae77e73cf464bdb25d284",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      }
+    },
+    "401": {
+      "covariance_source_raw_velocity": {
+        "fit": {
+          "train_seconds": 82.34275947907008,
+          "source_transform_seconds": 2.4226843162905425,
+          "assignment_seconds": 17.869347648113035,
+          "regression_coordinate_transform_seconds": 0.0,
+          "independent_squared_pair_cost_raw": 1568.4589124098557,
+          "assigned_squared_pair_cost_raw": 906.3196799692007,
+          "coupling_indices_sha256": "5286ab795cca675408d06a874c6776512eee7421ffa6b5cf693ad365578519c8",
+          "first_and_last_raw_pair_values_sha256": "8fc37b230f9ea65d838060dfce70c68105593a1ba0f84aedf102dda5b72a45c2",
+          "initial_weights_sha256": "aa3ddf9b6c1bc3a8110198b3cde4875295d75ec760676f4060971d90ab461251"
+        },
+        "checkpoint_sha256": "1a2423dde7066ca0f695d4bd8b099037f266052ed42acda9e3fb1773f70547d9",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      },
+      "covariance_source_whitened_velocity": {
+        "fit": {
+          "train_seconds": 87.47072830202524,
+          "source_transform_seconds": 2.410774933290668,
+          "assignment_seconds": 18.47377349191811,
+          "regression_coordinate_transform_seconds": 4.297387461527251,
+          "independent_squared_pair_cost_raw": 1568.4589124098557,
+          "assigned_squared_pair_cost_raw": 906.3196799692007,
+          "coupling_indices_sha256": "5286ab795cca675408d06a874c6776512eee7421ffa6b5cf693ad365578519c8",
+          "first_and_last_raw_pair_values_sha256": "8fc37b230f9ea65d838060dfce70c68105593a1ba0f84aedf102dda5b72a45c2",
+          "initial_weights_sha256": "aa3ddf9b6c1bc3a8110198b3cde4875295d75ec760676f4060971d90ab461251"
+        },
+        "checkpoint_sha256": "eff45510fe0a1677ea5165e97e823a3c16ef6570c67535bed9e95e8c86eb1a3e",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      }
+    },
+    "419": {
+      "covariance_source_raw_velocity": {
+        "fit": {
+          "train_seconds": 85.81531652098056,
+          "source_transform_seconds": 2.518449112190865,
+          "assignment_seconds": 19.877506432472728,
+          "regression_coordinate_transform_seconds": 0.0,
+          "independent_squared_pair_cost_raw": 1569.3852915978066,
+          "assigned_squared_pair_cost_raw": 906.3913846153846,
+          "coupling_indices_sha256": "f8e09f0d6cb0c3356d685aa7dc05a585d87078e20ed22d15a8c783f4f6d713af",
+          "first_and_last_raw_pair_values_sha256": "5856cd2ce5b01b7b3b595f0f687950b77164791b59a568db72aec87b1e6b6da9",
+          "initial_weights_sha256": "4e722c736bde57593df53a85d18f901cce8826d55f66b966fdcd7e2ea675ad1c"
+        },
+        "checkpoint_sha256": "7974c208ac4f31f75b5e67ac4851eb0293e3a164b3dd651f3746a8b6d0d44b50",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      },
+      "covariance_source_whitened_velocity": {
+        "fit": {
+          "train_seconds": 85.3051021839492,
+          "source_transform_seconds": 2.377549671102315,
+          "assignment_seconds": 17.13949270779267,
+          "regression_coordinate_transform_seconds": 4.269798786495812,
+          "independent_squared_pair_cost_raw": 1569.3852915978066,
+          "assigned_squared_pair_cost_raw": 906.3913846153846,
+          "coupling_indices_sha256": "f8e09f0d6cb0c3356d685aa7dc05a585d87078e20ed22d15a8c783f4f6d713af",
+          "first_and_last_raw_pair_values_sha256": "5856cd2ce5b01b7b3b595f0f687950b77164791b59a568db72aec87b1e6b6da9",
+          "initial_weights_sha256": "4e722c736bde57593df53a85d18f901cce8826d55f66b966fdcd7e2ea675ad1c"
+        },
+        "checkpoint_sha256": "22df01f3db8fb65f3bfff5c8c0bcaf1d5614e472b3df4fac7c409ae3b4317d1e",
+        "network": {
+          "parameters": 234768,
+          "neural_evaluations": 2,
+          "linear_macs_per_neural_evaluation": 233600,
+          "linear_macs_per_image": 467200
+        }
+      }
+    }
+  }
+}
