@@ -38,7 +38,7 @@ Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairin
 \clearpage
 
 \paragraph{Audit protocol.}
-For two moons and eight ring modes at noise widths .02 and .12, we compare $\mathrm{SW}_2$ with $W_1$ between the target and generated distributions of distances to the noiseless support, normalized by the noise width. Each unconditional field uses a three-layer width-128 SiLU MLP, 6,500 Adam updates, and batches of 256. We retain common starts and resample five model seeds and twelve audit clouds in paired bootstrap intervals. On three separate selection clouds, we minimize the larger of the two errors relative to its limit. The limits allow 2.5\% of the target RMS radius and .25 in $W_1/\sigma$ above the $\mathrm{SW}_2$-best RK4 reference. Confirmation uses frozen choices and limits with independent training and evaluation draws.
+We test two moons and an eight-mode ring at noise widths .02 and .12. The scores are $\mathrm{SW}_2$ and $W_1$ between distributions of distances to the noiseless support, normalized by noise width. Each unconditional field is a three-layer width-128 SiLU MLP trained for 6,500 Adam updates with batches of 256. We share starts and bootstrap five model seeds and twelve audit clouds. On three separate selection clouds, we minimize the larger error relative to its limit. The limits allow 2.5\% of the target RMS radius and .25 in $W_1/\sigma$ above the $\mathrm{SW}_2$-best RK4 reference. Confirmation keeps the choices and limits and uses independent fits and clouds.
 
 \paragraph{Coupling group at fixed cost.}
 At two Euler calls, OT-16 retains 91--93\% of OT-64's $\mathrm{SW}_2$ gain over independent pairing across the four confirmation conditions. The remaining gap nearly vanishes under RK4 on both moons. On the thin ring, it remains .0153 (95\% interval [.0043, .0275]), and OT-16 retains 75\% of the gain at four Euler calls (Table~\ref{tab:coupling-gaps}).
@@ -63,10 +63,12 @@ At two Euler calls, OT-16 retains 91--93\% of OT-64's $\mathrm{SW}_2$ gain over 
 \paragraph{Fixed four-evaluation comparison.}
 On thin moons, changing the OT-16 integrator from Euler to midpoint improves $\mathrm{SW}_2$ from .0419 to .0386 (paired change interval $[-.00558,-.00072]$), while support-distance $W_1/\sigma$ rises from 1.606 to 2.076 (change interval $[.266,.655]$). With fresh fits and clouds, the changes are $-.00397$ and $+.719$, respectively. Splitting each arc into four equal-angle sectors and comparing distances within sectors still increases the latter error by .726 ($[.610,.844]$). Thick moons also show the reversal. Both errors increase on the thin ring. The thick-ring differences are small and do not persist across both audits (Figure~\ref{fig:effects}a).
 
+For independent endpoints, we also compute the population field $\mathbb{E}[X_1-X_0\mid X_t]$ by quadrature over the moons. The same four-call comparison on thin moons changes the errors by $-.092$ and $+.704$. The reversal therefore also occurs for a field computed from the data law.
+
 \begin{figure}[b]
   \centering
   \includegraphics[width=\linewidth]{figures/overnight_effects.pdf}
-  \caption{Paired changes divided by the mean before each change, with 95\% bootstrap intervals. Negative values indicate lower error. Panel (a) uses Euler as the denominator and resamples seeds and clouds. In (b), rollout is compared with velocity regression and MMD with rollout alone, resampling seeds. Local scores are $W_1/\sigma$ for distance to support in (a) and radius $W_1$ to training anchors in (b).}
+  \caption{Paired percentage changes in error with 95\% bootstrap intervals. Panel (a) compares midpoint with Euler and resamples seeds and clouds. Panel (b) compares rollout with velocity regression and MMD with rollout alone, resampling seeds. Local scores are support-distance $W_1/\sigma$ in (a) and training-anchor radius $W_1$ in (b).}
   \label{fig:effects}
 \end{figure}
 

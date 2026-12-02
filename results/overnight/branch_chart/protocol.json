@@ -1,0 +1,173 @@
+{
+  "regimes": [
+    {
+      "name": "moons_002",
+      "target_kind": "moons",
+      "sigma": 0.02,
+      "training_seeds": [
+        103,
+        127,
+        151,
+        181,
+        211
+      ],
+      "projections": 128,
+      "training_config_hash": "fdb9a6d7fef7253fd099035c54342de77b7f1f2a664b14c52dff15ee6393bb17"
+    },
+    {
+      "name": "moons_012",
+      "target_kind": "moons",
+      "sigma": 0.12,
+      "training_seeds": [
+        103,
+        127,
+        151,
+        181,
+        211
+      ],
+      "projections": 128,
+      "training_config_hash": "f05d0daf6728973e5c0781424c8851d539d2fc5f7eec7790aca821b9723ee00c"
+    },
+    {
+      "name": "ring8_002",
+      "target_kind": "ring8",
+      "sigma": 0.02,
+      "training_seeds": [
+        103,
+        127,
+        151,
+        181,
+        211
+      ],
+      "projections": 128,
+      "training_config_hash": "0496fe350bc001fb61ea5a91608b0fcbb77b19e07cb9500944fa340971ae343e"
+    },
+    {
+      "name": "ring8_012",
+      "target_kind": "ring8",
+      "sigma": 0.12,
+      "training_seeds": [
+        103,
+        127,
+        151,
+        181,
+        211
+      ],
+      "projections": 128,
+      "training_config_hash": "375544c0925113b31650c692e8c154000cd375f982b376289053f29b41fdf365"
+    },
+    {
+      "name": "nearby_arcs_002",
+      "target_kind": "nearby_arcs",
+      "sigma": 0.02,
+      "training_seeds": [
+        103,
+        127,
+        151,
+        181,
+        211
+      ],
+      "projections": 128
+    },
+    {
+      "name": "crossing_arcs_002",
+      "target_kind": "crossing_arcs",
+      "sigma": 0.02,
+      "training_seeds": [
+        103,
+        127,
+        151,
+        181,
+        211
+      ],
+      "projections": 128
+    }
+  ],
+  "k_grid": [
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "kmeans_restarts": 5,
+  "train_points": 8192,
+  "branch_validation_points": 4096,
+  "k_validation_points": 4096,
+  "training_streams": [
+    704371,
+    "seed",
+    "0/2/1 respectively"
+  ],
+  "seed_clustering": "Each fit seed also fixes K-means. Fitting and both validation draws are independent.",
+  "canonical_audit_seed": 841073,
+  "audit_shape": [
+    16,
+    2048,
+    2
+  ],
+  "crossing_arc": {
+    "radius": 1.0,
+    "centers": [
+      [
+        -0.55,
+        0.0
+      ],
+      [
+        0.55,
+        0.0
+      ]
+    ],
+    "angle_interval_radians": [
+      -2.670353755551324,
+      2.670353755551324
+    ],
+    "noise_sigma": 0.02,
+    "support_distance": "Distance to the nearest of two exact bounded circle projections.",
+    "audit_seed_sequence": [
+      841073,
+      5,
+      1,
+      "cloud"
+    ]
+  },
+  "single_chart_variance_ridge": 0.003,
+  "full_em": {
+    "max_iter": 60,
+    "tolerance": 0.0001,
+    "covariance_ridge": 1e-06
+  },
+  "conditional_em": {
+    "fixed_initialization": "Split exact single-chart train residuals at empirical median.",
+    "max_iter": 60,
+    "tolerance_in_nats": 1e-05,
+    "variance_relative_to_one_normal": [
+      0.025,
+      4.0
+    ],
+    "minimum_weight": 0.05,
+    "weighted_regression_numerical_ridge": 1e-10,
+    "polynomial_basis_in_standardized_tangent": [
+      "1",
+      "u",
+      "u^2 - 1"
+    ]
+  },
+  "adaptive_branch_rule": {
+    "assign_validation_to": "nearest frozen K-means center",
+    "minimum_validation_cell_count": 32,
+    "pick_two_when_gain_exceeds_max_of": [
+      0.01,
+      "1.96 \u00d7 SE"
+    ],
+    "score": "mean paired validation log-density gain in the local normal coordinate"
+  },
+  "k_rule": "Largest mean exact mixture log density on a separate train-only draw. Ties go to smaller K.",
+  "primary": "Nearby arcs at fixed K=8, adaptive minus one quadratic chart width W1/\u03c3, with global SW2 alongside.",
+  "secondary": "K=16, forced two branches, full EM, crossing arcs, full K grid and train-only K choices.",
+  "bootstrap": {
+    "seed": 885397,
+    "draws": 10000,
+    "unit": "crossed paired training seeds and independent audit cloud indices"
+  }
+}

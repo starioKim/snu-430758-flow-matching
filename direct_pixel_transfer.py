@@ -98,6 +98,8 @@ def fit_settings(args, config):
     settings = {**vars(config), "components": PIXELS, "fit_objective": args.fit_objective, "fit_updates": updates,
                 "batch": batch, "rollout_warmup": warmup, "endpoint_batch": min(config.endpoint_batch, batch),
                 "bandwidth_calibration_points": 512}
+    if getattr(args, "cap_global_rollout", False):
+        settings["cap_global_rollout"] = True
     return SimpleNamespace(**settings)
 
 
@@ -149,7 +151,8 @@ def lock_fits(args, config, dataset_sha, cnn, flow, pca, seeds, data, mean, scal
     archived_fit_costs = pca_source["fit_costs"][str(GROUP)]
     records = {}
     for seed in seeds:
-        print(f"Fit {args.dataset_kind} direct {PIXELS}D {settings.fit_objective}, seed {seed}.", flush=True)
+        objective = "global with gradient cap" if getattr(settings, "cap_global_rollout", False) else settings.fit_objective
+        print(f"Fit {args.dataset_kind} direct {PIXELS}D {objective}, seed {seed}.", flush=True)
         field, fit = digits.fit_velocity(data, GROUP, seed, settings, device)
         path = args.out / "weights" / f"group{GROUP}_seed{seed}.pt"
         digits.atomic_torch_save(path, {"teacher": {key: value.cpu() for key, value in field.state_dict().items()},
@@ -182,6 +185,8 @@ def lock_fits(args, config, dataset_sha, cnn, flow, pca, seeds, data, mean, scal
         for field in ("rollout_warmup", "rollout_ramp", "rollout_budgets", "endpoint_batch", "rollout_projections",
                       "bandwidth_neighbors", "bandwidth_calibration_points", "global_weight"):
             spec[field] = getattr(settings, field)
+    if getattr(settings, "cap_global_rollout", False):
+        spec["cap_global_rollout"] = True
     lock = {
         "dataset": args.dataset_kind, "dataset_sha256": dataset_sha, "fit_locked_before_reading_test_images": True,
         "cnn_checkpoint_sha256": cnn["image_evaluator_sha256"], "audit_exclusion_sha256": config.audit_exclusion_sha256,
@@ -472,6 +477,8 @@ def parse_args(argv=None):
     parser.add_argument("--out", type=Path)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--fit-objective", choices=("velocity", "global"), default="velocity")
+    parser.add_argument("--cap-global-rollout", action="store_true",
+                        help="Cap the global rollout gradient at 35%% of the velocity gradient norm during fitting.")
     parser.add_argument("--fit-updates", type=int)
     parser.add_argument("--seeds", type=int, nargs="+")
     parser.add_argument("--timing-repetitions", type=int, default=12)
@@ -490,13 +497,15 @@ def parse_args(argv=None):
         parser.error("Training seeds must be distinct.")
     if args.replay_from is not None and args.fit_updates is not None:
         parser.error("Checkpoint replay does not update weights.")
+    if args.cap_global_rollout and (args.fit_objective != "global" or args.replay_from is not None):
+        parser.error("--cap-global-rollout requires a new --fit-objective global fit.")
     args.dataset = args.dataset or args.archive_root / "datasets" / (
         "mnist.npz" if args.dataset_kind == "mnist" else "fashion_mnist")
     default_evaluator = args.archive_root / f"{args.dataset_kind}_decoded_features"
     args.first_evaluator = args.first_evaluator or default_evaluator
     args.evaluator = args.evaluator or (default_evaluator.with_name(default_evaluator.name + "_second")
                                        if args.replay_from else default_evaluator)
-    suffix = "_smoke" if args.smoke else ""
+    suffix = ("_capped" if args.cap_global_rollout else "") + ("_smoke" if args.smoke else "")
     if args.replay_from is not None:
         args.out = args.out or args.replay_from.with_name(args.replay_from.name + "_second")
     else:

@@ -68,14 +68,14 @@ def evaluated_completion(path, fit_lock_path, frozen, cnn):
     return value
 
 
-def direct_scores(path, frozen_path, frozen, cnn, first_direct=None):
+def direct_scores(path, frozen_path, frozen, cnn, first_direct=None, objective="velocity"):
     data = read_config(path)
     lock_path = path.with_name("fit_lock.json")
     lock = read_config(lock_path)
     cohort(frozen, data)
     if (data["fixed_fit_lock_sha256"] != archive_sha(lock_path)
             or not lock["fit_locked_before_reading_test_images"] or lock["seeds"] != frozen["seeds"]
-            or lock["fit_settings"]["components"] != 784 or lock["fit_settings"]["fit_objective"] != "velocity"
+            or lock["fit_settings"]["components"] != 784 or lock["fit_settings"]["fit_objective"] != objective
             or lock["solver"] != "midpoint" or lock["nfe"] != 2
             or lock["normalization"]["fit_train_ids_sha256"] != cnn["fit"]["training_indices_sha256"]
             or data["dataset_sha256"] != frozen["dataset_sha256"]

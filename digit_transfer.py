@@ -185,9 +185,11 @@ def fit_velocity(train, group, seed, args, device):
     synchronize(device)
     started = perf_counter()
     use_rollout = args.fit_objective != "velocity"
-    use_gradient_control = args.fit_objective in ("capped_anisotropic", "protected_anisotropic")
+    cap_global = args.fit_objective == "global" and getattr(args, "cap_global_rollout", False)
+    control_moments = args.fit_objective in ("capped_anisotropic", "protected_anisotropic")
+    use_gradient_control = cap_global or control_moments
     project_conflicts = args.fit_objective == "protected_anisotropic"
-    moment_mode = "anisotropic" if use_gradient_control else args.fit_objective
+    moment_mode = "anisotropic" if control_moments else args.fit_objective
     use_moments = moment_mode in ("anisotropic", "spherical")
     if use_gradient_control:
         gradient_diagnostics = torch.zeros(6, device=device)
@@ -243,7 +245,9 @@ def fit_velocity(train, group, seed, args, device):
                 discrepancy = local_discrepancy(generated, truth, inverse_bandwidths)
             elif use_moments:
                 discrepancy, moment_terms = moment_penalty(generated)
-            if use_gradient_control:
+            if cap_global:
+                auxiliary = weight * args.global_weight * projected
+            elif control_moments:
                 loss = flow_loss + weight * (args.global_weight * projected)
                 auxiliary = weight * args.local_weight * discrepancy
             else:
@@ -293,6 +297,8 @@ def fit_velocity(train, group, seed, args, device):
             "mean_projected_auxiliary_norm_relative_to_base": projected / nonzero if nonzero else None,
             "mean_applied_auxiliary_norm_relative_to_base": applied / nonzero if nonzero else None,
         }
+        if cap_global:
+            metrics["rollout_gradient_control"].update(base_loss="velocity_mse", auxiliary_loss="weighted_global_rollout")
     return ema.module.eval(), metrics
 
 

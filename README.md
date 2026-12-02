@@ -14,6 +14,8 @@ The [follow-up report](paper/overnight_report.pdf) checks the lecture panel dire
 
 `cd paper && tectonic overnight_report.tex` builds the follow-up report. Run `python lecture_recipe_reconstruction.py` from the repository root to regenerate the lecture point clouds, the printed costs and grid counts, and the 500-draw ensemble. It uses the archived marker coordinates for independent pixel alignment. `python plot_lecture_recipe.py` draws the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
 
+The [clean archive replay](results/overnight/clean_archive_figures.json) records figure and report checks. With Tectonic 0.17.0 and Times New Roman, `SOURCE_DATE_EPOCH=1796237400 tectonic overnight_report.tex` from `paper` also fixes the PDF creation timestamp for an identical binary.
+
 ### Synthetic training and fixed audit
 
 Use the Python environment below. Prepare the draw seeds and train the same base field for the solver and learned-correction comparisons:
@@ -44,6 +46,8 @@ python structural_prior_audit.py collect
 The plotted comparisons use five paired training seeds and 2,048 samples per evaluation cloud. Selection uses three clouds. The primary fixed comparison uses 12 audit clouds. Confirmation uses 16 fresh clouds. The methods receive the generated Gaussian start files. The evaluator alone reads its held-out target files. [Frozen settings and audit arrays of metrics](results/overnight/cluster/) identify the chosen models and the errors for every seed–cloud pair.
 
 The [fixed coupling comparisons](results/overnight/coupling_solver_audit.json) answer the proposal's original question using the three pairing groups under two- and four-call Euler and 512-call RK4. They report paired intervals for each group difference and the fraction of the full OT gain recovered by OT-16. Endpoint RMSE to RK4 uses the same starting points and the same velocity checkpoint and measures numerical discrepancy.
+
+The [analytic population-field audit](results/overnight/population_flow_audit.json) evaluates the exact Gaussian-component conditional velocity, integrating over the arcs by quadrature. It uses independent and shared endpoint noise with the same marginals. Both give the four-call moons reversal and worse scores for midpoint on the thin ring. Run `python population_flow_audit.py` after preparing the synthetic audit clouds. The audit checks quadrature and RK4 convergence on fixed selection inputs before scoring the held-out clouds.
 
 ### Held-out digit features
 
@@ -102,6 +106,10 @@ The [decoded generator comparison](results/overnight/decoded_features/) adds a 7
 
 The [coverage audit](results/overnight/pixel_completion/) compares real-to-generated and generated-to-real nearest distances using equally sized banks. Local mean improves both directions relative to PCA-only and local Gaussian. Class-matched coverage improves by 3.8–5.3 percentage points over PCA-only and remains 7.3–15.4 points below independent real banks. These intervals describe reweighting of the fixed three clouds and their shared real controls.
 
+The [direct pixel objective controls](results/overnight/direct_pixel/) use identical minibatch assignments for velocity and endpoint training in raw pixels. The endpoint term increases both CNN-feature errors in both domains at two calls and at 128 calls. Add `--fit-objective global` to `direct_pixel_transfer.py` to reproduce the second training arm, replay the second CNN and solver audit from its output folder, then run `python compare_direct_pixel_objectives.py --dataset-kind "$kind"`.
+
+`python direct_pixel_covariance.py --dataset-kind "$kind"` applies an invertible Gaussian covariance map from the training set. It preserves all 784 coordinates and uses the same native Gaussian audit starts. Fashion-MNIST's first CNN gives an SW2 change from .638 to .483 and a radius error change from 1.216 to 1.352 at two calls. Both trends repeat with the second CNN. MNIST's radius error also increases. The comparison changes the pixel-space prior, regression coordinates, and assignment metric together.
+
 ```bash
 kind=fashion
 python mnist_decoded_features.py --dataset-kind "$kind" --image-sw2
@@ -121,6 +129,8 @@ python audit_completion_coverage.py --dataset-kind "$kind" --residual-flow
 ### Curved local components
 
 The [quadratic chart study](results/overnight/quadratic_chart/) fits a curved conditional normal mean within each cluster, with zero neural evaluations. At eight components, the chart cuts thin-moon width error from .969 to .182. Sixteen affine components still score better. The quadratic component cannot separate nearby branches assigned to the same cell. Recompute the five-regime study after preparing `overnight/confirm` with `python quadratic_chart_audit.py --threads 2`.
+
+The [conditional branch study](results/overnight/branch_chart/) uses training-only likelihood to choose one or two normal branches per cell. On nearby arcs at eight cells, local error falls from 1.419 to .051. At crossing arcs the local improvement comes with higher SW2 at eight cells, and training-only selection still chooses 32 cells. Recompute the six-regime comparison with `python branch_chart_audit.py --threads 2`.
 
 ## Run the project
 
