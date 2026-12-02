@@ -14,10 +14,10 @@ from torch import nn
 from digit_transfer import DigitVelocity, coarse, measure, rng_for
 from flow import ROOT, read_config, write_json
 from mnist_transfer import (
-    MNIST_SHA256,
     _TRAIN_COUNT,
-    acquire,
+    acquire_official,
     audit_metric_close,
+    dataset_identity,
     load_audit,
     parse_args as parse_mnist_args,
     prepare_clouds,
@@ -110,7 +110,7 @@ def fit_prototypes(train, k, seed):
     return centers, routes, perf_counter() - before
 
 
-def fit_transports(train, generated, centers, target_routes, shrinkage, device):
+def fit_transports(train, generated, centers, target_routes, shrinkage, device, source_covariances=None):
     started = perf_counter()
     mean_g, cov_g = covariance(generated, shrinkage)
     mean_t, cov_t = covariance(train, shrinkage)
@@ -139,6 +139,8 @@ def fit_transports(train, generated, centers, target_routes, shrinkage, device):
         target_means.append(target_mean)
         trace_maps.append(trace_map)
         full_maps.append(full_map)
+        if source_covariances is not None:
+            source_covariances.append(source_cov)
         diagnostics.append({
             "target_count": len(truth),
             "generated_count": len(synthetic),
@@ -172,11 +174,13 @@ def query_model(model, starts, device, batch=4096):
     return torch.cat([coarse(model, chunk, "midpoint", 2) for chunk in values.split(batch)])
 
 
-def manifest(families=_FAMILIES):
+def manifest(families=_FAMILIES, fixed_families=()):
     candidates = {"identity": ("identity", 0.0)}
     for family in families:
         for strength in _STRENGTHS:
             candidates[f"{family}_s{round(strength * 100):03d}"] = (family, strength)
+    for family in fixed_families:
+        candidates[f"{family}_s100"] = (family, 1.0)
     return candidates
 
 
@@ -251,11 +255,13 @@ def verify_sources(args):
     directories = {"velocity": args.velocity, "global": args.global_run}
     protocols = {key: read_config(path / "protocol.json") for key, path in directories.items()}
     base = protocols["velocity"]
-    if base["dataset_sha256"] != MNIST_SHA256:
-        raise ValueError("Frozen source checkpoint does not use official MNIST.")
+    kind = getattr(args, "dataset_kind", "mnist")
+    if base.get("dataset_kind", "mnist") != kind or base["dataset_sha256"] != dataset_identity(kind)[0]:
+        raise ValueError("Frozen source checkpoint uses a different official dataset.")
     excluded = read_exclusion(directories["velocity"], base)
     for key, protocol in protocols.items():
-        if protocol["fit_objective"] != key or any(protocol[name] != base[name] for name in _SOURCE_FIELDS):
+        if (protocol["fit_objective"] != key or protocol.get("dataset_kind", "mnist") != kind
+                or any(protocol[name] != base[name] for name in _SOURCE_FIELDS)):
             raise ValueError(f"Frozen protocol for {key} does not match the comparison.")
         if _GROUP not in protocol["groups"]:
             raise ValueError("OT-16 checkpoints are required.")
@@ -294,7 +300,21 @@ def measured_sampler(model, maps, candidate, candidates, starts, repetitions, de
     return float(np.median(readings)) if readings else None
 
 
-def ledger(candidate, candidates, args, dims):
+@torch.inference_mode()
+def measured_correction(endpoint, maps, candidate, candidates, repetitions, device):
+    for _ in range(4):
+        predict(endpoint, maps, candidate, candidates)
+    synchronize(device)
+    readings = []
+    for _ in range(repetitions):
+        before = perf_counter()
+        predict(endpoint, maps, candidate, candidates)
+        synchronize(device)
+        readings.append(1000 * (perf_counter() - before))
+    return float(np.median(readings)) if readings else None
+
+
+def ledger(candidate, candidates, args, dims, rank_specifications=None):
     family, _ = candidates[candidate]
     distance = args.prototypes * dims if family.startswith("local_") else 0
     transform = 0 if family == "identity" else (dims if family == "local_trace" else dims**2)
@@ -308,6 +328,12 @@ def ledger(candidate, candidates, args, dims):
         result["axis_knot_searches_per_sample"] = dims
         result["knots_per_axis"] = KNOTS
         result["quantile_interpolation_products_per_sample"] = dims
+    if rank_specifications and family in rank_specifications:
+        method, rank = rank_specifications[family]
+        result["factorization"] = method
+        result["rank"] = rank
+        result["extra_transform_macs_per_sample"] = 2 * dims * rank
+        result["residual_additions_per_sample"] = dims
     return result
 
 
@@ -321,19 +347,18 @@ def aggregate(audit, seeds, weights):
             for name, metrics in values.items()}
 
 
-def quantile_ablation(audit, seeds, weights):
-    values = {
-        name: {metric: np.asarray([audit[seed][name][metric] for seed in seeds]) for metric in _METRICS}
-        for name in ("local_bures_s100", "local_quantile_s100")
-    }
-    return {metric: summarize(values["local_quantile_s100"][metric] - values["local_bures_s100"][metric], weights)
+def ablation_against_bures(audit, seeds, weights, candidate):
+    return {metric: summarize(
+        np.asarray([audit[seed][candidate][metric] for seed in seeds])
+        - np.asarray([audit[seed]["local_bures_s100"][metric] for seed in seeds]), weights)
             for metric in _METRICS}
 
 
 def run(args):
-    acquire(args.dataset)
     directories, proto, excluded = verify_sources(args)
-    regime = parse_mnist_args(["--out", str(args.velocity), "--dataset", str(args.dataset)])
+    kind = getattr(args, "dataset_kind", "mnist")
+    acquire_official(args.dataset, kind)
+    regime = parse_mnist_args(["--out", str(args.velocity), "--dataset", str(args.dataset), "--dataset-kind", kind])
     read_replay_protocol(regime)
     if not np.array_equal(regime.audit_exclusion, excluded):
         raise ValueError("The regenerated protocol does not use the verified test exclusions.")
@@ -353,8 +378,14 @@ def run(args):
         validate_cloud(folder, selection_clouds, "selection")
     seeds = proto["seeds"] if args.seeds is None else args.seeds
     include_quantile = getattr(args, "include_quantile", False)
+    rank_specs = {}
+    if getattr(args, "include_low_rank", False):
+        from bures_low_rank import fit_low_rank, specifications
+
+        rank_specs = specifications(regime.components)
     families = _FAMILIES + ("local_quantile",) if include_quantile else _FAMILIES
-    candidates = manifest(families)
+    candidates = manifest(families, rank_specs)
+    families += tuple(rank_specs)
     fits, policies = {}, {}
     for objective, folder in directories.items():
         selection, fits[objective] = {}, {}
@@ -366,7 +397,9 @@ def run(args):
             z = rng.standard_normal((args.calibration_points, regime.components), dtype=np.float32)
             generated = query_model(model, z, device).cpu().numpy()
             query_seconds = perf_counter() - before
-            maps, calibration = fit_transports(train, generated, centers, target_routes, args.shrinkage, device)
+            source_covariances = [] if rank_specs else None
+            maps, calibration = fit_transports(train, generated, centers, target_routes, args.shrinkage, device,
+                                               source_covariances)
             if include_quantile:
                 from bures_quantile import fit_quantile
 
@@ -374,6 +407,11 @@ def run(args):
                     train, generated, target_routes, maps["local_bures"], calibration["cells"],
                     args.shrinkage, covariance, device,
                 )
+            if rank_specs:
+                rank_maps, calibration["low_rank"] = fit_low_rank(
+                    maps["local_bures"], source_covariances, calibration["cells"], rank_specs, device,
+                )
+                maps.update(rank_maps)
             calibration.update(query_seconds=query_seconds, prototype_fit_seconds=prior_seconds,
                                teacher_sha256=sha256(checkpoint),
                                calibration_latent_sha256=hashlib.sha256(z.tobytes()).hexdigest())
@@ -392,7 +430,7 @@ def run(args):
         "selection_sw2_slack_vs_identity": args.sw2_slack,
         "audit_exclusion_sha256": proto.get("audit_exclusion_sha256"),
     })
-    print("Correction strengths locked. Opening official MNIST audit clouds.", flush=True)
+    print(f"Correction strengths locked. Opening official {proto['dataset']} audit clouds.", flush=True)
 
     audit_pool = load_audit(regime, pca, scale)
     audit_clouds = prepare_clouds(audit_pool, anchors, directions, "audit", regime, selection_clouds[-1])
@@ -427,6 +465,7 @@ def run(args):
             write_json(args.out / "audit" / objective / f"seed{seed}.json", audit[seed])
             teacher_seconds = source_summary["fit_costs"][str(_GROUP)][str(seed)]["train_seconds"]
             ledgers[seed] = {}
+            timing_endpoint = query_model(model, timing_batch, device) if rank_specs else None
             for candidate in chosen:
                 family, strength = candidates[candidate]
                 extra = 0.0
@@ -436,21 +475,33 @@ def run(args):
                         extra += prior_seconds + calibration["local_fit_seconds"]
                     if family == "local_quantile":
                         extra += calibration["quantile"]["fit_seconds"]
-                calls = ledger(candidate, candidates, args, regime.components)
+                    if family in rank_specs:
+                        extra += calibration["low_rank"]["variants"][family]["fit_seconds"]
+                calls = ledger(candidate, candidates, args, regime.components, rank_specs)
                 ledgers[seed][candidate] = dict(
                     calls, teacher_fit_seconds=teacher_seconds, extra_fit_seconds=extra,
                     total_fit_seconds=teacher_seconds + extra,
                     warmed_ms_per_batch=measured_sampler(model, maps, candidate, candidates, timing_batch,
                                                          args.timing_repetitions, device),
                 )
+                if rank_specs and candidate == f"{family}_s100" and (family in rank_specs or family == "local_bures"):
+                    ledgers[seed][candidate]["warmed_correction_ms_per_batch"] = measured_correction(
+                        timing_endpoint, maps, candidate, candidates, args.timing_repetitions, device,
+                    )
         summary[objective] = {
             "locked_policy": policy, "audit": aggregate(audit, seeds, weights),
             "per_seed_costs": ledgers, "fit_diagnostics": {seed: fit[-1] for seed, fit in fits[objective].items()},
         }
         if include_quantile:
-            summary[objective]["quantile_minus_bures_at_full_strength"] = quantile_ablation(audit, seeds, weights)
+            summary[objective]["quantile_minus_bures_at_full_strength"] = ablation_against_bures(
+                audit, seeds, weights, "local_quantile_s100",
+            )
+        if rank_specs:
+            summary[objective]["low_rank_minus_bures_at_full_strength"] = {
+                family: ablation_against_bures(audit, seeds, weights, f"{family}_s100") for family in rank_specs
+            }
     write_json(args.out / "summary.json", {
-        "dataset_sha256": MNIST_SHA256, "protocol": proto, "group": _GROUP, "solver": "midpoint",
+        "dataset_sha256": proto["dataset_sha256"], "protocol": proto, "group": _GROUP, "solver": "midpoint",
         "neural_nfe": 2, "seeds": seeds, "prototypes": args.prototypes,
         "calibration_points_per_seed": args.calibration_points, "covariance_shrinkage": args.shrinkage,
         "audit_starts_sha256": starts_digest(audit_clouds),
@@ -466,9 +517,10 @@ def run(args):
 def parse_args(argv=None):
     base = ROOT / "reproduction" / "overnight"
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=base / "datasets" / "mnist.npz")
-    parser.add_argument("--velocity", type=Path, default=base / "mnist_velocity")
-    parser.add_argument("--global", dest="global_run", type=Path, default=base / "mnist_global")
+    parser.add_argument("--dataset-kind", choices=("mnist", "fashion"), default="mnist")
+    parser.add_argument("--dataset", type=Path)
+    parser.add_argument("--velocity", type=Path)
+    parser.add_argument("--global", dest="global_run", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--seeds", nargs="+", type=int)
@@ -480,6 +532,8 @@ def parse_args(argv=None):
     parser.add_argument("--draws", type=int, default=10000)
     parser.add_argument("--include-quantile", action="store_true",
                         help="Enable bounded quantile refinement after the same local Bures map.")
+    parser.add_argument("--include-low-rank", action="store_true",
+                        help="Compare fixed-strength spectral and covariance-weighted Bures residual factors.")
     args = parser.parse_args(argv)
     sizes = (args.prototypes, args.calibration_points, args.draws)
     if min(sizes) < 2 or args.timing_repetitions < 0:
@@ -488,8 +542,18 @@ def parse_args(argv=None):
         parser.error("Use shrinkage in [0,1) and finite nonnegative SW₂ slack.")
     if args.seeds is not None and (len(args.seeds) < 2 or len(args.seeds) != len(set(args.seeds))):
         parser.error("Use at least two distinct paired training seeds.")
+    if args.dataset is None:
+        artifact = "mnist.npz" if args.dataset_kind == "mnist" else "fashion_mnist"
+        args.dataset = base / "datasets" / artifact
+    if args.velocity is None:
+        args.velocity = base / f"{args.dataset_kind}_velocity"
+    if args.global_run is None:
+        args.global_run = base / f"{args.dataset_kind}_global"
     if args.out is None:
-        args.out = base / ("mnist_postsolve_quantile" if args.include_quantile else "mnist_postsolve")
+        suffix = "_quantile" if args.include_quantile else ""
+        if args.include_low_rank:
+            suffix += "_low_rank"
+        args.out = base / f"{args.dataset_kind}_postsolve{suffix}"
     return args
 
 

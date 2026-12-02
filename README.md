@@ -1,6 +1,6 @@
-# When Does Larger-Batch Optimal Transport Pay Off in Few-Step Flow Matching?
+# Does Few-Step Flow Matching Preserve Local Geometry?
 
-430.758 Generative Diffusion Models, Track D. This project reproduces Lecture 11, Figure 2, then tests whether solver choice changes the benefit of a larger OT pairing group. The study includes the original two-moons run and four additional targets (two shapes at two noise widths). The [four-page report](paper/report.pdf) uses separate sets for choosing a solver and auditing the choice.
+430.758 Generative Diffusion Models, Track D. The [current four-page report](paper/overnight_report.pdf) reconstructs Lecture 11 Figure 2 and tests whether a better solver improves both projected and local fidelity. It includes fixed-cost comparisons, local covariance controls, and held-out digit features. The [earlier OT group and solver study](paper/report.pdf) documents the original two-moons experiment and its four-regime extension.
 
 ## Paired study of local fidelity
 
@@ -70,6 +70,15 @@ After the confirmation runs, use one GPU to time the same samplers on resident G
 ```bash
 python overnight_time.py --device cuda --root overnight/confirm --confirm --selection overnight/cluster_selection.json --teachers reproduction/overnight/confirm_teachers_cpu --seeds 103 127 151 181 211 --caps 2 3 4 8 --output overnight/confirm/cluster_timing_gpu.json
 ```
+
+### Additional checks
+
+- [Sample and projection counts](results/overnight/sample_size_robustness.json) vary both counts on nested draws with fixed fields. Recompute after the confirmation fits with `python overnight_sample_sizes.py --regimes moons_002 moons_012 ring8_002 ring8_012`.
+- [The local mixture on MNIST](results/overnight/cluster_transfer/mnist_confirmation/summary.json) repeats the train-selected affine and conditional flow comparison on disjoint test images. Run `python cluster_image_transfer.py --dataset mnist --mnist-complement --device cpu` after the frozen complement baseline fits.
+- [Measured and analytic kernel sensitivity](results/overnight/mmd_width_sensitivity/sensitivity.pdf) separates noise power, dimension and bandwidth in a Gaussian width control. Regenerate with `python mmd_width_sensitivity.py`.
+- [Local endpoint corrections](results/overnight/mnist_postsolve/confirmation/summary.json) compare trace-only, full covariance, and an optional coordinate-quantile correction at two calls to the frozen field. `python mnist_postsolve.py --help` lists the replay options for a specified velocity and global checkpoint archive.
+- [Matched training time](results/overnight/mnist/compute_matched_velocity.json) compares the 6,500-step endpoint objective with 10,800 ordinary velocity updates, selected from a prior timing ratio. `python compare_mnist_compute.py --plan` reproduces the update calculation.
+- [The full Gaussian mixture fit](results/overnight/cluster_transfer/mnist_em/summary.json) starts EM at the same fitted full-covariance affine prior and keeps its selected component count. Use `python mnist_gmm_control.py` after the complement prior fit.
 
 ## Run the project
 

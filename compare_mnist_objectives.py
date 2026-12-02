@@ -8,16 +8,20 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 
 from flow import ROOT, read_config, write_json
-from mnist_transfer import (acquire, audit_indices, audit_metric_close, dataset_identity, load_partition,
+from mnist_transfer import (acquire_official, audit_indices, audit_metric_close, dataset_identity, load_partition,
                             read_exclusion, rng_for, stratified_limit)
 from overnight_evaluation import bootstrap_weights, summarize
 
 
 OBJECTIVES = ("velocity", "global", "local")
 MOMENT_OBJECTIVES = ("spherical", "anisotropic")
+GRADIENT_OBJECTIVES = ("capped_anisotropic", "protected_anisotropic")
+OPTIONAL_OBJECTIVES = MOMENT_OBJECTIVES + GRADIENT_OBJECTIVES
 PAIRS = (("velocity", "global"), ("global", "local"), ("velocity", "local"))
 METRICS = ("sw2", "nn_radius_w1", "class_tv", "class_tv_from_classifier_on_real",
            "sample_above_selection_p95")
+COUPLING_COSTS = ("independent_squared_pair_cost", "assigned_squared_pair_cost")
+COUPLING_RELATIVE_TOLERANCE = 2e-9
 PROTOCOL_FIELDS = (
     "dataset_kind", "dataset_sha256", "source_url", "official_test_separate", "split_sizes",
     "train_limit", "selection_limit", "audit_limit", "anchor_points", "eval_points",
@@ -30,7 +34,27 @@ PROTOCOL_FIELDS = (
 )
 
 
-def verify_protocol(reports):
+def verify_coupling(reports, seeds, groups):
+    maximum_gap = 0.0
+    all_digests_present = True
+    for group in groups:
+        for seed in seeds:
+            fits = [report["fit_costs"][str(group)][str(seed)] for report in reports.values()]
+            digests = [fit.get("coupling_indices_sha256") for fit in fits]
+            present = {digest for digest in digests if digest}
+            if len(present) > 1:
+                raise ValueError(f"Training minibatch indices or OT permutations differ for OT-{group}, seed {seed}.")
+            all_digests_present &= all(digests)
+            for key in COUPLING_COSTS:
+                values = np.asarray([fit[key] for fit in fits], dtype=float)
+                if not np.allclose(values, values[0], rtol=COUPLING_RELATIVE_TOLERANCE, atol=1e-10):
+                    raise ValueError(f"Training coupling costs differ for OT-{group}, seed {seed}: {values.tolist()}.")
+                maximum_gap = max(maximum_gap, float(np.max(np.abs(values - values[0]))))
+    return {"max_absolute_cost_delta": maximum_gap, "relative_tolerance": COUPLING_RELATIVE_TOLERANCE,
+            "all_minibatch_index_digests_available": all_digests_present}
+
+
+def verify_protocol(reports, coupling_receipt=None):
     protocol = reports["velocity"]["protocol"]
     for name, report in reports.items():
         candidate = report["protocol"]
@@ -43,12 +67,9 @@ def verify_protocol(reports):
     seeds, groups = protocol["seeds"], protocol["groups"]
     if len(seeds) != len(set(seeds)) or len(groups) != len(set(groups)):
         raise ValueError("Audit seeds and OT groups must each be unique.")
-    for group in groups:
-        for seed in seeds:
-            fits = [report["fit_costs"][str(group)][str(seed)] for report in reports.values()]
-            for key in ("independent_squared_pair_cost", "assigned_squared_pair_cost"):
-                if any(fit[key] != fits[0][key] for fit in fits[1:]):
-                    raise ValueError(f"Training source/target coupling costs differ for OT-{group}, seed {seed}.")
+    checks = verify_coupling(reports, seeds, groups)
+    if coupling_receipt is not None:
+        coupling_receipt.update(checks)
     return protocol
 
 
@@ -132,13 +153,9 @@ def read_matrices(directory, group, seeds, settings, audit_start, audit_cloud_sh
 
 def run(path, directories, draws, bootstrap_seed):
     reports = {name: read_config(directory / "summary.json") for name, directory in directories.items()}
-    protocol = verify_protocol(reports)
-    if protocol.get("dataset_kind") == "fashion":
-        from fashion_mnist_data import prepare
-
-        prepare(path)
-    else:
-        acquire(path)
+    coupling = {}
+    protocol = verify_protocol(reports, coupling)
+    acquire_official(path, protocol.get("dataset_kind") or "mnist")
     excluded = read_exclusion(directories["velocity"], protocol)
     for directory in directories.values():
         if not np.array_equal(read_exclusion(directory, protocol), excluded):
@@ -150,11 +167,15 @@ def run(path, directories, draws, bootstrap_seed):
     rng = np.random.default_rng(bootstrap_seed)
     weights = bootstrap_weights(len(seeds), cloud_count, draws, rng)
     pairs = list(PAIRS)
-    for candidate in MOMENT_OBJECTIVES:
+    for candidate in OPTIONAL_OBJECTIVES:
         if candidate in directories:
             pairs.extend((reference, candidate) for reference in ("global", "local"))
     if all(candidate in directories for candidate in MOMENT_OBJECTIVES):
         pairs.append(MOMENT_OBJECTIVES)
+    for reference, candidate in (("anisotropic", "capped_anisotropic"),
+                                 ("anisotropic", "protected_anisotropic"), GRADIENT_OBJECTIVES):
+        if reference in directories and candidate in directories:
+            pairs.append((reference, candidate))
     group_results = {}
     solver_contrasts = {}
     for group in protocol["groups"]:
@@ -191,6 +212,7 @@ def run(path, directories, draws, bootstrap_seed):
             costs[name][group] = {"mean": float(values.mean()), "ci95": np.quantile(fit_draws, [0.025, .975]).tolist()}
     return {
         "protocol": {key: protocol.get(key) for key in PROTOCOL_FIELDS},
+        "training_coupling_checks": coupling,
         "cloud_provenance": expected_clouds,
         "audit_images_per_cloud": int(expected_indices["audit_cloud_indices"].shape[1]),
         "previously_evaluated_images_excluded": len(excluded),
@@ -209,8 +231,8 @@ if __name__ == "__main__":
     base = ROOT / "reproduction" / "overnight"
     for objective in OBJECTIVES:
         parser.add_argument(f"--{objective}", type=Path, default=base / f"mnist_{objective}")
-    for objective in MOMENT_OBJECTIVES:
-        parser.add_argument(f"--{objective}", type=Path,
+    for objective in OPTIONAL_OBJECTIVES:
+        parser.add_argument(f"--{objective.replace('_', '-')}", type=Path,
                             help="Optional rollout moment objective trained with the same protocol.")
     parser.add_argument("--dataset", type=Path,
                         help="Override the official data cache for the family in the velocity protocol.")
@@ -220,7 +242,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.draws < 1 or args.bootstrap_seed < 0:
         parser.error("Use positive bootstrap draws and a nonnegative seed.")
-    directories = {name: getattr(args, name) for name in OBJECTIVES + MOMENT_OBJECTIVES if getattr(args, name)}
+    directories = {name: getattr(args, name) for name in OBJECTIVES + OPTIONAL_OBJECTIVES if getattr(args, name)}
     if args.dataset is None:
         kind = read_config(directories["velocity"] / "protocol.json").get("dataset_kind", "mnist")
         args.dataset = base / "datasets" / ("fashion_mnist" if kind == "fashion" else "mnist.npz")

@@ -16,7 +16,7 @@ export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK"
 dataset_kind="${1:?Pass mnist or fashion}"
 run_stem="${2:?Pass an archive name}"
 shift 2
-objectives=(velocity global local spherical anisotropic)
+objectives=(velocity global local spherical anisotropic capped_anisotropic protected_anisotropic)
 objective="${objectives[$SLURM_ARRAY_TASK_ID]}"
 exec "${FLOW_PYTHON:-python}" -u mnist_transfer.py --device cpu --dataset-kind "$dataset_kind" \
   --groups 16 --fit-objective "$objective" --out "reproduction/overnight/${run_stem}_$objective" "$@"

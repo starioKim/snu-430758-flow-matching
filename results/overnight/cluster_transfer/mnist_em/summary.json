@@ -1,0 +1,878 @@
+{
+  "smoke": false,
+  "seeds": [
+    233,
+    257,
+    281,
+    307,
+    331
+  ],
+  "group": 16,
+  "components": 32,
+  "frozen_lock_sha256": "cba3084a01067d97dba0c9835af6fd844d4cb02776ae7de6b21fea27c484fb56",
+  "audit_exclusion_sha256": "5f86d6d19ea49f4a472206ad4d6fe2c6071bf4d22cc114540d6f92db1fa436f6",
+  "audit_starts_sha256": "f4254f8f62cd3212138298101dddfe98839d9c7dee9cf99bef5bcc5690fc226b",
+  "audit_cloud_indices_sha256": "bd140fad5b3b9adaa7832f34d9c3ca6994c05ce9f9ea84c67cdf87162d332ca4",
+  "audit_clouds": 3,
+  "audit_images_per_cloud": 1024,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 520137,
+  "bootstrap": "Crossed paired resampling of fit seeds and disjoint official-test clouds.",
+  "fit_by_seed": {
+    "233": {
+      "em_seconds": 21.503184837056324,
+      "iterations": 20,
+      "converged": false,
+      "fit_training_lower_bound": -17.874664839432736,
+      "k": 64,
+      "initializer_sha256": "96716509683584801d6ad0b4c83d443e251c6db691808d7283752649fe46ba39",
+      "refined_sha256": "fe0d1681575220a27fee60bdb9a4d8ab2abd4aef086fb83681f919a78846eb10"
+    },
+    "257": {
+      "em_seconds": 21.4899946389487,
+      "iterations": 20,
+      "converged": false,
+      "fit_training_lower_bound": -17.701415614400098,
+      "k": 64,
+      "initializer_sha256": "ad16bf80f20098948834f69fb87a840b84c0018072543f19132855ea5b622da2",
+      "refined_sha256": "4ae8bcfc9dde40bb2fdf3a80ada710e4a545ee8a49119dd0634e83ab80a8343d"
+    },
+    "281": {
+      "em_seconds": 21.611237524077296,
+      "iterations": 20,
+      "converged": false,
+      "fit_training_lower_bound": -17.78278832300893,
+      "k": 64,
+      "initializer_sha256": "fdad19b10c3dee14e9b5dcaa5085a283c506e2a270d225b326f64a0e03bc271a",
+      "refined_sha256": "6a72630228351526a504dde86900ace28feb1778270fd6c423d375b6270b0d6b"
+    },
+    "307": {
+      "em_seconds": 21.825300054973923,
+      "iterations": 20,
+      "converged": false,
+      "fit_training_lower_bound": -17.83648152978371,
+      "k": 64,
+      "initializer_sha256": "0273dcdca246196399a41810ef27de081e81b0fca8e30137aa21bd8cfbdf0bf3",
+      "refined_sha256": "14ed26e92da72fcd9a47ec0a4dd232562090e8df7911b09e4a67f97cf7796a6e"
+    },
+    "331": {
+      "em_seconds": 21.487048774957657,
+      "iterations": 20,
+      "converged": false,
+      "fit_training_lower_bound": -17.996733532248797,
+      "k": 64,
+      "initializer_sha256": "b13a6150326bec6df46d153b135a2a17c2eafcc4a90ac6cdbce55edacd3ddde4",
+      "refined_sha256": "6e638eed6e92ab9c9ce2145e704d4e0745b13e405c89072246b44a16531ad2cc"
+    }
+  },
+  "fit_costs_by_seed": {
+    "233": {
+      "affine_full": {
+        "fit_seconds": 3.506236194050871,
+        "device": "CPU"
+      },
+      "gmm_em": {
+        "fit_seconds_including_initializer": 25.009421031107195,
+        "device": "CPU"
+      },
+      "global_midpoint_2": {
+        "fit_seconds": 44.22154249995947,
+        "device": "NVIDIA RTX A6000"
+      }
+    },
+    "257": {
+      "affine_full": {
+        "fit_seconds": 3.4584253550274298,
+        "device": "CPU"
+      },
+      "gmm_em": {
+        "fit_seconds_including_initializer": 24.94841999397613,
+        "device": "CPU"
+      },
+      "global_midpoint_2": {
+        "fit_seconds": 43.80713085504249,
+        "device": "NVIDIA RTX A6000"
+      }
+    },
+    "281": {
+      "affine_full": {
+        "fit_seconds": 3.4622589332284406,
+        "device": "CPU"
+      },
+      "gmm_em": {
+        "fit_seconds_including_initializer": 25.073496457305737,
+        "device": "CPU"
+      },
+      "global_midpoint_2": {
+        "fit_seconds": 50.135580494999886,
+        "device": "NVIDIA RTX A6000"
+      }
+    },
+    "307": {
+      "affine_full": {
+        "fit_seconds": 3.3726773119997233,
+        "device": "CPU"
+      },
+      "gmm_em": {
+        "fit_seconds_including_initializer": 25.197977366973646,
+        "device": "CPU"
+      },
+      "global_midpoint_2": {
+        "fit_seconds": 38.8741155390162,
+        "device": "NVIDIA RTX A6000"
+      }
+    },
+    "331": {
+      "affine_full": {
+        "fit_seconds": 3.372087385156192,
+        "device": "CPU"
+      },
+      "gmm_em": {
+        "fit_seconds_including_initializer": 24.85913616011385,
+        "device": "CPU"
+      },
+      "global_midpoint_2": {
+        "fit_seconds": 35.422858551028185,
+        "device": "NVIDIA RTX A6000"
+      }
+    }
+  },
+  "nfe": {
+    "affine_full": 0,
+    "gmm_em": 0,
+    "global_midpoint_2": 2
+  },
+  "fit_cost_scope": "Affine search and refit are archived CPU times. EM cost adds current CPU fit time. Global fitting used its recorded platform.",
+  "inference_timing": {
+    "device": "CPU",
+    "threads": 2,
+    "batch_size": 1024,
+    "repetitions": 12,
+    "median_ms_by_seed": {
+      "233": {
+        "affine_full": 1.4277645386755466,
+        "gmm_em": 1.4062814880162477,
+        "global_midpoint_2": 2.660703961737454
+      },
+      "257": {
+        "affine_full": 1.1529320036061108,
+        "gmm_em": 1.1605819454416633,
+        "global_midpoint_2": 2.216140564996749
+      },
+      "281": {
+        "affine_full": 0.9705324773676693,
+        "gmm_em": 0.969460466876626,
+        "global_midpoint_2": 1.8062590388581157
+      },
+      "307": {
+        "affine_full": 1.0245144367218018,
+        "gmm_em": 0.9769439930096269,
+        "global_midpoint_2": 3.682128502987325
+      },
+      "331": {
+        "affine_full": 1.4246884966269135,
+        "gmm_em": 1.4417415368370712,
+        "global_midpoint_2": 2.7846654993481934
+      }
+    }
+  },
+  "archive_cpu_replay_deltas": {
+    "233": {
+      "affine_full": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_midpoint_2": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_source_archive": {
+        "sw2": 9.00320890895312e-08,
+        "nn_radius_w1": 2.482944788662067e-07,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      }
+    },
+    "257": {
+      "affine_full": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_midpoint_2": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_source_archive": {
+        "sw2": 1.2844720509441743e-08,
+        "nn_radius_w1": -2.0547304302453995e-08,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      }
+    },
+    "281": {
+      "affine_full": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_midpoint_2": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_source_archive": {
+        "sw2": 3.507711404671099e-08,
+        "nn_radius_w1": 3.4779077395796776e-07,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      }
+    },
+    "307": {
+      "affine_full": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_midpoint_2": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_source_archive": {
+        "sw2": 4.818551610497046e-08,
+        "nn_radius_w1": 1.8182133010302692e-07,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      }
+    },
+    "331": {
+      "affine_full": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_midpoint_2": {
+        "sw2": 0.0,
+        "nn_radius_w1": 0.0,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      },
+      "global_source_archive": {
+        "sw2": 5.9428805432304443e-08,
+        "nn_radius_w1": 1.8096761777997017e-07,
+        "class_tv_from_classifier_on_real": 0.0,
+        "sample_above_selection_p95": 0.0
+      }
+    }
+  },
+  "raw_by_seed_and_cloud": {
+    "233": {
+      "affine_full": {
+        "sw2": [
+          0.0866149167754907,
+          0.09536772853946349,
+          0.1011682572142536
+        ],
+        "nn_radius_w1": [
+          0.3470753518631682,
+          0.3616368885268457,
+          0.3497884079697542
+        ],
+        "sample_above_selection_p95": [
+          0.0703125,
+          0.087890625,
+          0.0771484375
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.06640625,
+          0.0498046875,
+          0.0439453125
+        ],
+        "heldout_nll_nats_per_image": [
+          22.02981619851883,
+          22.05289541508556,
+          21.645815906570462
+        ]
+      },
+      "gmm_em": {
+        "sw2": [
+          0.09536932891168162,
+          0.10024860347147835,
+          0.09660014738556855
+        ],
+        "nn_radius_w1": [
+          0.2986548820626922,
+          0.3458701402996667,
+          0.32140451174927875
+        ],
+        "sample_above_selection_p95": [
+          0.09375,
+          0.099609375,
+          0.1181640625
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0654296875,
+          0.064453125,
+          0.04296875
+        ],
+        "heldout_nll_nats_per_image": [
+          19.088388809869578,
+          19.20140814539863,
+          18.6737849612398
+        ]
+      },
+      "global_midpoint_2": {
+        "sw2": [
+          0.10647954943862775,
+          0.12157514828492118,
+          0.11482766809637987
+        ],
+        "nn_radius_w1": [
+          0.55092427728232,
+          0.5573702814872377,
+          0.5293812013696879
+        ],
+        "sample_above_selection_p95": [
+          0.142578125,
+          0.1669921875,
+          0.1259765625
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.08984375,
+          0.08984375,
+          0.064453125
+        ]
+      }
+    },
+    "257": {
+      "affine_full": {
+        "sw2": [
+          0.0912965288477838,
+          0.1026981954260711,
+          0.08742379698927118
+        ],
+        "nn_radius_w1": [
+          0.31558731431141496,
+          0.3035374251776375,
+          0.35630406928248703
+        ],
+        "sample_above_selection_p95": [
+          0.0556640625,
+          0.0673828125,
+          0.0732421875
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0556640625,
+          0.0625,
+          0.0263671875
+        ],
+        "heldout_nll_nats_per_image": [
+          21.89581160791534,
+          21.990984647677863,
+          21.501421888523574
+        ]
+      },
+      "gmm_em": {
+        "sw2": [
+          0.10188682928110246,
+          0.10842030753939208,
+          0.09809043815285522
+        ],
+        "nn_radius_w1": [
+          0.2679393304279074,
+          0.28058275068178773,
+          0.2924370752298273
+        ],
+        "sample_above_selection_p95": [
+          0.087890625,
+          0.0986328125,
+          0.091796875
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.052734375,
+          0.0693359375,
+          0.0341796875
+        ],
+        "heldout_nll_nats_per_image": [
+          18.943363542184184,
+          18.952396974614118,
+          18.531960421910078
+        ]
+      },
+      "global_midpoint_2": {
+        "sw2": [
+          0.10337433559674045,
+          0.12066092697798338,
+          0.11669789925637768
+        ],
+        "nn_radius_w1": [
+          0.5116693419404328,
+          0.523292001511436,
+          0.49920707347337157
+        ],
+        "sample_above_selection_p95": [
+          0.13671875,
+          0.1640625,
+          0.1259765625
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0771484375,
+          0.1015625,
+          0.0517578125
+        ]
+      }
+    },
+    "281": {
+      "affine_full": {
+        "sw2": [
+          0.08985407398735264,
+          0.10067390974757907,
+          0.0969029630547614
+        ],
+        "nn_radius_w1": [
+          0.34337649203371257,
+          0.31132816342869774,
+          0.3719426466850564
+        ],
+        "sample_above_selection_p95": [
+          0.060546875,
+          0.0712890625,
+          0.0732421875
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0478515625,
+          0.0556640625,
+          0.03125
+        ],
+        "heldout_nll_nats_per_image": [
+          22.13551464575436,
+          22.207795034448928,
+          21.765471308971964
+        ]
+      },
+      "gmm_em": {
+        "sw2": [
+          0.08755171535078556,
+          0.10962641108064336,
+          0.0950007314648871
+        ],
+        "nn_radius_w1": [
+          0.2960012204712257,
+          0.2771977123338729,
+          0.3096058659721166
+        ],
+        "sample_above_selection_p95": [
+          0.09765625,
+          0.09765625,
+          0.0927734375
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.037109375,
+          0.0693359375,
+          0.037109375
+        ],
+        "heldout_nll_nats_per_image": [
+          19.06322174624671,
+          19.01095904737885,
+          18.664190977711673
+        ]
+      },
+      "global_midpoint_2": {
+        "sw2": [
+          0.1000726449993195,
+          0.11202229856670905,
+          0.10746664067261158
+        ],
+        "nn_radius_w1": [
+          0.5316701664123684,
+          0.5321652221609838,
+          0.5024519918952137
+        ],
+        "sample_above_selection_p95": [
+          0.126953125,
+          0.150390625,
+          0.1142578125
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0771484375,
+          0.0908203125,
+          0.0517578125
+        ]
+      }
+    },
+    "307": {
+      "affine_full": {
+        "sw2": [
+          0.09298319551164837,
+          0.09752050153509978,
+          0.0953618816512494
+        ],
+        "nn_radius_w1": [
+          0.3152136040152982,
+          0.3509275373653509,
+          0.3481699140975252
+        ],
+        "sample_above_selection_p95": [
+          0.05859375,
+          0.0732421875,
+          0.0771484375
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.072265625,
+          0.0517578125,
+          0.0458984375
+        ],
+        "heldout_nll_nats_per_image": [
+          21.984583693702145,
+          22.063776718381444,
+          21.673364911919762
+        ]
+      },
+      "gmm_em": {
+        "sw2": [
+          0.09926615993120466,
+          0.09965553640916669,
+          0.09601568094328938
+        ],
+        "nn_radius_w1": [
+          0.2906918558292091,
+          0.359810535388533,
+          0.32075297395931557
+        ],
+        "sample_above_selection_p95": [
+          0.0888671875,
+          0.107421875,
+          0.1025390625
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0751953125,
+          0.0546875,
+          0.0380859375
+        ],
+        "heldout_nll_nats_per_image": [
+          19.102655162079582,
+          19.09695968458165,
+          18.66201447097334
+        ]
+      },
+      "global_midpoint_2": {
+        "sw2": [
+          0.1063881720679814,
+          0.12177577792011836,
+          0.11244411418258853
+        ],
+        "nn_radius_w1": [
+          0.5120527268154547,
+          0.5143008214072324,
+          0.49619355250615627
+        ],
+        "sample_above_selection_p95": [
+          0.123046875,
+          0.15234375,
+          0.1201171875
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0712890625,
+          0.1005859375,
+          0.04296875
+        ]
+      }
+    },
+    "331": {
+      "affine_full": {
+        "sw2": [
+          0.08962717570175993,
+          0.10452597379236166,
+          0.09527694613514304
+        ],
+        "nn_radius_w1": [
+          0.3267824024660513,
+          0.3499663640395738,
+          0.37149182416033
+        ],
+        "sample_above_selection_p95": [
+          0.06640625,
+          0.0751953125,
+          0.068359375
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0615234375,
+          0.0634765625,
+          0.0419921875
+        ],
+        "heldout_nll_nats_per_image": [
+          22.119726776868866,
+          22.072584464583564,
+          21.549056558436618
+        ]
+      },
+      "gmm_em": {
+        "sw2": [
+          0.0941524962448719,
+          0.10335094996851629,
+          0.09648765650361722
+        ],
+        "nn_radius_w1": [
+          0.3106871527270414,
+          0.3322600608225912,
+          0.35840142134111375
+        ],
+        "sample_above_selection_p95": [
+          0.09375,
+          0.095703125,
+          0.107421875
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.0537109375,
+          0.0703125,
+          0.0361328125
+        ],
+        "heldout_nll_nats_per_image": [
+          19.3140407929032,
+          19.330027713051503,
+          18.644286061901127
+        ]
+      },
+      "global_midpoint_2": {
+        "sw2": [
+          0.10413810741618615,
+          0.11945486135669275,
+          0.11166494301213166
+        ],
+        "nn_radius_w1": [
+          0.5234766770154238,
+          0.5278880032128654,
+          0.4986774727003649
+        ],
+        "sample_above_selection_p95": [
+          0.1240234375,
+          0.1630859375,
+          0.1376953125
+        ],
+        "class_tv_from_classifier_on_real": [
+          0.09375,
+          0.0927734375,
+          0.0556640625
+        ]
+      }
+    }
+  },
+  "means": {
+    "affine_full": {
+      "sw2": {
+        "mean": 0.09515306966061927,
+        "ci95": [
+          0.09036713184046147,
+          0.09989254420430939
+        ]
+      },
+      "nn_radius_w1": {
+        "mean": 0.34154189369486027,
+        "ci95": [
+          0.3231649224052671,
+          0.3591554071404971
+        ]
+      },
+      "sample_above_selection_p95": {
+        "mean": 0.07037760416666666,
+        "ci95": [
+          0.06263020833333333,
+          0.07740885416666667
+        ]
+      },
+      "class_tv_from_classifier_on_real": {
+        "mean": 0.0517578125,
+        "ci95": [
+          0.038736979166666664,
+          0.06243489583333333
+        ]
+      },
+      "heldout_nll_nats_per_image": {
+        "mean": 21.91257465182395,
+        "ci95": [
+          21.642047035223076,
+          22.105462993052125
+        ]
+      }
+    },
+    "gmm_em": {
+      "sw2": {
+        "mean": 0.09878153284260403,
+        "ci95": [
+          0.09398658548048777,
+          0.10413775439805144
+        ]
+      },
+      "nn_radius_w1": {
+        "mean": 0.3108198326197453,
+        "ci95": [
+          0.28843112506438046,
+          0.3354851545727191
+        ]
+      },
+      "sample_above_selection_p95": {
+        "mean": 0.0982421875,
+        "ci95": [
+          0.09238281250000001,
+          0.1052734375
+        ]
+      },
+      "class_tv_from_classifier_on_real": {
+        "mean": 0.053385416666666664,
+        "ci95": [
+          0.0380859375,
+          0.065625
+        ]
+      },
+      "heldout_nll_nats_per_image": {
+        "mean": 18.95197723413627,
+        "ci95": [
+          18.641147158614938,
+          19.189741533428098
+        ]
+      }
+    },
+    "global_midpoint_2": {
+      "sw2": {
+        "mean": 0.11193620585635795,
+        "ci95": [
+          0.10453316054512046,
+          0.11909780262128493
+        ]
+      },
+      "nn_radius_w1": {
+        "mean": 0.5207147207460366,
+        "ci95": [
+          0.5044180036289617,
+          0.5387722831297046
+        ]
+      },
+      "sample_above_selection_p95": {
+        "mean": 0.13828125,
+        "ci95": [
+          0.12363281250000001,
+          0.15859375
+        ]
+      },
+      "class_tv_from_classifier_on_real": {
+        "mean": 0.0767578125,
+        "ci95": [
+          0.05429687500000001,
+          0.09453125
+        ]
+      }
+    }
+  },
+  "paired_differences": {
+    "gmm_em_minus_affine_full": {
+      "sw2": {
+        "mean": 0.0036284631819847534,
+        "ci95": [
+          -5.6435886244502004e-05,
+          0.007097362775405904
+        ]
+      },
+      "nn_radius_w1": {
+        "mean": -0.030722061075114954,
+        "ci95": [
+          -0.04843486822986354,
+          -0.014005636633373796
+        ]
+      },
+      "sample_above_selection_p95": {
+        "mean": 0.027864583333333335,
+        "ci95": [
+          0.0224609375,
+          0.03255208333333333
+        ]
+      },
+      "class_tv_from_classifier_on_real": {
+        "mean": 0.0016276041666666667,
+        "ci95": [
+          -0.0046875,
+          0.008984375
+        ]
+      },
+      "heldout_nll_nats_per_image": {
+        "mean": -2.960597417687684,
+        "ci95": [
+          -3.055657859040691,
+          -2.86325025116282
+        ]
+      }
+    },
+    "affine_full_minus_global_midpoint_2": {
+      "sw2": {
+        "mean": -0.016783136195738672,
+        "ci95": [
+          -0.021364561156569418,
+          -0.012855151304660153
+        ]
+      },
+      "nn_radius_w1": {
+        "mean": -0.17917282705117638,
+        "ci95": [
+          -0.2030588478470842,
+          -0.14771466203189143
+        ]
+      },
+      "sample_above_selection_p95": {
+        "mean": -0.06790364583333333,
+        "ci95": [
+          -0.084375,
+          -0.0513671875
+        ]
+      },
+      "class_tv_from_classifier_on_real": {
+        "mean": -0.025,
+        "ci95": [
+          -0.037109375,
+          -0.011848958333333333
+        ]
+      }
+    },
+    "gmm_em_minus_global_midpoint_2": {
+      "sw2": {
+        "mean": -0.013154673013753924,
+        "ci95": [
+          -0.018179483475044958,
+          -0.008163114135524247
+        ]
+      },
+      "nn_radius_w1": {
+        "mean": -0.20989488812629134,
+        "ci95": [
+          -0.23773324132198467,
+          -0.1781546665239148
+        ]
+      },
+      "sample_above_selection_p95": {
+        "mean": -0.0400390625,
+        "ci95": [
+          -0.0591796875,
+          -0.023046874999999998
+        ]
+      },
+      "class_tv_from_classifier_on_real": {
+        "mean": -0.023372395833333334,
+        "ci95": [
+          -0.031640625000000006,
+          -0.013346354166666664
+        ]
+      }
+    }
+  }
+}

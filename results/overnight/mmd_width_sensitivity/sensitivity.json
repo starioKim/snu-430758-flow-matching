@@ -1,0 +1,1604 @@
+{
+  "settings": {
+    "sigma": 0.02,
+    "width_multiple": 2.0,
+    "bandwidth": 0.25,
+    "nuisance_rms": 0.18,
+    "seed": 514907,
+    "train_count": 4096,
+    "mc_draws": 32768
+  },
+  "theory": {
+    "kernel": "k_h(x,y) = exp(-||x-y||\u00b2/(2h\u00b2)). For centered diagonal Gaussians, E k_h(X,Y) = product_j(1+(a_j+b_j)/h\u00b2)^(-1/2), where a_j,b_j are coordinate variances. Their difference is independently Gaussian by coordinate.",
+    "one_width": "Only the normal variance changes from sigma\u00b2 to lambda\u00b2 sigma\u00b2. Write r=sigma\u00b2/h\u00b2, q=lambda\u00b2, and A=product over unaffected coordinates of (1+2v_j/h\u00b2)^(-1/2). MMD\u00b2=A[(1+2r)^(-1/2)+(1+2qr)^(-1/2)-2(1+(1+q)r)^(-1/2)].",
+    "expansion": "The constant and linear Taylor terms cancel. The coefficient of r\u00b2 is (3/4)A(q-1)\u00b2, so MMD=(sqrt(3)/2)sqrt(A)|q-1| sigma\u00b2/h\u00b2+O(sigma\u2074/h\u2074) for fixed h, fixed unaffected variances, and lambda not equal to 1.",
+    "intrinsic_geometry": "Projected onto the intrinsic plane, distances to the noiseless line divided by sigma are |Z| and lambda|Z|. Their monotone coupling gives W1=|lambda-1|sqrt(2/pi), independent of sigma. The measurement excludes orthogonal nuisance and is not a full-space distance.",
+    "dimension": "For m nuisance coordinates sharing fixed total variance tau\u00b2 their factor in MMD squared is (1+2tau\u00b2/(mh\u00b2))^(-m/2), tending to exp(-tau\u00b2/h\u00b2). Under fixed coordinate variance v it is (1+2v/h\u00b2)^(-m/2), which decays exponentially as total nuisance energy increases. In 2D there are no nuisance coordinates.",
+    "whitening": "Use a full linear whitener from independently drawn training moments only. Compare bandwidth h=1 to h=sqrt(trace of whitened training covariance). At population whitening, the latter is sqrt(D). The normal width remains visible for fixed D, but with this rule its relative contribution shrinks as D increases. A fixed whitened bandwidth can instead damp signals exponentially because whitening assigns unit variance to every nuisance coordinate.",
+    "multiscale": "For a uniform mixture of fixed RBF bands the squared discrepancy is the mean of their squared discrepancies, so the root has the same order as sigma shrinks.",
+    "claim_limit": "An analytic sensitivity control at fixed bandwidth, not an identification of why a fitted model's optimization converged or failed."
+  },
+  "sigma_grid": [
+    0.001,
+    0.0011279663305026155,
+    0.0012723080427475358,
+    0.0014351206342469028,
+    0.0016187677556400654,
+    0.0018259155252652811,
+    0.002059571234841233,
+    0.0023231270081726088,
+    0.0026204090466999774,
+    0.0029557331768220304,
+    0.003333967505404784,
+    0.0037606030930863936,
+    0.004241833671385446,
+    0.004784645560915079,
+    0.00539691909610101,
+    0.006087543028848549,
+    0.006866543572027084,
+    0.007745229956175704,
+    0.008736358612566452,
+    0.009854318366171502,
+    0.011115339327095,
+    0.01253772851307476,
+    0.01414213562373095,
+    0.01595185282497012,
+    0.01799315289569933,
+    0.020295670645934495,
+    0.022892833143584382,
+    0.02582234499577753,
+    0.02912673572985976,
+    0.03285397722072934,
+    0.03705818012808261,
+    0.04180037945417829,
+    0.04714942062654641,
+    0.05318295896944989,
+    0.05998858707404156,
+    0.06766510643394333,
+    0.07632396180736398,
+    0.08609085912927412,
+    0.09710759046186494,
+    0.10953409247722065,
+    0.12355076835646472,
+    0.1393611068138202,
+    0.15719463626756783,
+    0.17731025704542186,
+    0.2
+  ],
+  "width_sweep": {
+    "2": [
+      {
+        "ambient_fixed_trace": 1.734203094162511e-05,
+        "ambient_fixed_coordinate_variance": 1.734203094162511e-05,
+        "train_whitened_fixed_bandwidth": 0.23243785539925066,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 2.2063804687349992e-05,
+        "ambient_fixed_coordinate_variance": 2.2063804687349992e-05,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 2.807098373005216e-05,
+        "ambient_fixed_coordinate_variance": 2.807098373005216e-05,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 3.571336435558111e-05,
+        "ambient_fixed_coordinate_variance": 3.571336435558111e-05,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 4.543585299436847e-05,
+        "ambient_fixed_coordinate_variance": 4.543585299436847e-05,
+        "train_whitened_fixed_bandwidth": 0.2324378553992505,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 5.780427756194497e-05,
+        "ambient_fixed_coordinate_variance": 5.780427756194497e-05,
+        "train_whitened_fixed_bandwidth": 0.2324378553992505,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 7.353817310948086e-05,
+        "ambient_fixed_coordinate_variance": 7.353817310948086e-05,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 9.35524074089743e-05,
+        "ambient_fixed_coordinate_variance": 9.35524074089743e-05,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0001190099994546289,
+        "ambient_fixed_coordinate_variance": 0.0001190099994546289,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.2453095946043002,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0001513890912297381,
+        "ambient_fixed_coordinate_variance": 0.0001513890912297381,
+        "train_whitened_fixed_bandwidth": 0.2324378553992505,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0001925677853813143,
+        "ambient_fixed_coordinate_variance": 0.0001925677853813143,
+        "train_whitened_fixed_bandwidth": 0.23243785539925066,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00024493148565430626,
+        "ambient_fixed_coordinate_variance": 0.00024493148565430626,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0003115084998879182,
+        "ambient_fixed_coordinate_variance": 0.0003115084998879182,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.4142135623730954,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00039614100923875584,
+        "ambient_fixed_coordinate_variance": 0.00039614100923875584,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.4142135623730954,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0005037000813474335,
+        "ambient_fixed_coordinate_variance": 0.0005037000813474335,
+        "train_whitened_fixed_bandwidth": 0.23243785539925066,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0006403551914404583,
+        "ambient_fixed_coordinate_variance": 0.0006403551914404583,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0008139106445733551,
+        "ambient_fixed_coordinate_variance": 0.0008139106445733551,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0010342232046372645,
+        "ambient_fixed_coordinate_variance": 0.0010342232046372645,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.414213562373095,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0013137168194135315,
+        "ambient_fixed_coordinate_variance": 0.0013137168194135315,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730954,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0016680110272344918,
+        "ambient_fixed_coordinate_variance": 0.0016680110272344918,
+        "train_whitened_fixed_bandwidth": 0.23243785539925058,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730947,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.002116678495298475,
+        "ambient_fixed_coordinate_variance": 0.002116678495298475,
+        "train_whitened_fixed_bandwidth": 0.2324378553992505,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0026841426475392276,
+        "ambient_fixed_coordinate_variance": 0.0026841426475392276,
+        "train_whitened_fixed_bandwidth": 0.23243785539925063,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.414213562373095,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0034007161331457867,
+        "ambient_fixed_coordinate_variance": 0.0034007161331457867,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.004303761486697791,
+        "ambient_fixed_coordinate_variance": 0.004303761486697791,
+        "train_whitened_fixed_bandwidth": 0.23243785539925066,
+        "train_whitened_trace_bandwidth": 0.2453095946043002,
+        "whitened_trace_bandwidth": 1.4142135623730954,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.005438921898265379,
+        "ambient_fixed_coordinate_variance": 0.005438921898265379,
+        "train_whitened_fixed_bandwidth": 0.23243785539925063,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.006861316354974358,
+        "ambient_fixed_coordinate_variance": 0.006861316354974358,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.008636512650788505,
+        "ambient_fixed_coordinate_variance": 0.008636512650788505,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.010840978334019756,
+        "ambient_fixed_coordinate_variance": 0.010840978334019756,
+        "train_whitened_fixed_bandwidth": 0.2324378553992505,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.01356156376643581,
+        "ambient_fixed_coordinate_variance": 0.01356156376643581,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730954,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.016893406988221275,
+        "ambient_fixed_coordinate_variance": 0.016893406988221275,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.414213562373095,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.02093550636462613,
+        "ambient_fixed_coordinate_variance": 0.02093550636462613,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.025783161906662664,
+        "ambient_fixed_coordinate_variance": 0.025783161906662664,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.031516661983482845,
+        "ambient_fixed_coordinate_variance": 0.031516661983482845,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.2453095946043002,
+        "whitened_trace_bandwidth": 1.414213562373095,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.03818613739048547,
+        "ambient_fixed_coordinate_variance": 0.03818613739048547,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.414213562373095,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.045793530481885086,
+        "ambient_fixed_coordinate_variance": 0.045793530481885086,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.05427408925533351,
+        "ambient_fixed_coordinate_variance": 0.05427408925533351,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.06348136100737777,
+        "ambient_fixed_coordinate_variance": 0.06348136100737777,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.07318065892684938,
+        "ambient_fixed_coordinate_variance": 0.07318065892684938,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.414213562373095,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.08305558866333479,
+        "ambient_fixed_coordinate_variance": 0.08305558866333479,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.09272993223541284,
+        "ambient_fixed_coordinate_variance": 0.09272993223541284,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.10180328598650104,
+        "ambient_fixed_coordinate_variance": 0.10180328598650104,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.414213562373095,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.10989459645546103,
+        "ambient_fixed_coordinate_variance": 0.10989459645546103,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.24530959460430019,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.11668487669488971,
+        "ambient_fixed_coordinate_variance": 0.11668487669488971,
+        "train_whitened_fixed_bandwidth": 0.2324378553992506,
+        "train_whitened_trace_bandwidth": 0.24530959460430013,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.1219502245792292,
+        "ambient_fixed_coordinate_variance": 0.1219502245792292,
+        "train_whitened_fixed_bandwidth": 0.23243785539925052,
+        "train_whitened_trace_bandwidth": 0.2453095946043001,
+        "whitened_trace_bandwidth": 1.4142135623730951,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.12557893394964287,
+        "ambient_fixed_coordinate_variance": 0.12557893394964287,
+        "train_whitened_fixed_bandwidth": 0.23243785539925055,
+        "train_whitened_trace_bandwidth": 0.2453095946043002,
+        "whitened_trace_bandwidth": 1.414213562373095,
+        "orthogonal_rms_fixed_trace": 0.0,
+        "orthogonal_rms_fixed_coordinate_variance": 0.0,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      }
+    ],
+    "16": [
+      {
+        "ambient_fixed_trace": 1.350529577383455e-05,
+        "ambient_fixed_coordinate_variance": 1.350529577383455e-05,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.07425304322323198,
+        "whitened_trace_bandwidth": 3.999999999999976,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 1.7182428586467242e-05,
+        "ambient_fixed_coordinate_variance": 1.7182428586467242e-05,
+        "train_whitened_fixed_bandwidth": 0.005018429699151743,
+        "train_whitened_trace_bandwidth": 0.07425304322324305,
+        "whitened_trace_bandwidth": 4.0000000000000036,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 2.186058479614995e-05,
+        "ambient_fixed_coordinate_variance": 2.186058479614995e-05,
+        "train_whitened_fixed_bandwidth": 0.005018429699151749,
+        "train_whitened_trace_bandwidth": 0.0742530432232545,
+        "whitened_trace_bandwidth": 4.000000000000031,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 2.781217207629115e-05,
+        "ambient_fixed_coordinate_variance": 2.781217207629115e-05,
+        "train_whitened_fixed_bandwidth": 0.005018429699151756,
+        "train_whitened_trace_bandwidth": 0.07425304322322722,
+        "whitened_trace_bandwidth": 3.999999999999964,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 3.53836661629154e-05,
+        "ambient_fixed_coordinate_variance": 3.53836661629154e-05,
+        "train_whitened_fixed_bandwidth": 0.005018429699151749,
+        "train_whitened_trace_bandwidth": 0.07425304322324514,
+        "whitened_trace_bandwidth": 4.000000000000007,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 4.501571171765763e-05,
+        "ambient_fixed_coordinate_variance": 4.501571171765763e-05,
+        "train_whitened_fixed_bandwidth": 0.005018429699151752,
+        "train_whitened_trace_bandwidth": 0.07425304322322458,
+        "whitened_trace_bandwidth": 3.9999999999999574,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 5.726865451076847e-05,
+        "ambient_fixed_coordinate_variance": 5.726865451076847e-05,
+        "train_whitened_fixed_bandwidth": 0.005018429699151749,
+        "train_whitened_trace_bandwidth": 0.07425304322323852,
+        "whitened_trace_bandwidth": 3.999999999999992,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 7.285495779965845e-05,
+        "ambient_fixed_coordinate_variance": 7.285495779965845e-05,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.07425304322324931,
+        "whitened_trace_bandwidth": 4.000000000000017,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 9.268033531302396e-05,
+        "ambient_fixed_coordinate_variance": 9.268033531302396e-05,
+        "train_whitened_fixed_bandwidth": 0.0050184296991517465,
+        "train_whitened_trace_bandwidth": 0.07425304322324125,
+        "whitened_trace_bandwidth": 3.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0001178959062448796,
+        "ambient_fixed_coordinate_variance": 0.0001178959062448796,
+        "train_whitened_fixed_bandwidth": 0.005018429699151746,
+        "train_whitened_trace_bandwidth": 0.07425304322324516,
+        "whitened_trace_bandwidth": 4.000000000000009,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0001499642635191397,
+        "ambient_fixed_coordinate_variance": 0.0001499642635191397,
+        "train_whitened_fixed_bandwidth": 0.005018429699151739,
+        "train_whitened_trace_bandwidth": 0.07425304322324384,
+        "whitened_trace_bandwidth": 4.000000000000005,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00019074306632370372,
+        "ambient_fixed_coordinate_variance": 0.00019074306632370372,
+        "train_whitened_fixed_bandwidth": 0.005018429699151747,
+        "train_whitened_trace_bandwidth": 0.07425304322323945,
+        "whitened_trace_bandwidth": 3.999999999999994,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0002425906424230844,
+        "ambient_fixed_coordinate_variance": 0.0002425906424230844,
+        "train_whitened_fixed_bandwidth": 0.005018429699151753,
+        "train_whitened_trace_bandwidth": 0.07425304322324155,
+        "whitened_trace_bandwidth": 3.9999999999999987,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0003084991323059753,
+        "ambient_fixed_coordinate_variance": 0.0003084991323059753,
+        "train_whitened_fixed_bandwidth": 0.005018429699151748,
+        "train_whitened_trace_bandwidth": 0.0742530432232401,
+        "whitened_trace_bandwidth": 3.999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0003922619330342484,
+        "ambient_fixed_coordinate_variance": 0.0003922619330342484,
+        "train_whitened_fixed_bandwidth": 0.005018429699151743,
+        "train_whitened_trace_bandwidth": 0.0742530432232417,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0004986835907411557,
+        "ambient_fixed_coordinate_variance": 0.0004986835907411557,
+        "train_whitened_fixed_bandwidth": 0.005018429699151742,
+        "train_whitened_trace_bandwidth": 0.07425304322324158,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0006338417931230738,
+        "ambient_fixed_coordinate_variance": 0.0006338417931230738,
+        "train_whitened_fixed_bandwidth": 0.005018429699151747,
+        "train_whitened_trace_bandwidth": 0.0742530432232406,
+        "whitened_trace_bandwidth": 3.999999999999997,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0008054126025841577,
+        "ambient_fixed_coordinate_variance": 0.0008054126025841577,
+        "train_whitened_fixed_bandwidth": 0.0050184296991517465,
+        "train_whitened_trace_bandwidth": 0.07425304322324128,
+        "whitened_trace_bandwidth": 3.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0010230713039875554,
+        "ambient_fixed_coordinate_variance": 0.0010230713039875554,
+        "train_whitened_fixed_bandwidth": 0.005018429699151743,
+        "train_whitened_trace_bandwidth": 0.07425304322324161,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0012989817831975579,
+        "ambient_fixed_coordinate_variance": 0.0012989817831975579,
+        "train_whitened_fixed_bandwidth": 0.005018429699151747,
+        "train_whitened_trace_bandwidth": 0.07425304322324187,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0016483864683061258,
+        "ambient_fixed_coordinate_variance": 0.0016483864683061258,
+        "train_whitened_fixed_bandwidth": 0.005018429699151753,
+        "train_whitened_trace_bandwidth": 0.07425304322324175,
+        "whitened_trace_bandwidth": 3.9999999999999982,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0020903053671281033,
+        "ambient_fixed_coordinate_variance": 0.0020903053671281033,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.07425304322324154,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0026483447858893575,
+        "ambient_fixed_coordinate_variance": 0.0026483447858893575,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.07425304322324185,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.003351601205968374,
+        "ambient_fixed_coordinate_variance": 0.003351601205968374,
+        "train_whitened_fixed_bandwidth": 0.005018429699151753,
+        "train_whitened_trace_bandwidth": 0.07425304322324201,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00423561975953759,
+        "ambient_fixed_coordinate_variance": 0.00423561975953759,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.07425304322324183,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.005343324959094646,
+        "ambient_fixed_coordinate_variance": 0.005343324959094646,
+        "train_whitened_fixed_bandwidth": 0.005018429699151755,
+        "train_whitened_trace_bandwidth": 0.07425304322324176,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0067257784394445614,
+        "ambient_fixed_coordinate_variance": 0.0067257784394445614,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.07425304322324178,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.008442530137992527,
+        "ambient_fixed_coordinate_variance": 0.008442530137992527,
+        "train_whitened_fixed_bandwidth": 0.005018429699151756,
+        "train_whitened_trace_bandwidth": 0.07425304322324185,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.010561215721384831,
+        "ambient_fixed_coordinate_variance": 0.010561215721384831,
+        "train_whitened_fixed_bandwidth": 0.005018429699151753,
+        "train_whitened_trace_bandwidth": 0.07425304322324179,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.013155924976242258,
+        "ambient_fixed_coordinate_variance": 0.013155924976242258,
+        "train_whitened_fixed_bandwidth": 0.005018429699151764,
+        "train_whitened_trace_bandwidth": 0.07425304322324187,
+        "whitened_trace_bandwidth": 3.9999999999999982,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.016303753959441166,
+        "ambient_fixed_coordinate_variance": 0.016303753959441166,
+        "train_whitened_fixed_bandwidth": 0.00501842969915175,
+        "train_whitened_trace_bandwidth": 0.07425304322324185,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.020078918594151278,
+        "ambient_fixed_coordinate_variance": 0.020078918594151278,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.0742530432232418,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.024543944323686936,
+        "ambient_fixed_coordinate_variance": 0.024543944323686936,
+        "train_whitened_fixed_bandwidth": 0.00501842969915175,
+        "train_whitened_trace_bandwidth": 0.07425304322324187,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.029737871051823964,
+        "ambient_fixed_coordinate_variance": 0.029737871051823964,
+        "train_whitened_fixed_bandwidth": 0.005018429699151748,
+        "train_whitened_trace_bandwidth": 0.07425304322324185,
+        "whitened_trace_bandwidth": 3.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.03566221140809538,
+        "ambient_fixed_coordinate_variance": 0.03566221140809538,
+        "train_whitened_fixed_bandwidth": 0.005018429699151746,
+        "train_whitened_trace_bandwidth": 0.07425304322324179,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.04226653906431601,
+        "ambient_fixed_coordinate_variance": 0.04226653906431601,
+        "train_whitened_fixed_bandwidth": 0.00501842969915175,
+        "train_whitened_trace_bandwidth": 0.07425304322324186,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0494368023800714,
+        "ambient_fixed_coordinate_variance": 0.0494368023800714,
+        "train_whitened_fixed_bandwidth": 0.0050184296991517465,
+        "train_whitened_trace_bandwidth": 0.07425304322324185,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.05699023644104922,
+        "ambient_fixed_coordinate_variance": 0.05699023644104922,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.07425304322324176,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.06468044569543152,
+        "ambient_fixed_coordinate_variance": 0.06468044569543152,
+        "train_whitened_fixed_bandwidth": 0.005018429699151746,
+        "train_whitened_trace_bandwidth": 0.07425304322324178,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0722144462861585,
+        "ambient_fixed_coordinate_variance": 0.0722144462861585,
+        "train_whitened_fixed_bandwidth": 0.005018429699151761,
+        "train_whitened_trace_bandwidth": 0.0742530432232419,
+        "whitened_trace_bandwidth": 3.9999999999999987,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.07928041949780555,
+        "ambient_fixed_coordinate_variance": 0.07928041949780555,
+        "train_whitened_fixed_bandwidth": 0.005018429699151747,
+        "train_whitened_trace_bandwidth": 0.07425304322324187,
+        "whitened_trace_bandwidth": 4.000000000000001,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.08558161579073457,
+        "ambient_fixed_coordinate_variance": 0.08558161579073457,
+        "train_whitened_fixed_bandwidth": 0.005018429699151755,
+        "train_whitened_trace_bandwidth": 0.07425304322324185,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0908696205999403,
+        "ambient_fixed_coordinate_variance": 0.0908696205999403,
+        "train_whitened_fixed_bandwidth": 0.005018429699151751,
+        "train_whitened_trace_bandwidth": 0.07425304322324185,
+        "whitened_trace_bandwidth": 4.0,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.09497006770267598,
+        "ambient_fixed_coordinate_variance": 0.09497006770267598,
+        "train_whitened_fixed_bandwidth": 0.00501842969915175,
+        "train_whitened_trace_bandwidth": 0.07425304322324182,
+        "whitened_trace_bandwidth": 3.9999999999999996,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.09779596470918478,
+        "ambient_fixed_coordinate_variance": 0.09779596470918478,
+        "train_whitened_fixed_bandwidth": 0.005018429699151754,
+        "train_whitened_trace_bandwidth": 0.07425304322324186,
+        "whitened_trace_bandwidth": 3.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.17999999999999997,
+        "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      }
+    ],
+    "64": [
+      {
+        "ambient_fixed_trace": 1.341101619522337e-05,
+        "ambient_fixed_coordinate_variance": 5.73027478075253e-06,
+        "train_whitened_fixed_bandwidth": 8.2497644356843e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797954,
+        "whitened_trace_bandwidth": 7.999999999999989,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 1.7062479186337305e-05,
+        "ambient_fixed_coordinate_variance": 7.2904761843034325e-06,
+        "train_whitened_fixed_bandwidth": 8.249764435684306e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797960353,
+        "whitened_trace_bandwidth": 8.000000000000007,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 2.170797749622186e-05,
+        "ambient_fixed_coordinate_variance": 9.275410168548511e-06,
+        "train_whitened_fixed_bandwidth": 8.24976443568429e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797958178,
+        "whitened_trace_bandwidth": 8.000000000000002,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 2.7618017138293083e-05,
+        "ambient_fixed_coordinate_variance": 1.180065886120691e-05,
+        "train_whitened_fixed_bandwidth": 8.249764435684327e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957893,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 3.513665512432551e-05,
+        "ambient_fixed_coordinate_variance": 1.501323134712449e-05,
+        "train_whitened_fixed_bandwidth": 8.249764435684283e-09,
+        "train_whitened_trace_bandwidth": 0.0236555867979586,
+        "whitened_trace_bandwidth": 8.000000000000002,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 4.4701460004648445e-05,
+        "ambient_fixed_coordinate_variance": 1.9100092431376602e-05,
+        "train_whitened_fixed_bandwidth": 8.249764435684271e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795553,
+        "whitened_trace_bandwidth": 7.999999999999993,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 5.68688658126664e-05,
+        "ambient_fixed_coordinate_variance": 2.429899590251702e-05,
+        "train_whitened_fixed_bandwidth": 8.249764435684268e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795829,
+        "whitened_trace_bandwidth": 8.000000000000002,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 7.234636214680389e-05,
+        "ambient_fixed_coordinate_variance": 3.091223874866963e-05,
+        "train_whitened_fixed_bandwidth": 8.249764435684251e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797956644,
+        "whitened_trace_bandwidth": 7.999999999999997,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 9.20333400079834e-05,
+        "ambient_fixed_coordinate_variance": 3.9324113815029685e-05,
+        "train_whitened_fixed_bandwidth": 8.249764435684218e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957998,
+        "whitened_trace_bandwidth": 8.000000000000002,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00011707288270308606,
+        "ambient_fixed_coordinate_variance": 5.002303908203726e-05,
+        "train_whitened_fixed_bandwidth": 8.249764435684296e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957803,
+        "whitened_trace_bandwidth": 7.999999999999998,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00014891737289133775,
+        "ambient_fixed_coordinate_variance": 6.362959032135747e-05,
+        "train_whitened_fixed_bandwidth": 8.249764435684238e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957297,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00018941150156443019,
+        "ambient_fixed_coordinate_variance": 8.093196927058406e-05,
+        "train_whitened_fixed_bandwidth": 8.24976443568427e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957935,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00024089713315637317,
+        "ambient_fixed_coordinate_variance": 0.0001029308105207726,
+        "train_whitened_fixed_bandwidth": 8.249764435684185e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795786,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0003063455202205538,
+        "ambient_fixed_coordinate_variance": 0.00013089567435923267,
+        "train_whitened_fixed_bandwidth": 8.249764435684281e-09,
+        "train_whitened_trace_bandwidth": 0.0236555867979576,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0003895235783642731,
+        "ambient_fixed_coordinate_variance": 0.00016643609291921372,
+        "train_whitened_fixed_bandwidth": 8.24976443568433e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957394,
+        "whitened_trace_bandwidth": 7.999999999999998,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.000495202313501269,
+        "ambient_fixed_coordinate_variance": 0.00021159062722162108,
+        "train_whitened_fixed_bandwidth": 8.249764435684324e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957342,
+        "whitened_trace_bandwidth": 7.999999999999998,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0006294169853911635,
+        "ambient_fixed_coordinate_variance": 0.0002689380301582877,
+        "train_whitened_fixed_bandwidth": 8.249764435684218e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795751,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0007997900703529952,
+        "ambient_fixed_coordinate_variance": 0.00034173524238024594,
+        "train_whitened_fixed_bandwidth": 8.249764435684339e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957578,
+        "whitened_trace_bandwidth": 7.999999999999998,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0010159293107247335,
+        "ambient_fixed_coordinate_variance": 0.0004340874713391754,
+        "train_whitened_fixed_bandwidth": 8.249764435684307e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795754,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.001289913677086121,
+        "ambient_fixed_coordinate_variance": 0.0005511558337978169,
+        "train_whitened_fixed_bandwidth": 8.24976443568419e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795752,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0016368791911444236,
+        "ambient_fixed_coordinate_variance": 0.0006994076669219371,
+        "train_whitened_fixed_bandwidth": 8.249764435684251e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795752,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0020757130832950205,
+        "ambient_fixed_coordinate_variance": 0.0008869131287396395,
+        "train_whitened_fixed_bandwidth": 8.24976443568425e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795753,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.002629856865697745,
+        "ambient_fixed_coordinate_variance": 0.001123688336150405,
+        "train_whitened_fixed_bandwidth": 8.249764435684283e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795761,
+        "whitened_trace_bandwidth": 7.999999999999998,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0033282038991145966,
+        "ambient_fixed_coordinate_variance": 0.001422078878339686,
+        "train_whitened_fixed_bandwidth": 8.249764435684283e-09,
+        "train_whitened_trace_bandwidth": 0.0236555867979576,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.004206051177495864,
+        "ambient_fixed_coordinate_variance": 0.001797166496416837,
+        "train_whitened_fixed_bandwidth": 8.24976443568422e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957477,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.00530602356014994,
+        "ambient_fixed_coordinate_variance": 0.002267163990424183,
+        "train_whitened_fixed_bandwidth": 8.249764435684342e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957567,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.006678826223978719,
+        "ambient_fixed_coordinate_variance": 0.0028537367280135825,
+        "train_whitened_fixed_bandwidth": 8.24976443568431e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957578,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.008383593392203943,
+        "ambient_fixed_coordinate_variance": 0.0035821516496669674,
+        "train_whitened_fixed_bandwidth": 8.249764435684352e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795731,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.010487488571346173,
+        "ambient_fixed_coordinate_variance": 0.004481106457482315,
+        "train_whitened_fixed_bandwidth": 8.249764435684284e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957612,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.013064084332114825,
+        "ambient_fixed_coordinate_variance": 0.005582037326045821,
+        "train_whitened_fixed_bandwidth": 8.249764435684302e-09,
+        "train_whitened_trace_bandwidth": 0.0236555867979574,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.016189938528900612,
+        "ambient_fixed_coordinate_variance": 0.006917655985467825,
+        "train_whitened_fixed_bandwidth": 8.249764435684281e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795755,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.019938748988410956,
+        "ambient_fixed_coordinate_variance": 0.008519452129864746,
+        "train_whitened_fixed_bandwidth": 8.249764435684284e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957612,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.02437260466796635,
+        "ambient_fixed_coordinate_variance": 0.010413955201981084,
+        "train_whitened_fixed_bandwidth": 8.249764435684283e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957585,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.029530272936350518,
+        "ambient_fixed_coordinate_variance": 0.012617729768768649,
+        "train_whitened_fixed_bandwidth": 8.249764435684344e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957595,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.03541325586352951,
+        "ambient_fixed_coordinate_variance": 0.015131417636450033,
+        "train_whitened_fixed_bandwidth": 8.249764435684283e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795756,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0419714791441877,
+        "ambient_fixed_coordinate_variance": 0.017933622996927103,
+        "train_whitened_fixed_bandwidth": 8.249764435684251e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795762,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.04909168732488634,
+        "ambient_fixed_coordinate_variance": 0.0209759539267859,
+        "train_whitened_fixed_bandwidth": 8.249764435684335e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957567,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.056592391361119654,
+        "ambient_fixed_coordinate_variance": 0.024180863573530276,
+        "train_whitened_fixed_bandwidth": 8.249764435684312e-09,
+        "train_whitened_trace_bandwidth": 0.0236555867979576,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.06422891577215777,
+        "ambient_fixed_coordinate_variance": 0.027443806709842245,
+        "train_whitened_fixed_bandwidth": 8.249764435684225e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957585,
+        "whitened_trace_bandwidth": 7.999999999999999,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.07171032200191368,
+        "ambient_fixed_coordinate_variance": 0.030640470767127073,
+        "train_whitened_fixed_bandwidth": 8.249764435684283e-09,
+        "train_whitened_trace_bandwidth": 0.023655586797957536,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.07872696812083887,
+        "ambient_fixed_coordinate_variance": 0.03363855157736894,
+        "train_whitened_fixed_bandwidth": 8.249764435684253e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795759,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.0849841761782496,
+        "ambient_fixed_coordinate_variance": 0.036312138799049654,
+        "train_whitened_fixed_bandwidth": 8.249764435684281e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795757,
+        "whitened_trace_bandwidth": 7.999999999999998,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.09023526577482657,
+        "ambient_fixed_coordinate_variance": 0.038555830540877106,
+        "train_whitened_fixed_bandwidth": 8.249764435684283e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795759,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.09430708792691786,
+        "ambient_fixed_coordinate_variance": 0.04029564350137063,
+        "train_whitened_fixed_bandwidth": 8.249764435684284e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795757,
+        "whitened_trace_bandwidth": 7.999999999999997,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      },
+      {
+        "ambient_fixed_trace": 0.09711325753289923,
+        "ambient_fixed_coordinate_variance": 0.04149466695265814,
+        "train_whitened_fixed_bandwidth": 8.249764435684253e-09,
+        "train_whitened_trace_bandwidth": 0.02365558679795757,
+        "whitened_trace_bandwidth": 8.0,
+        "orthogonal_rms_fixed_trace": 0.18000000000000002,
+        "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+        "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+      }
+    ]
+  },
+  "small_sigma_fitted_log_log_slopes": {
+    "2": 1.9994926563860442,
+    "16": 1.9994926563860442,
+    "64": 1.9994926563860431
+  },
+  "dimension_sweep": {
+    "2": {
+      "ambient_fixed_trace": 0.006670502757818929,
+      "ambient_fixed_coordinate_variance": 0.006670502757818929,
+      "train_whitened_fixed_bandwidth": 0.23243785539925055,
+      "train_whitened_trace_bandwidth": 0.2453095946043002,
+      "whitened_trace_bandwidth": 1.4142135623730954,
+      "orthogonal_rms_fixed_trace": 0.0,
+      "orthogonal_rms_fixed_coordinate_variance": 0.0,
+      "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+    },
+    "4": {
+      "ambient_fixed_trace": 0.0054133420627169625,
+      "ambient_fixed_coordinate_variance": 0.0064364273889570825,
+      "train_whitened_fixed_bandwidth": 0.13402017591632728,
+      "train_whitened_trace_bandwidth": 0.18050564776289799,
+      "whitened_trace_bandwidth": 1.999999999999997,
+      "orthogonal_rms_fixed_trace": 0.18,
+      "orthogonal_rms_fixed_coordinate_variance": 0.0680336051416609,
+      "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+    },
+    "8": {
+      "ambient_fixed_trace": 0.00525197478208795,
+      "ambient_fixed_coordinate_variance": 0.005992630309999411,
+      "train_whitened_fixed_bandwidth": 0.04501702541303984,
+      "train_whitened_trace_bandwidth": 0.12382164847932173,
+      "whitened_trace_bandwidth": 2.8284271247461885,
+      "orthogonal_rms_fixed_trace": 0.18,
+      "orthogonal_rms_fixed_coordinate_variance": 0.11783766072743587,
+      "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+    },
+    "16": {
+      "ambient_fixed_trace": 0.0051947267887922305,
+      "ambient_fixed_coordinate_variance": 0.0051947267887922305,
+      "train_whitened_fixed_bandwidth": 0.0050184296991517595,
+      "train_whitened_trace_bandwidth": 0.07425304322324185,
+      "whitened_trace_bandwidth": 3.9999999999999987,
+      "orthogonal_rms_fixed_trace": 0.17999999999999997,
+      "orthogonal_rms_fixed_coordinate_variance": 0.17999999999999997,
+      "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+    },
+    "32": {
+      "ambient_fixed_trace": 0.005170004797190586,
+      "ambient_fixed_coordinate_variance": 0.0039034908039905147,
+      "train_whitened_fixed_bandwidth": 6.0401284171439804e-05,
+      "train_whitened_trace_bandwidth": 0.04185556333010771,
+      "whitened_trace_bandwidth": 5.65685424949238,
+      "orthogonal_rms_fixed_trace": 0.18000000000000002,
+      "orthogonal_rms_fixed_coordinate_variance": 0.26349301969610395,
+      "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+    },
+    "64": {
+      "ambient_fixed_trace": 0.005158462743868726,
+      "ambient_fixed_coordinate_variance": 0.0022041140312074707,
+      "train_whitened_fixed_bandwidth": 8.24976443568438e-09,
+      "train_whitened_trace_bandwidth": 0.023655586797958556,
+      "whitened_trace_bandwidth": 7.999999999999998,
+      "orthogonal_rms_fixed_trace": 0.18000000000000002,
+      "orthogonal_rms_fixed_coordinate_variance": 0.37879508218258884,
+      "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+    },
+    "128": {
+      "ambient_fixed_trace": 0.005152880309356404,
+      "ambient_fixed_coordinate_variance": 0.000702741913128116,
+      "train_whitened_fixed_bandwidth": 1.3296923165918551e-16,
+      "train_whitened_trace_bandwidth": 0.011957955918763417,
+      "whitened_trace_bandwidth": 11.313708498984761,
+      "orthogonal_rms_fixed_trace": 0.18000000000000022,
+      "orthogonal_rms_fixed_coordinate_variance": 0.5399999999999999,
+      "intrinsic_support_distance_w1_over_sigma": 0.7978845608028654
+    }
+  },
+  "ambient_pilot_bandwidth_control": {
+    "pilot_file_sha256": "bc7364c1a8b5f0b94e45a1a081515a2775a5014990b6a8deb3c57ab166419224",
+    "rule": "Square root of mean MMD squared across the pilot's three per-space bandwidths.",
+    "scope": "These bandwidths are transferred to an analytic flat Gaussian. This does not measure an optimizer.",
+    "by_dimension": {
+      "16": {
+        "bandwidths_from_ambient_pilot": {
+          "ambient": [
+            0.20012897241266547,
+            0.40025794482533095,
+            0.8005158896506619
+          ],
+          "projected": [
+            0.02064072168828548,
+            0.04128144337657096,
+            0.08256288675314193
+          ]
+        },
+        "raw_mmd_root": 0.00404923897037407,
+        "intrinsic_projection_same_raw_bandwidth_mmd_root": 0.005655682496726626,
+        "intrinsic_projection_pilot_projected_bandwidth_mmd_root": 0.03551518712953413,
+        "train_rank2_pca_pilot_projected_bandwidth_mmd_root": 1.9165664295579528e-09,
+        "train_rank2_pca_thin_axis_retention": 1.0911338522730186e-07
+      },
+      "64": {
+        "bandwidths_from_ambient_pilot": {
+          "ambient": [
+            0.2340498971764877,
+            0.4680997943529754,
+            0.9361995887059508
+          ],
+          "projected": [
+            0.02063760258711709,
+            0.04127520517423418,
+            0.08255041034846836
+          ]
+        },
+        "raw_mmd_root": 0.003493788738749971,
+        "intrinsic_projection_same_raw_bandwidth_mmd_root": 0.004524915420450961,
+        "intrinsic_projection_pilot_projected_bandwidth_mmd_root": 0.03551577802645265,
+        "train_rank2_pca_pilot_projected_bandwidth_mmd_root": 0.00018886631464412837,
+        "train_rank2_pca_thin_axis_retention": 0.003631367209395776
+      }
+    }
+  },
+  "seeded_antithetic_monte_carlo": [
+    {
+      "dimensions": 2,
+      "sigma": 0.008,
+      "mmd2_estimate": 1.2049069076035837e-06,
+      "standard_error": 3.8197396600291834e-08,
+      "mmd2_exact": 1.2164797601709458e-06,
+      "z_discrepancy": -0.3029749039826904,
+      "within_six_standard_errors": true
+    },
+    {
+      "dimensions": 2,
+      "sigma": 0.08,
+      "mmd2_estimate": 0.004479092964756753,
+      "standard_error": 9.480748535738013e-05,
+      "mmd2_exact": 0.004519544600885169,
+      "z_discrepancy": -0.42667133271104163,
+      "within_six_standard_errors": true
+    },
+    {
+      "dimensions": 16,
+      "sigma": 0.008,
+      "mmd2_estimate": 7.378761006892054e-07,
+      "standard_error": 2.594943030637412e-08,
+      "mmd2_exact": 7.377567197005687e-07,
+      "z_discrepancy": 0.004600524451872588,
+      "within_six_standard_errors": true
+    },
+    {
+      "dimensions": 16,
+      "sigma": 0.08,
+      "mmd2_estimate": 0.0027491887563531906,
+      "standard_error": 6.0927758543403716e-05,
+      "mmd2_exact": 0.0027409616735595355,
+      "z_discrepancy": 0.13503012404098771,
+      "within_six_standard_errors": true
+    },
+    {
+      "dimensions": 64,
+      "sigma": 0.008,
+      "mmd2_estimate": 7.026517038261164e-07,
+      "standard_error": 2.303293376532428e-08,
+      "mmd2_exact": 7.274922111687253e-07,
+      "z_discrepancy": -1.0784777829737813,
+      "within_six_standard_errors": true
+    },
+    {
+      "dimensions": 64,
+      "sigma": 0.08,
+      "mmd2_estimate": 0.0026494061513522185,
+      "standard_error": 5.660613648535366e-05,
+      "mmd2_exact": 0.002702826304904233,
+      "z_discrepancy": -0.9437166510354689,
+      "within_six_standard_errors": true
+    }
+  ]
+}

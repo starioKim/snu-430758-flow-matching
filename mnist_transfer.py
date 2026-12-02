@@ -88,6 +88,19 @@ def acquire(path):
     return digest
 
 
+def acquire_official(path, kind):
+    identity = dataset_identity(kind)
+    if kind == "fashion":
+        from fashion_mnist_data import prepare
+
+        digest = prepare(path)
+    else:
+        digest = acquire(path)
+    if digest != identity[0]:
+        raise ValueError("Verified source files differ from the official dataset identity.")
+    return identity
+
+
 def stratified_limit(indices, labels, count, seed):
     if count == 0 or count >= len(indices):
         return indices
@@ -291,20 +304,18 @@ def read_replay_protocol(args):
 
 
 def run(args):
-    expected, source_url, title = dataset_identity(args.dataset_kind)
-    if args.dataset_kind == "fashion":
-        from fashion_mnist_data import prepare
-
-        digest = prepare(args.dataset)
-    else:
-        digest = acquire(args.dataset)
-    if digest != expected:
-        raise ValueError("Verified source files differ from the official dataset identity.")
+    digest, source_url, title = acquire_official(args.dataset, args.dataset_kind)
     if args.recompute_audit_clouds:
         read_replay_protocol(args)
+    elif args.audit_exclude_split:
+        receipt = args.audit_exclude_split.with_name("protocol.json")
+        if receipt.is_file() and read_config(receipt)["dataset_sha256"] != digest:
+            raise ValueError("Earlier audit indices are from a different official dataset.")
+        if not receipt.is_file() and args.dataset_kind == "fashion":
+            raise ValueError("Fashion-MNIST test exclusions require the earlier dataset protocol receipt.")
+        args.audit_exclusion = prior_audit_indices(args.audit_exclude_split)
     else:
-        args.audit_exclusion = (prior_audit_indices(args.audit_exclude_split) if args.audit_exclude_split
-                                else np.empty(0, dtype=np.int64))
+        args.audit_exclusion = np.empty(0, dtype=np.int64)
     device = configure_device(args.device)
     pca, scale, train, metrics, selection_pool, indices = prepare_training(args)
     directions = rng_for(args.split_seed, 2, args.generation_seed).normal(size=(args.components, args.directions))
@@ -419,7 +430,8 @@ def parse_args(argv=None):
     parser.add_argument("--depth", type=int, default=3)
     parser.add_argument("--batch", type=int, default=256)
     parser.add_argument("--fit-updates", type=int, default=6500)
-    parser.add_argument("--fit-objective", choices=("velocity", "global", "local", "anisotropic", "spherical"),
+    parser.add_argument("--fit-objective", choices=("velocity", "global", "local", "anisotropic", "spherical",
+                                                     "capped_anisotropic", "protected_anisotropic"),
                         default="velocity")
     parser.add_argument("--jitter", type=float, default=0.04)
     parser.add_argument("--directions", type=int, default=128)
@@ -452,8 +464,6 @@ def parse_args(argv=None):
         parser.error("Dataset limits and seeds must be nonnegative.")
     if args.recompute_audit_clouds and args.audit_exclude_split:
         parser.error("Audit replay uses the archived test exclusions.")
-    if args.dataset_kind != "mnist" and args.audit_exclude_split:
-        parser.error("The archived complement protocol uses official MNIST test IDs.")
     if len(args.seeds) != len(set(args.seeds)) or len(args.groups) != len(set(args.groups)):
         parser.error("Use unique training seeds and OT groups.")
     if not 0 <= args.split_seed <= 2**32 - 5:

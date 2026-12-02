@@ -1,6 +1,7 @@
 """Transfer the low-budget flow comparison to held-out handwritten digits."""
 
 import argparse
+import hashlib
 import math
 import os
 from pathlib import Path
@@ -30,6 +31,7 @@ _DISTILL_BASES = (("euler", 2), ("midpoint", 2), ("euler", 4), ("midpoint", 4))
 _STRENGTHS = (0.5, 0.75, 1.0, 1.25)
 _SUPPORT_SW2_SLACK = 0.025
 _RK4_STEPS = 64
+_AUXILIARY_GRADIENT_CAP = 0.35
 
 
 def rng_for(seed, stream, generation_seed=_GENERATION_SEED):
@@ -106,13 +108,51 @@ class BudgetResidual(nn.Module):
         return self.network(torch.cat((points, conditions), dim=1))
 
 
-def update(optimizer, ema, model, loss, iteration, total):
+@torch.no_grad()
+def control_rollout_gradient(base, auxiliary, project_conflicts):
+    """Scale the auxiliary gradient and optionally remove its conflicting component before Adam."""
+    base_norm = torch.linalg.vector_norm(base)
+    has_base = base_norm > 0
+    base_denominator = torch.where(has_base, base_norm, 1.0)
+    unit_base = base / base_denominator
+    overlap = torch.dot(auxiliary, unit_base)
+    raw_norm = torch.linalg.vector_norm(auxiliary)
+    if project_conflicts:
+        auxiliary = auxiliary - overlap.clamp_max(0) * unit_base
+    projected_norm = torch.linalg.vector_norm(auxiliary)
+    cap = _AUXILIARY_GRADIENT_CAP * base_norm
+    capped = projected_norm > cap
+    denominator = torch.where(projected_norm > 0, projected_norm, 1.0)
+    scale = torch.where(capped, cap / denominator, 1.0)
+    diagnostics = torch.stack((
+        has_base, overlap < 0, capped,
+        torch.where(has_base, raw_norm / base_denominator, 0.0),
+        torch.where(has_base, projected_norm / base_denominator, 0.0),
+        torch.where(has_base, projected_norm * scale / base_denominator, 0.0),
+    ))
+    return base + scale * auxiliary, diagnostics
+
+
+def update(optimizer, ema, model, loss, iteration, total, auxiliary=None, *, project_conflicts=False):
     fraction = iteration / max(total - 1, 1)
     optimizer.param_groups[0]["lr"] = 0.0001 + 0.0019 * (1 + math.cos(math.pi * fraction)) / 2
     optimizer.zero_grad(set_to_none=True)
-    loss.backward()
+    diagnostics = None
+    if auxiliary is None:
+        loss.backward()
+    else:
+        parameters = tuple(model.parameters())
+        base_grads = torch.autograd.grad(loss, parameters, retain_graph=True)
+        auxiliary_grads = torch.autograd.grad(auxiliary, parameters)
+        base = torch.cat([gradient.flatten() for gradient in base_grads])
+        extra = torch.cat([gradient.flatten() for gradient in auxiliary_grads])
+        combined, diagnostics = control_rollout_gradient(base, extra, project_conflicts)
+        sizes = [parameter.numel() for parameter in parameters]
+        for parameter, gradient in zip(parameters, combined.split(sizes), strict=True):
+            parameter.grad = gradient.view_as(parameter)
     optimizer.step()
     ema.update_parameters(model)
+    return diagnostics
 
 
 def optimizer_and_ema(model, device):
@@ -141,17 +181,23 @@ def fit_velocity(train, group, seed, args, device):
     model = DigitVelocity(dims, args.width, args.depth).to(device)
     optimizer, ema = optimizer_and_ema(model, device)
     independent_cost = assigned_cost = assignment_seconds = 0.0
+    coupling_indices = hashlib.sha256()
     synchronize(device)
     started = perf_counter()
     use_rollout = args.fit_objective != "velocity"
-    use_moments = args.fit_objective in ("anisotropic", "spherical")
+    use_gradient_control = args.fit_objective in ("capped_anisotropic", "protected_anisotropic")
+    project_conflicts = args.fit_objective == "protected_anisotropic"
+    moment_mode = "anisotropic" if use_gradient_control else args.fit_objective
+    use_moments = moment_mode in ("anisotropic", "spherical")
+    if use_gradient_control:
+        gradient_diagnostics = torch.zeros(6, device=device)
     if use_rollout:
         from joint_rollout import local_discrepancy, projected_error, rollout
 
         if use_moments:
             from anisotropic_moments import fit_penalty
 
-            moment_penalty, moment_calibration = fit_penalty(train, args.split_seed, args.fit_objective, device)
+            moment_penalty, moment_calibration = fit_penalty(train, args.split_seed, moment_mode, device)
             spread_squared = moment_calibration["training_coordinate_variance"]
             moment_calibration["rollout_objective_weight"] = args.local_weight
         else:
@@ -162,12 +208,16 @@ def fit_velocity(train, group, seed, args, device):
     for iteration in range(args.fit_updates):
         shape = (args.batch, dims)
         source = rng.standard_normal(shape, dtype=np.float32)
-        data = train[rng.integers(len(train), size=args.batch)]
+        train_indices = rng.integers(len(train), size=args.batch)
+        data = train[train_indices]
         target = data + args.jitter * rng.standard_normal(shape, dtype=np.float32)
         times = rng.random((args.batch, 1), dtype=np.float32)
         before = perf_counter()
-        paired = target[assignment(source, target, group)]
+        match = assignment(source, target, group)
+        paired = target[match]
         assignment_seconds += perf_counter() - before
+        coupling_indices.update(train_indices.astype("<i8", copy=False).tobytes())
+        coupling_indices.update(match.astype("<i8", copy=False).tobytes())
         displacement = paired - source
         independent_cost += float(np.mean(np.sum((target - source) ** 2, axis=1)))
         assigned_cost += float(np.mean(np.sum(displacement**2, axis=1)))
@@ -176,6 +226,7 @@ def fit_velocity(train, group, seed, args, device):
         y = torch.from_numpy(displacement).to(device)
         flow_loss = (model(x, t) - y).square().mean()
         loss = flow_loss
+        auxiliary = None
         if use_rollout and iteration >= args.rollout_warmup:
             count = args.endpoint_batch
             after_warmup = iteration - args.rollout_warmup
@@ -192,7 +243,11 @@ def fit_velocity(train, group, seed, args, device):
                 discrepancy = local_discrepancy(generated, truth, inverse_bandwidths)
             elif use_moments:
                 discrepancy, moment_terms = moment_penalty(generated)
-            loss = flow_loss + weight * (args.global_weight * projected + args.local_weight * discrepancy)
+            if use_gradient_control:
+                loss = flow_loss + weight * (args.global_weight * projected)
+                auxiliary = weight * args.local_weight * discrepancy
+            else:
+                loss = flow_loss + weight * (args.global_weight * projected + args.local_weight * discrepancy)
             if (iteration + 1) % 250 == 0 or iteration + 1 == args.fit_updates:
                 row = {"update": iteration + 1, "budget": budget, "ramp": weight,
                        "velocity_mse": float(flow_loss.detach()), "projected_error": float(projected.detach())}
@@ -203,13 +258,17 @@ def fit_velocity(train, group, seed, args, device):
                 else:
                     row["local_mmd"] = float(discrepancy.detach())
                 rollout_history.append(row)
-        update(optimizer, ema, model, loss, iteration, args.fit_updates)
+        diagnostics = update(optimizer, ema, model, loss, iteration, args.fit_updates, auxiliary,
+                             project_conflicts=project_conflicts)
+        if diagnostics is not None:
+            gradient_diagnostics.add_(diagnostics)
     synchronize(device)
     metrics = {
         "train_seconds": perf_counter() - started,
         "assignment_seconds": assignment_seconds,
         "independent_squared_pair_cost": independent_cost / args.fit_updates,
         "assigned_squared_pair_cost": assigned_cost / args.fit_updates,
+        "coupling_indices_sha256": coupling_indices.hexdigest(),
         "terminal_training_jitter": args.jitter,
     }
     if use_moments:
@@ -219,6 +278,21 @@ def fit_velocity(train, group, seed, args, device):
         metrics.update(rollout_bandwidths=bandwidths, rollout_coordinate_variance=spread_squared,
                        rollout_bandwidth_calibration_points=bandwidth_points,
                        rollout_history=rollout_history)
+    if use_gradient_control:
+        updates = args.fit_updates - args.rollout_warmup
+        nonzero, conflicts, capped, raw, projected, applied = gradient_diagnostics.tolist()
+        metrics["rollout_gradient_control"] = {
+            "scope": "First-order gradient before Adam. Audit SW2 is measured separately.",
+            "auxiliary_norm_cap_relative_to_base": _AUXILIARY_GRADIENT_CAP,
+            "project_conflicts": project_conflicts,
+            "rollout_updates": updates,
+            "nonzero_base_gradient_updates": int(nonzero),
+            "raw_conflict_rate": conflicts / updates,
+            "norm_cap_rate": capped / updates,
+            "mean_raw_auxiliary_norm_relative_to_base": raw / nonzero if nonzero else None,
+            "mean_projected_auxiliary_norm_relative_to_base": projected / nonzero if nonzero else None,
+            "mean_applied_auxiliary_norm_relative_to_base": applied / nonzero if nonzero else None,
+        }
     return ema.module.eval(), metrics
 
 
