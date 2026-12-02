@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 reproduction/
+/overnight/
 slurm-*.log
 paper/*.aux
 paper/*.log

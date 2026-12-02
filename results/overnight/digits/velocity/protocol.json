@@ -1,0 +1,60 @@
+{
+  "device": "cpu",
+  "groups": [
+    16,
+    64
+  ],
+  "seeds": [
+    103,
+    127,
+    151,
+    181,
+    211
+  ],
+  "split_seed": 195137,
+  "generation_seed": 529714,
+  "components": 12,
+  "width": 128,
+  "depth": 3,
+  "fit_updates": 5000,
+  "residual_updates": 1400,
+  "query_points": 8192,
+  "batch": 256,
+  "jitter": 0.04,
+  "directions": 128,
+  "selection_repeats": 3,
+  "audit_repeats": 6,
+  "fit_objective": "velocity",
+  "rollout_warmup": 800,
+  "rollout_ramp": 600,
+  "rollout_budgets": [
+    1,
+    2,
+    4
+  ],
+  "endpoint_batch": 128,
+  "rollout_projections": 32,
+  "bandwidth_neighbors": 12,
+  "global_weight": 1.0,
+  "local_weight": 0.35,
+  "budgets": [
+    2,
+    3,
+    4,
+    5,
+    8
+  ],
+  "support_sw2_slack": 0.025,
+  "pca_global_scale": 8.86773843975717,
+  "explained_variance_ratio": 0.7872234689157483,
+  "split_sizes": {
+    "train": 1078,
+    "selection": 359,
+    "audit": 360,
+    "anchors": 539
+  },
+  "sklearn_version": "1.8.0",
+  "torch_version": "2.10.0+cu128",
+  "slurm_job": "51812",
+  "device_name": "CPU"
+}

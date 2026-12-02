@@ -1,0 +1,251 @@
+{
+  "source_lecture_pdf": "ECE430-758-DM_L11.pdf",
+  "source_sha256": "bd61a1b5ddef438f37f3fe6a1efab5073a44303dc738e46037a6457fe326346c",
+  "pdf_page_one_based": 21,
+  "image_xref": 186,
+  "alpha_mask_xref": 187,
+  "image_width_height_px": [
+    3080,
+    1120
+  ],
+  "panel_order": [
+    "independent",
+    "minibatch",
+    "full"
+  ],
+  "panel_x_offsets_px": {
+    "independent": 0.0,
+    "minibatch": 1021.5,
+    "full": 2043.0
+  },
+  "marker_count_per_class": 64,
+  "manually_resolved_occlusions_yx": {
+    "source": [
+      499.5,
+      404.5
+    ],
+    "target": [
+      517.5,
+      596.5
+    ]
+  },
+  "minimum_line_match_scores": [
+    0.9611268840911498,
+    0.91,
+    0.91
+  ],
+  "mean_line_match_scores": [
+    0.9986069669415094,
+    0.9951007599116772,
+    0.9939492338841501
+  ],
+  "full_panel_edges_also_selected_by_pixel_ot": 62,
+  "pixel_ot_cost": 18473.4453125,
+  "mean_squared_pixel_costs": [
+    118635.59375,
+    24491.515625,
+    18473.6015625
+  ],
+  "printed_costs": [
+    4.81,
+    0.99,
+    0.75
+  ],
+  "printed_near_meetings": [
+    27,
+    12,
+    3
+  ],
+  "relative_costs_from_raster": {
+    "minibatch_over_independent": 0.20644323386294006,
+    "full_over_independent": 0.15571719227392497,
+    "share_of_full_cost_reduction": 0.9399181872178155
+  },
+  "relative_costs_from_printed_labels": {
+    "minibatch_over_independent": 0.20582120582120583,
+    "full_over_independent": 0.15592515592515593,
+    "share_of_full_cost_reduction": 0.9408866995073891
+  },
+  "opacity_sensitivity": {
+    "conservative_core_relative_costs": {
+      "minibatch_over_independent": 0.20644323386294006,
+      "full_over_independent": 0.15571719227392497,
+      "share_of_full_cost_reduction": 0.9399181872178155
+    },
+    "standard_composite_relative_costs": {
+      "minibatch_over_independent": 0.21099705522078574,
+      "full_over_independent": 0.15912812566024648,
+      "share_of_full_cost_reduction": 0.9383152996985821
+    }
+  },
+  "aspect_sensitivity": {
+    "0.9": {
+      "minibatch_over_independent": 0.2067713403016482,
+      "full_over_independent": 0.15490480326097367,
+      "share_of_full_cost_reduction": 0.9386263970724101
+    },
+    "0.95": {
+      "minibatch_over_independent": 0.20660057764671141,
+      "full_over_independent": 0.15532761027823072,
+      "share_of_full_cost_reduction": 0.93929839782573
+    },
+    "1.0": {
+      "minibatch_over_independent": 0.20644323386294006,
+      "full_over_independent": 0.15571719227392497,
+      "share_of_full_cost_reduction": 0.9399181872178155
+    },
+    "1.05": {
+      "minibatch_over_independent": 0.2062983384464597,
+      "full_over_independent": 0.15607595220816803,
+      "share_of_full_cost_reduction": 0.9404894476348898
+    },
+    "1.1": {
+      "minibatch_over_independent": 0.20616492946966847,
+      "full_over_independent": 0.15640627180628675,
+      "share_of_full_cost_reduction": 0.9410158515877969
+    }
+  },
+  "calibrated_px_per_unit": 156.9441580626689,
+  "calibrated_mean_squared_costs": [
+    4.816423858199687,
+    0.994318116941362,
+    0.7500000000000001
+  ],
+  "calibration_note": "Calibration uses only the printed full-OT cost of 0.75; the anchor is not an independent test.",
+  "near_meetings_sensitivity": {
+    "continuous_threshold_sweep": [
+      {
+        "pixel_cutoff": 3.708324741880067,
+        "counts": [
+          27,
+          9,
+          3
+        ]
+      },
+      {
+        "pixel_cutoff": 4.208324741880067,
+        "counts": [
+          32,
+          14,
+          4
+        ]
+      },
+      {
+        "pixel_cutoff": 4.708324741880067,
+        "counts": [
+          34,
+          15,
+          5
+        ]
+      },
+      {
+        "pixel_cutoff": 5.208324741880067,
+        "counts": [
+          38,
+          16,
+          5
+        ]
+      },
+      {
+        "pixel_cutoff": 5.708324741880067,
+        "counts": [
+          44,
+          16,
+          5
+        ]
+      }
+    ],
+    "uniform_time_grid_sweep": [
+      {
+        "time_points_including_endpoints": 11,
+        "counts": [
+          11,
+          9,
+          5
+        ]
+      },
+      {
+        "time_points_including_endpoints": 21,
+        "counts": [
+          18,
+          12,
+          5
+        ]
+      },
+      {
+        "time_points_including_endpoints": 31,
+        "counts": [
+          27,
+          14,
+          5
+        ]
+      },
+      {
+        "time_points_including_endpoints": 41,
+        "counts": [
+          29,
+          13,
+          5
+        ]
+      },
+      {
+        "time_points_including_endpoints": 51,
+        "counts": [
+          31,
+          14,
+          5
+        ]
+      },
+      {
+        "time_points_including_endpoints": 81,
+        "counts": [
+          32,
+          14,
+          5
+        ]
+      },
+      {
+        "time_points_including_endpoints": 101,
+        "counts": [
+          33,
+          15,
+          5
+        ]
+      },
+      {
+        "time_points_including_endpoints": 201,
+        "counts": [
+          34,
+          15,
+          5
+        ]
+      }
+    ]
+  },
+  "marker_position_sensitivity": {
+    "assumption": "256 independent uniform perturbations of +/-0.5 pixel in both axes per marker, fixed matching",
+    "share_p05_p50_p95": [
+      0.9397367138474567,
+      0.9399128034383915,
+      0.9401433508912372
+    ],
+    "continuous_counts_p05_p50_p95": [
+      [
+        33.0,
+        14.0,
+        4.0
+      ],
+      [
+        34.0,
+        15.0,
+        5.0
+      ],
+      [
+        36.0,
+        16.0,
+        5.0
+      ]
+    ]
+  },
+  "limitations": "Raster reconstruction assumes shared isotropic scale (the underlying source coordinates, seed and axis aspect are unavailable). Stroke correspondence and occluded markers remain approximate. Threshold and time-grid sweeps are descriptive sensitivity checks, not independent fits to slide counts."
+}

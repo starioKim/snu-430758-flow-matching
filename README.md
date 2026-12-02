@@ -2,6 +2,75 @@
 
 430.758 Generative Diffusion Models, Track D. This project reproduces Lecture 11, Figure 2, then tests whether solver choice changes the benefit of a larger OT pairing group. The study includes the original two-moons run and four additional targets (two shapes at two noise widths). The [four-page report](paper/report.pdf) uses separate sets for choosing a solver and auditing the choice.
 
+## Paired study of local fidelity
+
+The [follow-up report](paper/overnight_report.pdf) checks the lecture panel directly, repeats the solver comparison on fresh draws, and tests an endpoint training loss and a clustered source. Rebuild its figures without refitting:
+
+| Figure | Command from the repository root |
+| --- | --- |
+| Paired changes at fixed neural budgets | `python plot_overnight_effects.py` |
+| Cluster count and covariance controls | `python structural_prior_audit.py plot` |
+| Fixed official-MNIST examples | `python plot_mnist_transfer.py --replot results/overnight/mnist/mnist_fixed_examples.npz` |
+
+`cd paper && tectonic overnight_report.tex` builds the follow-up report. The [lecture figure archive](results/overnight/lecture_figure/README.md) documents the digitization and names the required copy of Lecture 11.
+
+### Synthetic training and fixed audit
+
+Use the Python environment below. Prepare the draw seeds and train the same base field for the solver and learned-correction comparisons:
+
+```bash
+python overnight_evaluation.py prepare --root overnight
+python overnight_teachers.py --device cpu --output reproduction/overnight/teachers_cpu
+python overnight_baselines.py --device cpu --teachers reproduction/overnight/teachers_cpu --groups 1 16 64
+python overnight_fixed.py --output results/overnight/fixed_comparison.json
+python cluster_flow.py --device cpu --groups 16 64 --weights overnight/cluster_weights
+python overnight_evaluation.py select --root overnight --include 'fm_*' 'mixture_*' 'cluster_*' --selection overnight/cluster_selection.json
+python overnight_evaluation.py audit --root overnight --selection overnight/cluster_selection.json --summary overnight/cluster_summary.json
+```
+
+Confirm the settings frozen by that selection with new seeds, keeping the original quality limits:
+
+```bash
+python overnight_evaluation.py prepare --root overnight/confirm --seed 841073 --audit-clouds 16 --model-seeds 103 127 151 181 211
+python overnight_teachers.py --device cpu --output reproduction/overnight/confirm_teachers_cpu --seeds 103 127 151 181 211
+python overnight_baselines.py --device cpu --teachers reproduction/overnight/confirm_teachers_cpu --groups 1 16 64 --data overnight/confirm/data --output overnight/confirm/methods --seeds 103 127 151 181 211
+python cluster_flow.py --device cpu --groups 16 64 --data overnight/confirm/data --output overnight/confirm/methods --weights overnight/confirm/cluster_weights --seeds 103 127 151 181 211
+python overnight_evaluation.py audit --root overnight/confirm --confirm --selection overnight/cluster_selection.json --summary overnight/confirm/cluster_summary.json
+python structural_prior_audit.py run
+python structural_prior_audit.py collect
+```
+
+The plotted comparisons use five paired training seeds and 2,048 samples per evaluation cloud. Selection uses three clouds. The primary fixed comparison uses 12 audit clouds. Confirmation uses 16 fresh clouds. The methods receive the generated Gaussian start files. The evaluator alone reads its held-out target files. [Frozen settings and audit arrays of metrics](results/overnight/cluster/) identify the chosen models and the errors for every seed–cloud pair.
+
+### Held-out digit features
+
+```bash
+for objective in velocity global local; do
+  python digit_transfer.py --device cpu --fit-objective "$objective" --split-seed 195137 --generation-seed 529714 --seeds 103 127 151 181 211 --out "reproduction/overnight/digits_split2_$objective"
+done
+python overnight_digits_compare.py --output results/overnight/digits/comparison.json
+```
+
+The [saved comparison](results/overnight/digits/comparison.json) gives the model-seed bootstrap at a fixed held-out split, with separate metrics for sliced projections and distances to training anchors. The latter measure fidelity in the retained PCA coordinates. Each sampling pipeline uses the same latent starts within the split.
+
+For the official MNIST run, the script downloads the Keras-format data and verifies its pinned SHA256. Each run fits PCA and the reference classifier on the training partition and saves its selection policy before opening the official test set.
+
+```bash
+for objective in velocity global local; do
+  python mnist_transfer.py --device cuda --groups 16 --fit-objective "$objective"
+done
+python compare_mnist_objectives.py --output results/overnight/mnist/comparison.json
+python plot_mnist_transfer.py
+```
+
+### A6000 timing on the frozen synthetic comparison
+
+After the confirmation runs, use one GPU to time the same samplers on resident Gaussian inputs. The profiler verifies its outputs against the corresponding held-out run archive and includes the mixture's CDF routing and affine transform.
+
+```bash
+python overnight_time.py --device cuda --root overnight/confirm --confirm --selection overnight/cluster_selection.json --teachers reproduction/overnight/confirm_teachers_cpu --seeds 103 127 151 181 211 --caps 2 3 4 8 --output overnight/confirm/cluster_timing_gpu.json
+```
+
 ## Run the project
 
 Use Python 3.11 or newer. For GPU training install a CUDA build of PyTorch appropriate for the driver. The archived training used PyTorch 2.10.0+cu128 on an RTX A6000. The CPU path and all plotting commands use the same source.

@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "seed": 351519,
+  "points_per_cloud": 1024,
+  "cloud_counts": {
+    "selection": 2,
+    "audit": 4
+  },
+  "regimes": [
+    {
+      "name": "moons_002",
+      "target_kind": "moons",
+      "sigma": 0.02,
+      "training_seeds": [
+        17,
+        29,
+        43,
+        61,
+        89
+      ],
+      "projections": 128,
+      "training_config_hash": "fdb9a6d7fef7253fd099035c54342de77b7f1f2a664b14c52dff15ee6393bb17"
+    },
+    {
+      "name": "moons_012",
+      "target_kind": "moons",
+      "sigma": 0.12,
+      "training_seeds": [
+        17,
+        29,
+        43,
+        61,
+        89
+      ],
+      "projections": 128,
+      "training_config_hash": "f05d0daf6728973e5c0781424c8851d539d2fc5f7eec7790aca821b9723ee00c"
+    },
+    {
+      "name": "ring8_002",
+      "target_kind": "ring8",
+      "sigma": 0.02,
+      "training_seeds": [
+        17,
+        29,
+        43,
+        61,
+        89
+      ],
+      "projections": 128,
+      "training_config_hash": "0496fe350bc001fb61ea5a91608b0fcbb77b19e07cb9500944fa340971ae343e"
+    },
+    {
+      "name": "ring8_012",
+      "target_kind": "ring8",
+      "sigma": 0.12,
+      "training_seeds": [
+        17,
+        29,
+        43,
+        61,
+        89
+      ],
+      "projections": 128,
+      "training_config_hash": "375544c0925113b31650c692e8c154000cd375f982b376289053f29b41fdf365"
+    }
+  ]
+}

@@ -1,0 +1,328 @@
+{
+  "policy": {
+    "16": {
+      "2": {
+        "sw2_first": "midpoint_2",
+        "support_first": "midpoint_2",
+        "numerical_only": "midpoint_2",
+        "residual_only": null,
+        "selection_sw2_ceiling": 0.20642024778095253
+      },
+      "3": {
+        "sw2_first": "residual_midpoint_2_s100",
+        "support_first": "residual_midpoint_2_s125",
+        "numerical_only": "euler_3",
+        "residual_only": "residual_midpoint_2_s100",
+        "selection_sw2_ceiling": 0.15431311773392048
+      },
+      "4": {
+        "sw2_first": "midpoint_4",
+        "support_first": "euler_4",
+        "numerical_only": "midpoint_4",
+        "residual_only": "residual_midpoint_2_s100",
+        "selection_sw2_ceiling": 0.15408952531391787
+      },
+      "5": {
+        "sw2_first": "residual_euler_4_s125",
+        "support_first": "residual_midpoint_4_s125",
+        "numerical_only": "midpoint_4",
+        "residual_only": "residual_euler_4_s125",
+        "selection_sw2_ceiling": 0.15296867992443566
+      },
+      "8": {
+        "sw2_first": "residual_euler_4_s125",
+        "support_first": "euler_8",
+        "numerical_only": "midpoint_8",
+        "residual_only": "residual_euler_4_s125",
+        "selection_sw2_ceiling": 0.15296867992443566
+      }
+    },
+    "64": {
+      "2": {
+        "sw2_first": "midpoint_2",
+        "support_first": "euler_2",
+        "numerical_only": "midpoint_2",
+        "residual_only": null,
+        "selection_sw2_ceiling": 0.17197020837684154
+      },
+      "3": {
+        "sw2_first": "residual_midpoint_2_s075",
+        "support_first": "euler_3",
+        "numerical_only": "midpoint_2",
+        "residual_only": "residual_midpoint_2_s075",
+        "selection_sw2_ceiling": 0.15258026938781347
+      },
+      "4": {
+        "sw2_first": "residual_midpoint_2_s075",
+        "support_first": "euler_4",
+        "numerical_only": "midpoint_4",
+        "residual_only": "residual_midpoint_2_s075",
+        "selection_sw2_ceiling": 0.15258026938781347
+      },
+      "5": {
+        "sw2_first": "residual_euler_4_s125",
+        "support_first": "residual_midpoint_4_s125",
+        "numerical_only": "midpoint_4",
+        "residual_only": "residual_euler_4_s125",
+        "selection_sw2_ceiling": 0.15216988912906798
+      },
+      "8": {
+        "sw2_first": "residual_euler_4_s125",
+        "support_first": "euler_8",
+        "numerical_only": "midpoint_6",
+        "residual_only": "residual_euler_4_s125",
+        "selection_sw2_ceiling": 0.15216988912906798
+      }
+    }
+  },
+  "selection_only": true,
+  "grid": {
+    "euler_1": {
+      "base": [
+        "euler",
+        1
+      ],
+      "strength": 0.0,
+      "nfe": 1,
+      "macs": 35968
+    },
+    "euler_2": {
+      "base": [
+        "euler",
+        2
+      ],
+      "strength": 0.0,
+      "nfe": 2,
+      "macs": 71936
+    },
+    "euler_3": {
+      "base": [
+        "euler",
+        3
+      ],
+      "strength": 0.0,
+      "nfe": 3,
+      "macs": 107904
+    },
+    "euler_4": {
+      "base": [
+        "euler",
+        4
+      ],
+      "strength": 0.0,
+      "nfe": 4,
+      "macs": 143872
+    },
+    "euler_5": {
+      "base": [
+        "euler",
+        5
+      ],
+      "strength": 0.0,
+      "nfe": 5,
+      "macs": 179840
+    },
+    "euler_6": {
+      "base": [
+        "euler",
+        6
+      ],
+      "strength": 0.0,
+      "nfe": 6,
+      "macs": 215808
+    },
+    "euler_8": {
+      "base": [
+        "euler",
+        8
+      ],
+      "strength": 0.0,
+      "nfe": 8,
+      "macs": 287744
+    },
+    "midpoint_2": {
+      "base": [
+        "midpoint",
+        2
+      ],
+      "strength": 0.0,
+      "nfe": 2,
+      "macs": 71936
+    },
+    "midpoint_4": {
+      "base": [
+        "midpoint",
+        4
+      ],
+      "strength": 0.0,
+      "nfe": 4,
+      "macs": 143872
+    },
+    "midpoint_6": {
+      "base": [
+        "midpoint",
+        6
+      ],
+      "strength": 0.0,
+      "nfe": 6,
+      "macs": 215808
+    },
+    "midpoint_8": {
+      "base": [
+        "midpoint",
+        8
+      ],
+      "strength": 0.0,
+      "nfe": 8,
+      "macs": 287744
+    },
+    "residual_euler_2_s050": {
+      "base": [
+        "euler",
+        2
+      ],
+      "strength": 0.5,
+      "nfe": 3,
+      "macs": 108032
+    },
+    "residual_euler_2_s075": {
+      "base": [
+        "euler",
+        2
+      ],
+      "strength": 0.75,
+      "nfe": 3,
+      "macs": 108032
+    },
+    "residual_euler_2_s100": {
+      "base": [
+        "euler",
+        2
+      ],
+      "strength": 1.0,
+      "nfe": 3,
+      "macs": 108032
+    },
+    "residual_euler_2_s125": {
+      "base": [
+        "euler",
+        2
+      ],
+      "strength": 1.25,
+      "nfe": 3,
+      "macs": 108032
+    },
+    "residual_midpoint_2_s050": {
+      "base": [
+        "midpoint",
+        2
+      ],
+      "strength": 0.5,
+      "nfe": 3,
+      "macs": 108032
+    },
+    "residual_midpoint_2_s075": {
+      "base": [
+        "midpoint",
+        2
+      ],
+      "strength": 0.75,
+      "nfe": 3,
+      "macs": 108032
+    },
+    "residual_midpoint_2_s100": {
+      "base": [
+        "midpoint",
+        2
+      ],
+      "strength": 1.0,
+      "nfe": 3,
+      "macs": 108032
+    },
+    "residual_midpoint_2_s125": {
+      "base": [
+        "midpoint",
+        2
+      ],
+      "strength": 1.25,
+      "nfe": 3,
+      "macs": 108032
+    },
+    "residual_euler_4_s050": {
+      "base": [
+        "euler",
+        4
+      ],
+      "strength": 0.5,
+      "nfe": 5,
+      "macs": 179968
+    },
+    "residual_euler_4_s075": {
+      "base": [
+        "euler",
+        4
+      ],
+      "strength": 0.75,
+      "nfe": 5,
+      "macs": 179968
+    },
+    "residual_euler_4_s100": {
+      "base": [
+        "euler",
+        4
+      ],
+      "strength": 1.0,
+      "nfe": 5,
+      "macs": 179968
+    },
+    "residual_euler_4_s125": {
+      "base": [
+        "euler",
+        4
+      ],
+      "strength": 1.25,
+      "nfe": 5,
+      "macs": 179968
+    },
+    "residual_midpoint_4_s050": {
+      "base": [
+        "midpoint",
+        4
+      ],
+      "strength": 0.5,
+      "nfe": 5,
+      "macs": 179968
+    },
+    "residual_midpoint_4_s075": {
+      "base": [
+        "midpoint",
+        4
+      ],
+      "strength": 0.75,
+      "nfe": 5,
+      "macs": 179968
+    },
+    "residual_midpoint_4_s100": {
+      "base": [
+        "midpoint",
+        4
+      ],
+      "strength": 1.0,
+      "nfe": 5,
+      "macs": 179968
+    },
+    "residual_midpoint_4_s125": {
+      "base": [
+        "midpoint",
+        4
+      ],
+      "strength": 1.25,
+      "nfe": 5,
+      "macs": 179968
+    },
+    "reference": {
+      "nfe": 256,
+      "macs": 9207808
+    }
+  }
+}

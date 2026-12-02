@@ -1,0 +1,80 @@
+\documentclass{article}
+\usepackage[preprint]{neurips_2026}
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\fi
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\raggedbottom
+
+\title{Does Few-Step Flow Matching Preserve Local Geometry?}
+\providecommand{\ProjectAuthor}{Course Project}
+\author{\ProjectAuthor\\430.758 Generative Diffusion Models\\Seoul National University}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An integrator can improve projected sample quality while worsening fidelity near the target support. We verify Lecture 11's pairing-cost reductions and show analytically how sliced Wasserstein distance can favor a width error over a tangential displacement. Midpoint exhibits this reversal at four network evaluations on thin moons. A train-only mixture with local covariances largely resolves the width error, including on fresh training seeds and audit samples. On held-out digit features, adding an endpoint loss improves both scores at two evaluations. Our comparisons distinguish what the solver can fix from what depends on the learned model.
+\end{abstract}
+
+\section{Introduction}
+
+Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Minibatch optimal transport (OT) changes which endpoints are paired, and larger pairing groups can yield straighter trajectories at higher training cost \citep{pooladian2023,tong2024,boite2026}. In few-step sampling, an integrator or training objective can change the final distributions even at the same number of network evaluations. We test whether a solver that improves global projection quality also better preserves the local width of a target.
+
+\section{Lecture reproduction}
+
+We draw 64 standard Gaussian points and 64 points from the noisy two-moons mixture of Lecture 11. The same clouds are paired independently, by squared-distance assignment within four groups of 16, or by full assignment \citep{chun2026}. Across 500 independent cloud draws, the mean squared distances are $3.32$, $1.24$, and $0.95$, respectively. OT-16 recovers 87.8\% of the full cost reduction (paired bootstrap 95\% interval 87.5--88.2\%), compared with 94.09\% in the slide's single draw.
+
+Digitizing the three panels of Lecture 11 Figure 2 recovers 93.99\% without using the printed costs to fit coordinates or edges. Re-solving full OT matches 62 of the 64 reconstructed edges and changes cost by less than $0.001\%$. If the pixel scale is anchored to the printed full cost of 0.75, continuous-time near-meeting counts are 34, 15, and 5, versus 27, 12, and 3 in the slide. The count is sensitive to marker location, the distance cutoff, and time discretization. The repository records the source checksum and the digitized coordinates.
+
+\begin{samepage}
+\section{Global quality and local geometry}
+\input{geometry_rank_reversal}
+\end{samepage}
+
+\paragraph{Audit protocol.}
+For two moons and eight ring modes at noise widths 0.02 and 0.12, we compare sliced Wasserstein distance ($\mathrm{SW}_2$) with the $W_1$ distance between the target and generated distributions of distances to the noiseless support, normalized by the noise width. The fixed-budget analysis retains common starts and resamples five model seeds and twelve independent audit clouds in paired bootstrap intervals. From three separate selection clouds we freeze settings that jointly minimize the worst error relative to two limits. The $\mathrm{SW}_2$ limit is the best RK4 selection score plus 2.5\% of the target's RMS radius. The support limit is that reference's $W_1/\sigma$ plus 0.25. Confirmation uses the frozen settings and limits with independent training and evaluation draws.
+
+\paragraph{Fixed four-evaluation comparison.}
+On thin moons, changing the OT-16 integrator from Euler to midpoint improves $\mathrm{SW}_2$ from .0419 to .0386 (paired change interval $[-.00558,-.00072]$), while support-distance $W_1/\sigma$ rises from 1.606 to 2.076 (change interval $[.266,.655]$). With fresh fits and clouds, the changes are $-.00397$ and $+.719$, respectively. Splitting each arc into four equal-angle sectors and comparing distances within sectors still increases the latter error by .726 ($[.610,.844]$). Thick moons also show the reversal. Both errors increase on the thin ring. The thick-ring differences are small and do not persist across both audits (Figure~\ref{fig:effects}a).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/overnight_effects.pdf}
+  \caption{Negative values indicate lower error. Markers show paired differences divided by the corresponding baseline mean, with paired 95\% bootstrap intervals in the same units. The distance-profile error is support-distance $W_1/\sigma$ on synthetic data and nearest-training-anchor radius $W_1$ on Digits. Panel (a) resamples model seeds and evaluation clouds. Panel (b) resamples model seeds on the fixed held-out split.}
+  \label{fig:effects}
+\end{figure}
+
+\input{overnight_findings}
+
+\paragraph{Generative AI use.}
+OpenAI Codex helped implement experiments, analyze results, and draft and typeset the report. The repository provides configurations and reproduction commands.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\bibitem[Bo\"it\'e et~al.(2026)]{boite2026}
+S. Bo\"it\'e, J. Delon, and K. Nadjahi.
+Expected batch optimal transport plans and consequences for flow matching.
+\emph{NeurIPS}, 2026. \href{https://arxiv.org/abs/2605.12174}{arXiv:2605.12174}.
+
+\bibitem[Chun(2026)]{chun2026}
+S. Y. Chun. \emph{Generative Diffusion Models}, Lectures 6 and 11.
+430.758 course materials, Seoul National University, 2026.
+
+\bibitem[Lipman et~al.(2023)]{lipman2023}
+Y. Lipman et al. Flow matching for generative modeling.
+\emph{ICLR}, 2023. \href{https://arxiv.org/abs/2210.02747}{arXiv:2210.02747}.
+
+\bibitem[Pooladian et~al.(2023)]{pooladian2023}
+A.-A. Pooladian et al. Multisample flow matching: Straightening flows with minibatch couplings.
+\emph{ICML}, 2023. \href{https://proceedings.mlr.press/v202/pooladian23a.html}{PMLR 202:28100--28127}.
+
+\bibitem[Tong et~al.(2024)]{tong2024}
+A. Tong et al. Improving and generalizing flow-based generative models with minibatch optimal transport.
+\emph{TMLR}, 2024. \href{https://arxiv.org/abs/2302.00482}{arXiv:2302.00482}.
+\end{thebibliography}
+\endgroup
+\end{document}

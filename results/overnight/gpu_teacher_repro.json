@@ -1,0 +1,21 @@
+{
+  "original_fit_count": {
+    "moons_002": 15,
+    "moons_012": 15,
+    "ring8_002": 15,
+    "ring8_012": 15
+  },
+  "rerun_job": "51792",
+  "bitwise_equal_fit_count": {
+    "moons_002": 15,
+    "moons_012": 15,
+    "ring8_002": 15,
+    "ring8_012": 15
+  },
+  "largest_coordinate_change": {
+    "moons_002": 0.0,
+    "moons_012": 0.0,
+    "ring8_002": 0.0,
+    "ring8_012": 0.0
+  }
+}
