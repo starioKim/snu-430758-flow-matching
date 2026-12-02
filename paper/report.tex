@@ -1,0 +1,168 @@
+\documentclass{article}
+\usepackage[preprint]{neurips_2026}
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\fi
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\raggedbottom
+
+\title{How Much Optimal Transport Is Enough for Few-Step Flow Matching?}
+\providecommand{\ProjectAuthor}{Course Project}
+\author{\ProjectAuthor\\430.758 Generative Diffusion Models\\Seoul National University}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Does a small optimal-transport (OT) group suffice for few-step flow matching? In a 500-draw reproduction of Lecture 11's two-moons example, groups of 16 capture 87.8\% of the pairing-cost reduction obtained with groups of 64. Across five training seeds, OT-16 captures 92.3\% of the OT-64 improvement in sliced Wasserstein distance at four Euler evaluations. With a high-accuracy solver, the two OT models have almost identical scores and the independent-to-OT-64 gap shrinks from 0.1494 to 0.0072. The remaining few-step advantage of OT-64 is clearest in individual endpoint accuracy.
+\end{abstract}
+
+\section{Introduction}
+
+Flow matching trains a velocity field to move samples from noise to data \citep{lipman2023}. Each noise--data pair specifies a straight training path. When several paths are compatible with the same position and time, squared-error regression averages their velocities. The average can vary along a generated trajectory even though each training pair moves at constant velocity \citep{chun2026,pooladian2023}.
+
+In Lecture 11, OT in groups of 16 gets close to the pairing cost of assigning all 64 points together on one two-moons draw \citep{chun2026}. We reproduce that comparison and test whether OT-16 captures most of the OT-64 gain at low Euler budgets. We also expect the sample-quality gap between the OT groups to shrink with more accurate integration.
+
+Minibatch OT is established in flow matching \citep{pooladian2023,tong2024,boite2026}. Here we isolate the pairing group size inside a fixed optimizer batch and apply several solvers to each trained field. This lets us measure distribution quality and numerical endpoint error on the same example.
+
+\section{Reproducing the pairing experiment}
+
+We draw 64 source points from $\mathcal N(0,I_2)$ and 64 target points from a mixture of two semicircles. With $\theta$ uniform on $[0,\pi]$, the two equally likely components are $(\cos\theta,\sin\theta)$ and $(1-\cos\theta,0.5-\sin\theta)$, each with independent Gaussian coordinate noise of standard deviation $0.05$. For each draw we keep both point sets fixed. Independent pairing uses their sampled order. OT-16 splits each set into four groups and uses minimum-cost one-to-one assignment within the corresponding groups, with squared Euclidean cost. OT-64 uses a single assignment over the full clouds.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.93\linewidth]{figures/pairing.pdf}
+  \caption{Three pairings of the same 64 Gaussian points and 64 target points. Circles mark sources and dark squares mark targets. The example is the first draw in the benchmark.}
+  \label{fig:pairing}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Lecture 11 Figure 2 and our 500-draw reproduction. Reproduced entries give mean $\pm$ standard deviation across point-cloud draws.}
+  \label{tab:pairing}
+  \begin{tabular}{llrrr}
+  \toprule
+  Data & Measure & Independent & OT-16 & OT-64 \\
+  \midrule
+  Lecture & Mean squared pair distance & 4.81 & 0.99 & 0.75 \\
+  & Near-meetings & 27 & 12 & 3 \\
+  Reproduction & Mean squared pair distance & $3.32\pm0.42$ & $1.24\pm0.24$ & $0.95\pm0.21$ \\
+  & Near-meetings & $52.9\pm8.1$ & $18.4\pm4.3$ & $5.5\pm2.4$ \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+We count an unordered pair of paths when the minimum separation at a shared time $t\in[0,1]$ is below $0.03$. The relative path is affine, so we obtain the exact minimum of its squared length by clipping the unconstrained minimizing time to $[0,1]$.
+
+Both lecture orderings repeat across draws (Figure~\ref{fig:pairing} and Table~\ref{tab:pairing}). OT-16 captures 87.8\% of OT-64's cost reduction (paired 95\% bootstrap interval $[87.5,88.2]\%$), compared with 94.1\% in the slide. The slide gives one draw without its coordinates, scale or seed. Scaling our target by 0.75 to 1.25 alone changes the mean independent near-meeting count from 65.6 to 45.4 and the OT-64 count from 9.2 to 3.7. The cost-reduction fraction is invariant to this check: in $\sum_i\|x_i-a y_{\pi(i)}\|^2$, all assignment-dependent terms scale linearly in positive $a$, so the cost gaps scale together.
+
+\section{Flow-matching experiment}
+
+For each pairing rule, we regress a velocity field $v_\theta$ onto the displacement along a straight training path:
+\begin{equation}
+  x_t=(1-t)x_0+t x_1,\qquad
+  \mathcal L(\theta)=
+  \mathbb E_{(x_0,x_1),\,t}\big[\|v_\theta(t,x_t)-(x_1-x_0)\|_2^2\big],
+  \quad t\sim\mathcal U[0,1].
+\end{equation}
+The endpoints are paired inside each update, while the optimizer batch stays fixed at 256. The three conditions share initialization, sampled endpoint arrays, and training times within each seed. The MLP takes the two coordinates and time as input and has three hidden layers of width 128 with SiLU activations. We use 6,500 Adam updates, a cosine learning-rate schedule from $10^{-3}$ to $10^{-4}$, and an exponential moving average of parameters with decay 0.995. The five seeds are 17, 29, 43, 61, and 89. There is no validation-based checkpoint selection.
+
+\paragraph{Sample quality and solver error.}
+We generate 4,096 points from common Gaussian starts. Sliced Wasserstein distance ($\mathrm{SW}_2$) is the root mean squared difference of sorted projections against a held-out target cloud along 128 equally spaced directions. Two independent target clouds give $\mathrm{SW}_2=0.0304$ for comparison. For solver error we measure endpoint RMSE against 256-step RK4 from the same starts. The 128- and 256-step RK4 outputs agree to within $1.1\times10^{-6}$ RMSE across all runs.
+
+\paragraph{Comparison and uncertainty.}
+Euler uses 1--64 network function evaluations (NFEs), with four as the primary budget. Explicit midpoint takes two evaluations per step. We compare solvers at equal NFE, bootstrap the five training seeds jointly across conditions (20,000 draws), and separately repeat the comparison against 16 fresh target clouds.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/curves.pdf}
+  \caption{Euler sampling as the evaluation budget increases. Shading shows 95\% seed-bootstrap intervals. Dotted lines in (a) give the mean high-accuracy reference score of each field. Endpoint RMSE in (b) uses the same initial point and trained field for Euler and RK4. Both vertical axes are logarithmic.}
+  \label{fig:curves}
+\end{figure}
+
+\section{Results}
+
+\paragraph{Groups of 16 recover most of the few-step improvement.}
+At four Euler evaluations, mean $\mathrm{SW}_2$ is 0.1918 for independent pairing, 0.0539 for OT-16, and 0.0424 for OT-64 (Figure~\ref{fig:curves}). OT-16 captures 92.3\% of the OT-64 gain (paired 95\% interval $[91.6,92.9]\%$). OT-64 retains a measurable edge: the OT-16 minus OT-64 difference is 0.0115 [$0.0108,0.0123$]. At an illustrative mean $\mathrm{SW}_2$ target of 0.055, the smallest tested Euler budgets that meet the target are 32, 4, and 2, respectively. Thus similar recovery fractions in the pairing and sampling experiments do not make the two OT sizes interchangeable at every budget.
+
+\begin{table}[t]
+  \centering
+  \caption{Mean over five seeds. Euler and midpoint each use four function evaluations. Reference uses 256 RK4 steps. Assignment time is included in the end-to-end fit time.}
+  \label{tab:results}
+  \begin{tabular}{lrrr}
+  \toprule
+  Measure & Independent & OT-16 & OT-64\\
+  \midrule
+  Euler $\mathrm{SW}_2$ & 0.1918 & 0.0539 & 0.0424 \\
+  Midpoint $\mathrm{SW}_2$ & 0.0758 & 0.0383 & 0.0392 \\
+  Reference $\mathrm{SW}_2$ & 0.0443 & 0.0371 & 0.0371 \\
+  Euler endpoint RMSE & 0.2670 & 0.0576 & 0.0356 \\
+  Midpoint endpoint RMSE & 0.1317 & 0.0479 & 0.0318 \\
+  Assignment time / fit (s) & 0.00 & 1.54 & 6.83 \\
+  End-to-end fit time (s) & 8.68 & 10.31 & 15.68 \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.87\linewidth]{figures/samples.pdf}
+  \caption{First preset seed, with identical Gaussian starts. The gray target shows how four Euler evaluations thicken the moons for independent pairing.}
+  \label{fig:samples}
+\end{figure}
+
+\paragraph{The learned fields differ most under coarse integration.}
+The independent-to-OT-64 quality gap falls from 0.1494 with four Euler evaluations to 0.0072 with RK4, a 95\% reduction. Under RK4 the OT-16 minus OT-64 difference is near zero (95\% interval $[-0.0005,0.0008]$). Paired endpoint RMSE also drops with OT (Table~\ref{tab:results}). Figure~\ref{fig:samples} shows how coarse integration thickens the independently paired model's moons.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/mechanism.pdf}
+  \caption{(a) Four-evaluation endpoint error, with seed-bootstrap 95\% intervals. (b) Chord deviation across 128 trajectories of the first seed. Colors follow Figure~\ref{fig:curves}.}
+  \label{fig:mechanism}
+\end{figure}
+
+\paragraph{The solver ablation distinguishes distribution and endpoint accuracy.}
+At four evaluations, midpoint narrows the independent-to-OT-64 quality gap to 0.0366. On the primary target sample it slightly reverses the OT-16 versus OT-64 distribution ranking, even though OT-64 still has lower endpoint RMSE. The midpoint ordering changes with the target sample, while the Euler OT-64 advantage holds on all 16 alternatives. Distribution scores alone can hide errors in individual endpoints.
+
+\paragraph{Changes along the trajectories.}
+We compare instantaneous velocities along the first 128 RK4 trajectories of each fit with their mean velocities $x(1)-x(0)$. The RMS deviations are 0.781, 0.158 and 0.091. Figure~\ref{fig:mechanism} shows departure from a constant-speed chord, a measure sensitive to changes in speed and direction.
+
+\section{Conclusion and limitations}
+
+OT-16 keeps most of the four-step benefit at less than a quarter of OT-64's assignment time. OT-64 still gives smaller endpoint errors. This result covers one two-dimensional target and one architecture, with evaluation starts held fixed. All 15 runs took roughly three minutes on one A6000. The repository archives settings, per-seed results and figure commands.
+
+\paragraph{Generative AI use.}
+OpenAI Codex helped design the experiment, wrote and ran the code, and drafted and typeset the report. The archived runs and scripts generate the reported results.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\bibitem[Bo\"it\'e et~al.(2026)]{boite2026}
+Samuel Bo\"it\'e, Julie Delon, and Kimia Nadjahi.
+\newblock Expected batch optimal transport plans and consequences for flow matching.
+\newblock \emph{NeurIPS}, 2026. \href{https://arxiv.org/abs/2605.12174}{arXiv:2605.12174}.
+
+\bibitem[Chun(2026)]{chun2026}
+Se Young Chun.
+\newblock \emph{Generative Diffusion Models}, Lectures 6 and 11.
+\newblock 430.758 course materials, Seoul National University, 2026.
+
+\bibitem[Lipman et~al.(2023)]{lipman2023}
+Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel, and M. Le.
+\newblock Flow matching for generative modeling.
+\newblock \emph{ICLR}, 2023. \href{https://arxiv.org/abs/2210.02747}{arXiv:2210.02747}.
+
+\bibitem[Pooladian et~al.(2023)]{pooladian2023}
+A.-A. Pooladian, H. Ben-Hamu, C. Domingo-Enrich, B. Amos, Y. Lipman, and R. T. Q. Chen.
+\newblock Multisample flow matching: Straightening flows with minibatch couplings.
+\newblock \emph{ICML}, 2023. \href{https://proceedings.mlr.press/v202/pooladian23a.html}{PMLR 202:28100--28127}.
+
+\bibitem[Tong et~al.(2024)]{tong2024}
+A. Tong, K. Fatras, N. Malkin, G. Huguet, Y. Zhang, J. Rector-Brooks, G. Wolf, and Y. Bengio.
+\newblock Improving and generalizing flow-based generative models with minibatch optimal transport.
+\newblock \emph{TMLR}, 2024. \href{https://arxiv.org/abs/2302.00482}{arXiv:2302.00482}.
+\end{thebibliography}
+\endgroup
+\end{document}
