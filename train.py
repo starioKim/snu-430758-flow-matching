@@ -80,7 +80,7 @@ def fit(settings, seed, group, device):
 
 
 @torch.inference_mode()
-def solve(model, initial, method, steps, trajectory_points=0):
+def solve(model, initial, method, steps, trajectory_points=0, device_output=False):
     points = initial
     step_size = 1.0 / steps
     path, velocity = [], []
@@ -102,12 +102,11 @@ def solve(model, initial, method, steps, trajectory_points=0):
         else:
             raise ValueError(f"Unexpected solver {method!r}")
         points = points + step_size * update
-    result = points.cpu().numpy()
     if trajectory_points:
         path.append(points[:trajectory_points])
         velocity.append(model.at(1.0, points[:trajectory_points]))
-        return result, torch.stack(path).cpu().numpy(), torch.stack(velocity).cpu().numpy()
-    return result
+        return points.cpu().numpy(), torch.stack(path).cpu().numpy(), torch.stack(velocity).cpu().numpy()
+    return points if device_output else points.cpu().numpy()
 
 
 def evaluation_inputs(settings, device):
@@ -124,7 +123,7 @@ def evaluation_inputs(settings, device):
     }
 
 
-def run(config, output, device):
+def run(config, output, device, save_weights=False):
     settings = config["experiment"]
     results = output / "runs"
     results.mkdir(parents=True, exist_ok=True)
@@ -154,7 +153,10 @@ def run(config, output, device):
             stem = f"group{group}_seed{seed}"
             archive = results / f"{stem}.npz"
             metadata = results / f"{stem}.json"
-            if archive.exists() and metadata.exists() and read_config(metadata)["config_hash"] == fingerprint:
+            weights = results / f"{stem}.pt"
+            if (archive.exists() and metadata.exists()
+                    and read_config(metadata)["config_hash"] == fingerprint
+                    and (not save_weights or weights.exists())):
                 print(f"Reusing {stem}", flush=True)
                 continue
             print(f"Training {stem} on {device}", flush=True)
@@ -172,6 +174,10 @@ def run(config, output, device):
             temporary = archive.with_suffix(".tmp.npz")
             np.savez_compressed(temporary, **saved)
             temporary.replace(archive)
+            if save_weights:
+                temporary_weights = weights.with_suffix(".tmp.pt")
+                torch.save({name: value.cpu() for name, value in model.state_dict().items()}, temporary_weights)
+                temporary_weights.replace(weights)
             stats.update(
                 config_hash=fingerprint,
                 group=group,
@@ -191,6 +197,7 @@ if __name__ == "__main__":
     parser.add_argument("--config", type=Path, default=ROOT / "config.json")
     parser.add_argument("--output", type=Path, default=ROOT / "results")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--save-weights", action="store_true", help="Save EMA weights for timed inference.")
     args = parser.parse_args()
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA is unavailable. Use a GPU allocation or select --device cpu.")
@@ -198,4 +205,4 @@ if __name__ == "__main__":
     if args.device == "cuda":
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
         torch.use_deterministic_algorithms(True)
-    run(read_config(args.config), args.output, torch.device(args.device))
+    run(read_config(args.config), args.output, torch.device(args.device), args.save_weights)
