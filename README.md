@@ -1,14 +1,14 @@
 # Local Geometry in Few-Step Flow Matching
 
-430.758 Generative Diffusion Models, Track D. The [current four-page report](paper/overnight_report.pdf) reconstructs Lecture 11 Figure 2 and tests whether a better solver improves both projected and local fidelity. It includes fixed-cost comparisons, local covariance controls, and held-out digit features. The [earlier OT group and solver study](paper/report.pdf) documents the original two-moons experiment and its four-regime extension.
+430.758 Generative Diffusion Models, Track D. The [four-page report](paper/overnight_report.pdf) reconstructs Lecture 11 Figure 2, measures learned trajectories across coupling groups, and tests how fixed-call integration affects sample width. The [earlier report](paper/report.pdf) documents the original two-moons experiment and its four-regime extension.
 
 ## Paired study of local fidelity
 
-The [four-page report](paper/overnight_report.pdf) gives absolute coupling scores and same-start endpoint errors, tests the solver reversal on fresh draws, and separates the clustered recipe comparison from the covariance ablation. Its image transfer section pairs the equal-training-time MNIST comparison with a direct-pixel control. The figures rebuild from the archived audit statistics.
+The figures rebuild directly from archived results. The main synthetic comparison uses 20 paired fit seeds and 16 held-out clouds per target. Path diagnostics use a subset of the same starts and check their stability against finer RK4 grids.
 
 | Figure | Command from the repository root |
 | --- | --- |
-| Four-call Euler versus midpoint on the 20-seed confirmation | `python plot_course_results.py solver` |
+| Four-call Euler joint pass rates as the width cutoff varies | `python plot_course_results.py tolerance` |
 | Full versus trace-matched spherical covariance on thin moons | `python plot_course_results.py covariance` |
 
 `cd paper && tectonic overnight_report.tex` builds the follow-up report. Run `python lecture_recipe_reconstruction.py` from the repository root to regenerate the lecture point clouds, the printed costs and grid counts, and the 500-draw ensemble. It uses the archived marker coordinates for independent pixel alignment. `python plot_lecture_recipe.py` draws the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
@@ -50,9 +50,64 @@ The [fixed coupling comparisons](results/overnight/coupling_solver_audit.json) a
 
 Run `python course_report_controls.py` after preparing the confirmation samplers above and the [20-seed sample archives](results/overnight/fresh20/README.md). It regenerates the [report controls](results/overnight/course_report_controls.json), including joint pass rates at the frozen limits, midpoint and Euler endpoint RMSE, and the local and unconditional flows with matching OT group size and solver.
 
+The [paired cutoff audit](results/overnight/course_tolerance_audit.json) varies either tolerance separately or both together, and includes an exploratory real-to-real reference calibrated on independent selection draws. The [trajectory audit](results/overnight/course_trajectory_audit.json) measures perpendicular chord deviation and path-length excess with the same frozen teacher files and Gaussian starts. The [time-change intervention](results/overnight/course_clock_audit.json) reparameterizes each continuous path and compares the same four Euler calls. The [clock selection study](results/overnight/course_clock_policy.json) locks the candidate selected on discovery models before scoring the 20 new seeds. With the fresh and discovery archives in place, run:
+
+```bash
+python course_tolerance_audit.py
+python course_trajectory_audit.py --threads 2
+python course_clock_audit.py
+python course_clock_policy.py
+python course_clock_grid_check.py
+python course_error_decomposition.py
+python course_defect_audit.py
+```
+
+The [clock grid check](results/overnight/course_clock_grid_check.json) holds the physical evaluation times fixed and compares derivative weights with exact physical-time increments.
+
+The [quantile decomposition](results/overnight/course_error_decomposition.json) separates the projection shift induced by a coarse solver from the data residual of its RK4 reference. The [Euler defect audit](results/overnight/course_defect_audit.json) evaluates Euler on the RK4 path to separate accumulated step defects from the feedback created when Euler evaluates the field away from that path.
+
+The [fresh thickness study](results/overnight/course_thickness_audit.json) compares midpoint and Euler in raw and normalized width units on thin and broad targets. The [design](results/overnight/course_thickness_design.json) fixes the fit seeds, audit draws, and paired contrasts. To rerun it:
+
+```bash
+thickness_root=reproduction/overnight/course_thickness
+mapfile -t thickness_seeds < <(python -c 'import json; print(*json.load(open("results/overnight/course_thickness_design.json"))["model_seeds"], sep="\n")')
+python overnight_evaluation.py prepare --root "$thickness_root" --seed 2862193 --audit-clouds 16 --model-seeds "${thickness_seeds[@]}"
+for regime in moons_002 moons_012 ring8_002 ring8_012; do
+  python overnight_teachers.py --device cpu --output "$thickness_root/teachers" --regime "$regime" --groups 16 --seeds "${thickness_seeds[@]}"
+  python overnight_baselines.py --device cpu --teachers "$thickness_root/teachers" --regimes "$regime" --groups 16 --data "$thickness_root/data" --output "$thickness_root/methods" --seeds "${thickness_seeds[@]}" --settings euler_4 midpoint_4 --timing-repetitions 0
+done
+python course_thickness_audit.py --root "$thickness_root"
+```
+
+The [training-only support audit for the coupling comparison](results/overnight/course_surrogate_coupling.json) reuses the support fitted on training draws to compare OT-16 and OT-64 with each of the two four-call solvers. Run `python course_surrogate_coupling.py` after preparing the [frozen support fit and fresh samples](results/overnight/surrogate_support/README.md).
+
+The [moon](results/overnight/course_cost_moons_002.json) and [ring](results/overnight/course_cost_ring8_002.json) cost controls give OT-16 additional training updates based on CPU time measured on separate calibration seeds. To rerun the published update counts on new CPU timings:
+
+```bash
+for regime in moons_002 ring8_002; do
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    python course_cost_control.py --regime "$regime" \
+      --budget-receipt "results/overnight/course_cost_${regime}.json" \
+      --work "reproduction/overnight/course_cost_replay/${regime}" \
+      --out "reproduction/overnight/course_cost_replay/${regime}.json"
+done
+```
+
 The [analytic population-field audit](results/overnight/population_flow_audit.json) evaluates the exact Gaussian-component conditional velocity, integrating over the arcs by quadrature. It uses independent and shared endpoint noise with the same marginals. Both give the four-call moons reversal and worse scores for midpoint on the thin ring. Run `python population_flow_audit.py` after preparing the synthetic audit clouds. The audit checks quadrature and RK4 convergence on fixed selection inputs before scoring the held-out clouds.
 
 ### Held-out digit features
+
+The [synthetic bridge](results/overnight/synthetic_endpoint_bridge.json) fits the same projected endpoint loss on thin moons and the thin ring. It fixes the longer velocity baseline from fit timings before preparing the test clouds. Omit the budget receipt to recalibrate the update counts on a new CPU.
+
+```bash
+python synthetic_endpoint_bridge.py --threads 1 \
+  --budget-receipt results/overnight/synthetic_endpoint_bridge.json \
+  --work reproduction/overnight/synthetic_endpoint_bridge_replay \
+  --output reproduction/overnight/synthetic_endpoint_bridge_replay/result.json
+python course_image_scope.py
+```
+
+The [paired image scope audit](results/overnight/course_image_scope.json) uses the archived native-pixel and decoded PCA outputs with the same raw test images in each CNN panel.
 
 ```bash
 for objective in velocity global local; do
@@ -206,7 +261,7 @@ Latency measures serial, synchronized wall time with inputs and outputs on the G
 
 ```bash
 cd paper
-tectonic report.tex
+tectonic overnight_report.tex
 ```
 
-The reports use the unmodified [NeurIPS 2026 style](https://neurips.cc/Conferences/2026/CallForPapers). The XeTeX build uses Times New Roman or TeX Gyre Termes. The author line is set through `\ProjectAuthor` in `paper/overnight_report.tex` and `paper/report.tex`.
+The reports use the unmodified [NeurIPS 2026 style](https://neurips.cc/Conferences/2026/CallForPapers). The XeTeX build uses Times New Roman or TeX Gyre Termes. Set the author through `\ProjectAuthor` in `paper/overnight_report.tex`. The earlier study builds from `paper/report.tex`.

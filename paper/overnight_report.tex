@@ -16,12 +16,12 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment. At two Euler calls on thin moons, OT-16 retains 92\% of OT-64's gain over independent pairing and has 57\% higher sliced Wasserstein error than OT-64. At four calls, midpoint lowers that score and raises endpoint and support errors. A matched control isolates the effect of covariance. Endpoint training improves MNIST PCA scores at comparable fit time and worsens direct pixel-space scores.
+We reproduce Lecture 11's pairing experiment. At equal updates, OT-64 trajectories bend less than OT-16 trajectories on both thin targets. Giving OT-16 the same CPU fit time narrows its four-call width gap, with two-call gaps remaining. Changing Euler weights along the same paths changes numerical error. At matched fit time, training on coarse rollouts improves both scores on PCA MNIST and worsens both on thin moons.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We ask when OT-16 is enough at few Euler calls. We expect larger groups to reduce endpoint discrepancies to fine integration. We also expect projection scores to understate width errors on thin targets and local covariance to reduce them.
+Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We ask when OT-16 is enough at a small Euler budget. We expect OT-64 to straighten learned trajectories and reduce numerical error. We test separately whether improving numerical accuracy also improves the distribution of samples, including its local width.
 
 \section{Lecture reproduction}
 
@@ -37,43 +37,48 @@ Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairin
 \end{minipage}
 \clearpage
 
-\paragraph{Audit protocol.}
-We test two moons and an eight-mode ring at noise widths .02 and .12. We measure $\mathrm{SW}_2$ over 128 projections and $W_1/\sigma$ between distributions of distances to the noiseless support. Each unconditional field is a three-layer width-128 SiLU MLP trained for 6,500 Adam updates with batches of 256. We freeze quality limits on three selection clouds at the best-$\mathrm{SW}_2$ RK4 reference plus allowances of 2.5\% of target RMS radius and .25 in $W_1/\sigma$. The thin-target confirmation below uses 20 new fits per group and 16 new clouds of 2,048 points. Intervals resample fit seeds and clouds in pairs.
+\section{Few-step fits and their trajectories}
 
-\paragraph{Is OT-16 enough?}
-On thin moons at two Euler calls, OT-16 recovers 92.4\% of OT-64's gain over independent pairing, with $\mathrm{SW}_2$ of .0670 versus .0428 (Table~\ref{tab:coupling-gaps}). At four calls, 280 and 283 of 320 seed--cloud pairs pass the $\mathrm{SW}_2$ limit (.0555). Requiring both that limit and $W_1/\sigma\leq 1.4374$ gives 51 and 256 passes, a paired difference of $-64$ percentage points (95\% interval $[-80,-47]$).
+\paragraph{Audit protocol.}
+We test two moons and an eight-mode ring at noise widths .02 and .12. We train three width-128 SiLU layers with 6,500 Adam updates and batches of 256. OT-$g$ solves the assignment within each group of $g$ points. The thin-target confirmation uses 20 new seeds per group and 16 new test clouds of 2,048 points. We measure sliced Wasserstein $\mathrm{SW}_2$ over 128 projections and width error $W_1/\sigma$ between distributions of distances to the noiseless support. Pointwise 95\% intervals resample paired seeds and clouds.
 
 \begin{table}[h]
   \centering
   \small
-  \begin{tabular}{llrrrr}
+  \begin{tabular}{llrrrrrr}
     \toprule
-    Target & Pairing & Euler 2 & Euler 4 & RK4 512 & Endpoint RMSE \\
+    & & \multicolumn{3}{c}{$\mathrm{SW}_2$ at stated calls} & \multicolumn{2}{c}{Four-call Euler} & \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-7}
+    Target & Pairing & Euler 2 & Euler 4 & RK4 512 & Width & Endpoint RMS & Path RMS \\
     \midrule
-    Thin moons & Independent & .3594 & .1743 & .0560 & .2746 \\
-               & OT-16       & .0670 & .0448 & .0377 & .0678 \\
-               & OT-64       & .0428 & .0383 & .0371 & .0446 \\
+    Thin moons & Independent & .3594 & .1743 & .0560 & 7.292 & .2746 & .1753 \\
+               & OT-16       & .0670 & .0448 & .0377 & 1.611 & .0678 & .0347 \\
+               & OT-64       & .0428 & .0383 & .0371 & 1.231 & .0446 & .0185 \\
     \midrule
-    Thin ring  & Independent & .4098 & .1527 & .1232 & .2310 \\
-               & OT-16       & .1056 & .0912 & .0953 & .0835 \\
-               & OT-64       & .0872 & .0862 & .0895 & .0595 \\
+    Thin ring  & Independent & .4098 & .1527 & .1232 & 13.530 & .2310 & .0383 \\
+               & OT-16       & .1056 & .0912 & .0953 & 3.597 & .0835 & .0344 \\
+               & OT-64       & .0872 & .0862 & .0895 & 2.002 & .0595 & .0249 \\
     \bottomrule
   \end{tabular}
-  \caption{Mean $\mathrm{SW}_2$ to held-out samples at each call budget. Endpoint RMSE compares Euler at four calls with RK4 at 512 calls using the same initial noise and the same learned field.}
+  \caption{Endpoint RMS compares the Euler and RK4 endpoints from the same start in each field. Path RMS measures perpendicular deviation of RK4 trajectories from their start-to-end lines, at uniform times on the first 256 shared starts per cloud.}
   \label{tab:coupling-gaps}
 \end{table}
 
-Larger OT groups reduce same-start endpoint RMSE on both targets. Under RK4 the OT-16 minus OT-64 $\mathrm{SW}_2$ gap is .0006 on thin moons and .0058 ($[.0012,.0115]$) on the thin ring. On that ring, every four-call Euler pair from both groups exceeds the frozen support-error limit.
+\paragraph{What changes along the trajectory?}
+OT-16 recovers 92.4\% of OT-64's two-call improvement over independent pairing on thin moons, and its remaining $\mathrm{SW}_2$ is 57\% higher. At four calls OT-64 reduces endpoint error on both targets. The paired cut in path RMS is .0161 ($[.0153,.0169]$) on moons and .0095 ($[.0045,.0137]$) on the ring. The speed-invariant length excess $1-\|x_1-x_0\|/L$, where $L$ is total path length, falls from .0205 to .0077 on moons and from .0532 to .0191 on the ring. This ordering holds across 64, 128 and 256 shared starts per cloud and after refining the RK4 grid.
 
-\paragraph{What does changing the integrator improve?}
-On thin moons, switching OT-16 from Euler to midpoint at four calls changes $\mathrm{SW}_2$ by $-.0044$ ($[-.0068,-.0019]$) and support error by $+.534$ ($[.446,.614]$). Endpoint RMSE rises from .0678 to .0747 (paired change .0069, $[.0046,.0089]$). Both distribution errors rise on the thin ring (Figure~\ref{fig:effects}). The moon width effect persists within equal-angle sectors ($+.726$, $[.610,.844]$, first confirmation). For independent endpoints and $X_t=(1-t)X_0+tX_1$, quadrature gives the population field $\mathbb{E}[X_1-X_0\mid X_t]$. Its four-call midpoint switch changes $\mathrm{SW}_2$ by $-.092$ and width error by $+.704$.
+\paragraph{How strict is the width criterion?}
+On thin moons, OT-16 has mean width error .380 higher than OT-64 at four Euler calls ($[.305,.459]$). Fitting the support from training points alone gives a gap of .381. The original limits use the best-$\mathrm{SW}_2$ RK4 model on three separate selection clouds plus allowances of 2.5\% of target RMS radius and .25 in $W_1/\sigma$. On fresh moons, 280 and 283 of 320 seed--cloud pairs pass the frozen $\mathrm{SW}_2$ limit. Adding the width limit gives 51 and 256 passes (gap 64 percentage points, $[47,80]$). Loosening the width cutoff by 20\% gives 205 and 283 passes (gap 24 points, $[11,41]$). Both groups fail the original joint criterion on the thin ring.
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=\linewidth]{figures/course_solver_contrast.pdf}
-  \caption{Midpoint minus Euler at four calls to the same OT-16 field. Positive changes mean more error. Bars are crossed paired-bootstrap 95\% intervals over 20 fit seeds and 16 test clouds.}
-  \label{fig:effects}
+  \includegraphics[width=\linewidth]{figures/course_tolerance.pdf}
+  \caption{Four-call Euler joint pass rates at a fixed projection cutoff and varied width cutoff. The frozen width limits are 1.4374 on moons and 1.1586 on the ring.}
+  \label{fig:tolerance}
 \end{figure}
+
+\paragraph{Trading group size for updates.}
+On ten fresh paired fits per target, giving OT-16 9,300 moon or 8,500 ring updates matches the mean measured process CPU time of 6,500 OT-64 updates within 1\%. At four calls the width gap shrinks to $-.053$ ($[-.132,.023]$) on moons and $+.332$ ($[.048,.526]$) on the ring. At two calls it stays positive on both ($+1.511$ and $+3.245$).
 
 \clearpage
 \input{overnight_findings}

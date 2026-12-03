@@ -1,4 +1,4 @@
-"""Draw the two main experimental figures from archived audit statistics."""
+"""Draw the course figures from archived audit statistics."""
 
 import argparse
 
@@ -71,9 +71,34 @@ def covariance_figure():
     save(fig, "course_covariance_control.pdf")
 
 
+def tolerance_figure():
+    report = read_config(RESULTS / "course_tolerance_audit.json")["regimes"]
+    fig, axes = plt.subplots(1, 2, figsize=(5.55, 1.70), sharey=True, layout="constrained")
+    for ax, (name, title) in zip(axes, (("moons_002", "Thin moons"), ("ring8_002", "Thin ring")), strict=True):
+        data = report[name]
+        rows = data["solvers"]["euler_4"]["thresholds"]["selected_rk4"]["support_cutoff"]
+        factors = [row["factor"] for row in rows]
+        ax.axvline(1, color="#858585", linewidth=.8, linestyle=":")
+        for group, color, marker, line in ((16, BLUE, "o", "-"), (64, ORANGE, "s", "--")):
+            passes = [row[f"ot{group}_passes"] for row in rows]
+            ax.plot(factors, 100 * np.asarray(passes) / data["paired_total"], color=color, label=f"OT-{group}",
+                    marker=marker, linestyle=line, linewidth=1.1, markersize=3.5)
+        ax.set_title(title, loc="left")
+        ax.set_xticks(factors, labels=[f"{factor:.1f}×" for factor in factors])
+        ax.set_ylim(-5, 105)
+        ax.set_yticks((0, 25, 50, 75, 100))
+        ax.grid(axis="y", color="#d4d4d4", linewidth=.55)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("Joint passes (%)")
+    axes[1].legend(loc="upper left", frameon=False)
+    fig.supxlabel("Width cutoff relative to the frozen level", fontsize=9)
+    save(fig, "course_tolerance.pdf")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("figure", choices=("solver", "covariance"))
+    figures = {"solver": solver_figure, "covariance": covariance_figure, "tolerance": tolerance_figure}
+    parser.add_argument("figure", choices=figures)
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42})
-    (solver_figure if args.figure == "solver" else covariance_figure)()
+    figures[args.figure]()
