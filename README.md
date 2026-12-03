@@ -4,17 +4,16 @@
 
 ## Paired study of local fidelity
 
-The [follow-up report](paper/overnight_report.pdf) checks the lecture panel directly, repeats the solver comparison on fresh draws, and tests an endpoint training loss and a clustered source. Rebuild its figures without refitting:
+The [four-page report](paper/overnight_report.pdf) gives absolute coupling scores and same-start endpoint errors, tests the solver reversal on fresh draws, and separates the clustered recipe comparison from the covariance ablation. Its image transfer section pairs the equal-training-time MNIST comparison with a direct-pixel control. The figures rebuild from the archived audit statistics.
 
 | Figure | Command from the repository root |
 | --- | --- |
-| Paired changes at fixed neural budgets | `python plot_overnight_effects.py` |
-| Cluster count and covariance controls | `python structural_prior_audit.py plot` |
-| Fixed official-MNIST examples | `python plot_mnist_transfer.py --replot results/overnight/mnist/mnist_fixed_examples.npz` |
+| Four-call Euler versus midpoint on the 20-seed confirmation | `python plot_course_results.py solver` |
+| Full versus trace-matched spherical covariance on thin moons | `python plot_course_results.py covariance` |
 
 `cd paper && tectonic overnight_report.tex` builds the follow-up report. Run `python lecture_recipe_reconstruction.py` from the repository root to regenerate the lecture point clouds, the printed costs and grid counts, and the 500-draw ensemble. It uses the archived marker coordinates for independent pixel alignment. `python plot_lecture_recipe.py` draws the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
 
-The [clean archive replay](results/overnight/clean_archive_figures.json) records figure and report checks. With Tectonic 0.17.0 and Times New Roman, `SOURCE_DATE_EPOCH=1796237400 tectonic overnight_report.tex` from `paper` also fixes the PDF creation timestamp for an identical binary.
+The [clean archive replay](results/overnight/clean_archive_figures.json) records checks for earlier snapshots of the figures and report. With Tectonic 0.17.0 and Times New Roman, `SOURCE_DATE_EPOCH=1796237400 tectonic overnight_report.tex` from `paper` also fixes the PDF creation timestamp for an identical binary.
 
 ### Synthetic training and fixed audit
 
@@ -48,6 +47,8 @@ The plotted comparisons use five paired training seeds and 2,048 samples per eva
 The [independent synthetic replay](results/overnight/full_synthetic_replay.json) refits all 120 unconditional fields across discovery and confirmation from an extracted archive. It reproduces the frozen choices and per-seed/cloud scores within 2.8e−17. The [larger confirmation](results/overnight/fresh20/) uses 20 new seeds per coupling group on the two thin targets. The [train-only support audit](results/overnight/surrogate_support/) finds the same mean solver ordering as the exact support in all ten regime–cohort comparisons. Its distance calibration is weaker on thick moons.
 
 The [fixed coupling comparisons](results/overnight/coupling_solver_audit.json) answer the proposal's original question using the three pairing groups under two- and four-call Euler and 512-call RK4. They report paired intervals for each group difference and the fraction of the full OT gain recovered by OT-16. Endpoint RMSE to RK4 uses the same starting points and the same velocity checkpoint and measures numerical discrepancy.
+
+Run `python course_report_controls.py` after preparing the confirmation samplers above and the [20-seed sample archives](results/overnight/fresh20/README.md). It regenerates the [report controls](results/overnight/course_report_controls.json), including joint pass rates at the frozen limits, midpoint and Euler endpoint RMSE, and the local and unconditional flows with matching OT group size and solver.
 
 The [analytic population-field audit](results/overnight/population_flow_audit.json) evaluates the exact Gaussian-component conditional velocity, integrating over the arcs by quadrature. It uses independent and shared endpoint noise with the same marginals. Both give the four-call moons reversal and worse scores for midpoint on the thin ring. Run `python population_flow_audit.py` after preparing the synthetic audit clouds. The audit checks quadrature and RK4 convergence on fixed selection inputs before scoring the held-out clouds.
 
@@ -86,7 +87,7 @@ python overnight_time.py --device cuda --root overnight/confirm --confirm --sele
 - [The local mixture on MNIST](results/overnight/cluster_transfer/mnist_confirmation/summary.json) repeats the train-selected affine and conditional flow comparison on disjoint test images. Run `python cluster_image_transfer.py --dataset mnist --mnist-complement --device cpu` after the frozen complement baseline fits.
 - [Measured and analytic kernel sensitivity](results/overnight/mmd_width_sensitivity/sensitivity.pdf) separates noise power, dimension and bandwidth in a Gaussian width control. Regenerate with `python mmd_width_sensitivity.py`.
 - [Local endpoint corrections](results/overnight/mnist_postsolve/confirmation/summary.json) compare trace-only, full covariance, and an optional coordinate-quantile correction at two calls to the frozen field. `python mnist_postsolve.py --help` lists the replay options for a specified velocity and global checkpoint archive.
-- [Matched training time](results/overnight/mnist/compute_matched_velocity.json) compares the 6,500-step endpoint objective with 10,800 ordinary velocity updates, selected from a prior timing ratio. `python compare_mnist_compute.py --plan` reproduces the update calculation.
+- [Matched training time](results/overnight/mnist/compute_matched_velocity.json) compares the 6,500-step endpoint objective with 10,800 ordinary velocity updates, selected from a prior timing ratio. `python compare_mnist_compute.py --plan` reproduces the update calculation. The [sample gallery from the earlier MNIST cohort](results/overnight/mnist/mnist_fixed_examples.pdf) can be regenerated with `python plot_mnist_transfer.py --replot results/overnight/mnist/mnist_fixed_examples.npz`.
 - [The full Gaussian mixture fit](results/overnight/cluster_transfer/mnist_em/summary.json) starts EM at the same fitted full-covariance affine prior and keeps its selected component count. Use `python mnist_gmm_control.py` after the complement prior fit.
 - [The Fashion-MNIST confirmation](results/overnight/fashion/gradient_confirmation.json) repeats the gradient cap and projection on five fresh fits and official test images outside the first audit. The loader uses pinned [Fashion-MNIST release](https://github.com/zalandoresearch/fashion-mnist) checksums.
 - [Exact sorted CPU correction timings](results/overnight/mnist_postsolve/exact_cpu_timing.json) compare implementations on the same frozen models. `python mnist_postsolve.py --device cpu --sort-by-prototype` uses the sorted implementation for batches of at least 1,024.

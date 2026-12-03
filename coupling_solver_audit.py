@@ -21,13 +21,15 @@ GROUPS = (1, 16, 64)
 SOLVERS = ("euler_2", "euler_4", "rk4_512")
 
 
-def load_group(root, regime, target, group):
-    seed_metrics = {solver: [] for solver in SOLVERS}
-    endpoint_errors = {solver: [] for solver in SOLVERS[:-1]}
+def load_group(root, regime, target, group, solvers=SOLVERS):
+    if "rk4_512" not in solvers:
+        raise ValueError("Endpoint RMSE requires the 512-call RK4 reference.")
+    seed_metrics = {solver: [] for solver in solvers}
+    endpoint_errors = {solver: [] for solver in solvers if solver != "rk4_512"}
     for seed in regime["training_seeds"]:
         samples = {}
         teachers = set()
-        for solver in SOLVERS:
+        for solver in solvers:
             archive = root / "methods" / f"fm_{group}_{solver}" / regime["name"] / f"seed{seed}.npz"
             receipt = read_config(archive.with_suffix(".json"))
             identity = (receipt["method"], receipt["teacher_group"], receipt["nfe"], receipt["starts_sha256"])
@@ -41,7 +43,7 @@ def load_group(root, regime, target, group):
             seed_metrics[solver].append(metrics)
         if len(teachers) != 1:
             raise ValueError(f"Solvers did not use the same teacher in {regime['name']}, OT-{group}, seed {seed}.")
-        for solver in SOLVERS[:-1]:
+        for solver in endpoint_errors:
             difference = samples[solver] - samples["rk4_512"]
             endpoint_errors[solver].append(np.sqrt(np.mean(np.sum(difference**2, axis=-1), axis=-1)))
     return {

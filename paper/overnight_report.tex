@@ -16,12 +16,12 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing-cost reductions and measure how much of the OT-64 advantage OT-16 retains at low sampling budgets. On thin moons, midpoint improves sliced Wasserstein distance while worsening distances to the target support at four network evaluations. A simple width-error calculation explains how this can happen. Local covariances reduce the observed errors on fresh fits and samples, and an endpoint loss helps on held-out image features.
+We reproduce Lecture 11's pairing experiment. At two Euler calls on thin moons, OT-16 retains 92\% of OT-64's gain over independent pairing and has 57\% higher sliced Wasserstein error than OT-64. At four calls, midpoint lowers that score and raises endpoint and support errors. A matched control isolates the effect of covariance. Endpoint training improves MNIST PCA scores at comparable fit time and worsens direct pixel-space scores.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Minibatch optimal transport (OT) changes the pairs, and larger groups can yield straighter trajectories at higher training cost \citep{pooladian2023,tong2024,boite2026}. We ask whether OT-16 captures most of OT-64's gain over independent pairing at few Euler calls, and whether finer integration narrows the gap. We expect projection scores to understate errors normal to thin targets and local covariance to help where variation along the support dominates.
+Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We ask when OT-16 is enough at few Euler calls. We expect larger groups to reduce endpoint discrepancies to fine integration. We also expect projection scores to understate width errors on thin targets and local covariance to reduce them.
 
 \section{Lecture reproduction}
 
@@ -38,40 +38,44 @@ Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairin
 \clearpage
 
 \paragraph{Audit protocol.}
-We test two moons and an eight-mode ring at noise widths .02 and .12. We measure sample $\mathrm{SW}_2$ and $W_1/\sigma$ between distributions of distances to the noiseless support. Each unconditional field is a three-layer width-128 SiLU MLP trained for 6,500 Adam updates with batches of 256. We share starts and bootstrap five model seeds and twelve audit clouds. On three separate selection clouds, we minimize the larger error relative to its limit. The limits allow 2.5\% of the target RMS radius and .25 in $W_1/\sigma$ above the $\mathrm{SW}_2$-best RK4 reference. Confirmation keeps the choices and limits and uses independent fits and clouds.
+We test two moons and an eight-mode ring at noise widths .02 and .12. We measure $\mathrm{SW}_2$ over 128 projections and $W_1/\sigma$ between distributions of distances to the noiseless support. Each unconditional field is a three-layer width-128 SiLU MLP trained for 6,500 Adam updates with batches of 256. We freeze quality limits on three selection clouds at the best-$\mathrm{SW}_2$ RK4 reference plus allowances of 2.5\% of target RMS radius and .25 in $W_1/\sigma$. The thin-target confirmation below uses 20 new fits per group and 16 new clouds of 2,048 points. Intervals resample fit seeds and clouds in pairs.
 
-\paragraph{Coupling group at fixed cost.}
-At two Euler calls, OT-16 retains 91--93\% of OT-64's $\mathrm{SW}_2$ gain over independent pairing in the first confirmation. The gap nearly vanishes under RK4 on both moons (Table~\ref{tab:coupling-gaps}). On the thin ring, it remains .0153 in this audit and .0058 (95\% interval [.0012,.0115]) in a later audit with 20 new fits per group.
+\paragraph{Is OT-16 enough?}
+On thin moons at two Euler calls, OT-16 recovers 92.4\% of OT-64's gain over independent pairing, with $\mathrm{SW}_2$ of .0670 versus .0428 (Table~\ref{tab:coupling-gaps}). At four calls, 280 and 283 of 320 seed--cloud pairs pass the $\mathrm{SW}_2$ limit (.0555). Requiring both that limit and $W_1/\sigma\leq 1.4374$ gives 51 and 256 passes, a paired difference of $-64$ percentage points (95\% interval $[-80,-47]$).
 
 \begin{table}[h]
   \centering
   \small
-  \begin{tabular}{lrrr}
+  \begin{tabular}{llrrrr}
     \toprule
-    Target & Euler, 2 calls & Euler, 4 calls & RK4, 512 calls \\
+    Target & Pairing & Euler 2 & Euler 4 & RK4 512 & Endpoint RMSE \\
     \midrule
-    Moons, thin  & .0248 & .0061 & $-.0006$ \\
-    Moons, thick & .0285 & .0086 & .0004 \\
-    Ring, thin   & .0268 & .0178 & .0153 \\
-    Ring, thick  & .0240 & .0099 & .0075 \\
+    Thin moons & Independent & .3594 & .1743 & .0560 & .2746 \\
+               & OT-16       & .0670 & .0448 & .0377 & .0678 \\
+               & OT-64       & .0428 & .0383 & .0371 & .0446 \\
+    \midrule
+    Thin ring  & Independent & .4098 & .1527 & .1232 & .2310 \\
+               & OT-16       & .1056 & .0912 & .0953 & .0835 \\
+               & OT-64       & .0872 & .0862 & .0895 & .0595 \\
     \bottomrule
   \end{tabular}
-  \caption{OT-16 minus OT-64 $\mathrm{SW}_2$ on fresh fits and test clouds at fixed call counts. Positive differences favor OT-64.}
+  \caption{Mean $\mathrm{SW}_2$ to held-out samples at each call budget. Endpoint RMSE compares Euler at four calls with RK4 at 512 calls using the same initial noise and the same learned field.}
   \label{tab:coupling-gaps}
 \end{table}
 
-\paragraph{Fixed four-evaluation comparison.}
-On thin moons, OT-16 midpoint improves $\mathrm{SW}_2$ from .0419 to .0386 at four calls, while $W_1/\sigma$ rises from 1.606 to 2.076 (Figure~\ref{fig:effects}a). With 20 new fits and 16 new clouds, the changes are $-.0044$ ($[-.0068,-.0019]$) and $+.534$ ($[.446,.614]$). Comparing within equal-angle sectors in the first confirmation still raises local error by .726 ($[.610,.844]$). Thick moons also show the reversal. Both errors increase on the thin ring. Thick-ring differences are small and unstable across audits.
+Larger OT groups reduce same-start endpoint RMSE on both targets. Under RK4 the OT-16 minus OT-64 $\mathrm{SW}_2$ gap is .0006 on thin moons and .0058 ($[.0012,.0115]$) on the thin ring. On that ring, every four-call Euler pair from both groups exceeds the frozen support-error limit.
 
-For independent endpoints and $X_t=(1-t)X_0+tX_1$, quadrature over the arcs gives the population field $\mathbb{E}[X_1-X_0\mid X_t]$. On thin moons, midpoint minus Euler at four calls changes $\mathrm{SW}_2$ by $-.092$ ($[-.097,-.088]$) and $W_1/\sigma$ by $+.704$ ($[.616,.779]$) over twelve paired clouds.
+\paragraph{What does changing the integrator improve?}
+On thin moons, switching OT-16 from Euler to midpoint at four calls changes $\mathrm{SW}_2$ by $-.0044$ ($[-.0068,-.0019]$) and support error by $+.534$ ($[.446,.614]$). Endpoint RMSE rises from .0678 to .0747 (paired change .0069, $[.0046,.0089]$). Both distribution errors rise on the thin ring (Figure~\ref{fig:effects}). The moon width effect persists within equal-angle sectors ($+.726$, $[.610,.844]$, first confirmation). For independent endpoints and $X_t=(1-t)X_0+tX_1$, quadrature gives the population field $\mathbb{E}[X_1-X_0\mid X_t]$. Its four-call midpoint switch changes $\mathrm{SW}_2$ by $-.092$ and width error by $+.704$.
 
-\begin{figure}[b]
+\begin{figure}[h]
   \centering
-  \includegraphics[width=\linewidth]{figures/overnight_effects.pdf}
-  \caption{Paired percentage changes in error with 95\% bootstrap intervals. Panel (a) compares midpoint with Euler and resamples seeds and clouds. Panel (b) compares rollout with velocity regression and MMD with rollout alone, resampling seeds. Local scores are support-distance $W_1/\sigma$ in (a) and training-anchor radius $W_1$ in (b).}
+  \includegraphics[width=\linewidth]{figures/course_solver_contrast.pdf}
+  \caption{Midpoint minus Euler at four calls to the same OT-16 field. Positive changes mean more error. Bars are crossed paired-bootstrap 95\% intervals over 20 fit seeds and 16 test clouds.}
   \label{fig:effects}
 \end{figure}
 
+\clearpage
 \input{overnight_findings}
 
 \paragraph{Generative AI use.}
