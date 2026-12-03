@@ -18,8 +18,13 @@ SEED = 842737
 DRAWS = 10_000
 
 
-def summarize_panel(results, dataset, panel, suffix, evaluator):
-    decoded = read_config(results / "decoded_features" / f"{dataset}_decoded_features{suffix}.json")
+def summarize_panel(results, dataset, panel, suffix, cross_family):
+    decoded_path = results / "decoded_features" / f"{dataset}_decoded_features{suffix}.json"
+    reference_hash = hashlib.sha256(decoded_path.read_bytes()).hexdigest()
+    if reference_hash != cross_family["source_sha256"]["frozen_image_audit"]:
+        raise ValueError(f"The decoded archive does not match the {panel} evaluator receipt.")
+    evaluator = cross_family["cnn_checkpoint_sha256"]
+    decoded = read_config(decoded_path)
     direct = {
         arm: read_config(results / "direct_pixel" / f"{dataset}_{arm}{suffix}.json")
         for arm in ("velocity", "global")
@@ -30,10 +35,16 @@ def summarize_panel(results, dataset, panel, suffix, evaluator):
     if decoded["group"] != 16 or any(decoded["nfe"][arm] != 2 for arm in direct):
         raise ValueError(f"The decoded models do not share the planned OT group and two calls for {dataset}.")
     for arm, receipt in direct.items():
+        lock_path = results / "direct_pixel" / f"{dataset}_{arm}_fit_lock.json"
+        fit_lock = read_config(lock_path)
+        lock_hash = hashlib.sha256(lock_path.read_bytes()).hexdigest()
         if (receipt["audit_cloud_indices_sha256"] != primary_hash
                 or receipt["frozen_evaluator_sha256"] != evaluator
+                or receipt["frozen_reference_summary_sha256"] != reference_hash
+                or receipt["fixed_fit_lock_sha256"] != lock_hash
                 or receipt["dataset_sha256"] != decoded["dataset_sha256"]
-                or receipt["seeds"] != dataset_seeds):
+                or receipt["seeds"] != dataset_seeds
+                or (fit_lock["group"], fit_lock["nfe"], fit_lock["fit_settings"]["fit_updates"]) != (16, 2, 6_500)):
             raise ValueError(f"The {panel} evaluator or test cloud differs for {dataset}/{arm}.")
     if direct["velocity"]["direct_784d_starts_sha256"] != direct["global"]["direct_784d_starts_sha256"]:
         raise ValueError(f"Native-pixel sampling starts differ between objectives for {dataset}/{panel}.")
@@ -75,7 +86,7 @@ def main():
         evaluators = read_config(source)
         source_hashes[dataset] = hashlib.sha256(source.read_bytes()).hexdigest()
         reports[dataset] = {
-            panel: summarize_panel(args.results, dataset, panel, suffix, evaluators[panel]["cnn_checkpoint_sha256"])
+            panel: summarize_panel(args.results, dataset, panel, suffix, evaluators[panel])
             for panel, suffix in PANELS
         }
     write_json(args.out, {

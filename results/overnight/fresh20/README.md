@@ -17,4 +17,8 @@ python coupling_solver_audit.py --confirm overnight/fresh20 --regimes moons_002 
 python overnight_fixed.py --root overnight/fresh20 --regimes moons_002 ring8_002 --output overnight/fresh20/fixed_solver.json
 ```
 
+For a confirmation-only replay, regenerate the discovery index with `python overnight_evaluation.py prepare --root overnight` and keep the published discovery scores by adding `--reuse-discovery results/overnight/fresh20/coupling.json` to the coupling audit command.
+
+The [cold CPU replay](cold_replay.json) used a clean extraction and regenerated all 120 model files and 480 solver archives byte for byte. It also reproduced the paired fresh scores and the trajectory report.
+
 [Fixed solver contrast](fixed_solver.json) · [Coupling comparisons and all paired score matrices](coupling.json)

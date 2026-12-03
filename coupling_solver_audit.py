@@ -117,6 +117,8 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT / "overnight")
     parser.add_argument("--confirm", type=Path, default=ROOT / "overnight/confirm")
     parser.add_argument("--output", type=Path, default=ROOT / "results/overnight/coupling_solver_audit.json")
+    parser.add_argument("--reuse-discovery", type=Path,
+                        help="Keep the discovery block from this result while recomputing confirmation.")
     parser.add_argument("--bootstrap-draws", type=int, default=10_000)
     parser.add_argument("--bootstrap-seed", type=int, default=273901)
     parser.add_argument("--regimes", nargs="+", help="Restrict the fixed comparisons to listed prepared regimes.")
@@ -124,10 +126,19 @@ def main():
     discovery = read_config(args.root / "index.json")
     confirmation = read_config(args.confirm / "index.json")
     confirm_index(discovery, confirmation)
+    if args.reuse_discovery is None:
+        discovery_result = audit(args.root, discovery, args.bootstrap_draws, args.bootstrap_seed, args.regimes)
+    else:
+        archived = read_config(args.reuse_discovery)
+        discovery_result = archived["discovery"]
+        requested_names = {r["name"] for r in select_regimes(discovery, args.regimes)}
+        if (discovery_result["protocol"] != discovery or set(discovery_result["regimes"]) != requested_names
+                or archived["bootstrap_draws"] != args.bootstrap_draws or archived["bootstrap_seed"] != args.bootstrap_seed):
+            raise ValueError("The saved discovery result uses a different protocol or bootstrap.")
     write_json(args.output, {
         "bootstrap_draws": args.bootstrap_draws,
         "bootstrap_seed": args.bootstrap_seed,
-        "discovery": audit(args.root, discovery, args.bootstrap_draws, args.bootstrap_seed, args.regimes),
+        "discovery": discovery_result,
         "confirmation": audit(args.confirm, confirmation, args.bootstrap_draws, args.bootstrap_seed, args.regimes),
     })
 

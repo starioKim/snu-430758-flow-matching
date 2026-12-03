@@ -1,0 +1,84 @@
+{
+  "source_git_commit": "5f05a4801286648fda27d67e4c534b8bf9022425",
+  "platform": {
+    "device": "CPU",
+    "torch": "2.10.0+cu128",
+    "worker_threads": 1,
+    "trajectory_threads": 2,
+    "max_parallel_fit_workers": 4
+  },
+  "cohort": {
+    "regimes": [
+      "moons_002",
+      "ring8_002"
+    ],
+    "groups": [
+      1,
+      16,
+      64
+    ],
+    "paired_seeds_per_group": 20,
+    "selection_clouds": 3,
+    "audit_clouds": 16,
+    "samples_per_cloud": 2048
+  },
+  "training_and_solver_replay": {
+    "job_array": "52258",
+    "wall_time_by_array_index": [
+      "00:20:15",
+      "00:19:57",
+      "00:19:36",
+      "00:19:52"
+    ],
+    "settings": [
+      "euler_2",
+      "euler_4",
+      "midpoint_4",
+      "rk4_512"
+    ],
+    "checkpoints": 120,
+    "byte_identical_checkpoints": 120,
+    "max_absolute_parameter_difference": 0.0,
+    "endpoint_npz_archives": 480,
+    "byte_identical_endpoint_npz_archives": 480,
+    "split_arrays": 960,
+    "bitwise_equal_split_arrays": 960,
+    "samples": 18677760,
+    "coordinates": 37355520,
+    "max_absolute_coordinate_difference": 0.0,
+    "generated_start_and_target_archives": 8,
+    "byte_identical_start_and_target_archives": 8
+  },
+  "aggregate_replay": {
+    "coupling": {
+      "numeric_leaves": 11949,
+      "max_abs_difference": 0.0,
+      "byte_identical_entire_archive": true
+    },
+    "fixed_solver": {
+      "numeric_leaves": 65,
+      "max_abs_difference": 0.0,
+      "byte_identical_entire_archive": true
+    },
+    "trajectory": {
+      "numeric_leaves": 8724,
+      "max_abs_difference": 0.0,
+      "byte_identical_entire_archive": true
+    }
+  },
+  "output_sha256": {
+    "coupling.cold.json": "65d2ecea654ddd0582401d5fe43a26f7109744426bc907a1fb77eec7f4ad8f1b",
+    "fixed_solver.cold.json": "9bcaf320ce0dba85663b9d9b7214c556f25880006099308933a8d6ce35dae39c",
+    "trajectory.cold.json": "29d9135a66187d17735cf7e27cb4fad130cd21b5aa0337fe813cb045e6395eaf"
+  },
+  "trajectory_code_sha256": "dc06c71d3071e8371e57983433aa9f109bbae477f1ccd4e3f5a5bfca707be7be",
+  "reproduction": {
+    "reference": "results/overnight/fresh20/README.md",
+    "fresh_configuration": "regimes_config.json and config.json from the recorded Git commit",
+    "coupling": "Recompute confirmation with coupling_solver_audit.audit using the archived discovery protocol and original bootstrap seed; carry the committed discovery section verbatim. Newer CLI exposes this as --reuse-discovery.",
+    "fixed_solver": "python overnight_fixed.py --root overnight/fresh20 --regimes moons_002 ring8_002 --output fixed_solver.cold.json",
+    "trajectory": "python course_trajectory_audit.py --threads 2 --coupling-archive coupling.cold.json --output trajectory.cold.json",
+    "trajectory_sources": "This audit script was added after the recorded training source commit; use the script matching trajectory_code_sha256."
+  },
+  "scope": "Teacher training, start/target preparation, and all four solver endpoints were cold. The older discovery section of coupling was retained, since legacy discovery receipts predate checkpoint hashes. The fresh confirmation, solver summaries, and learned-trajectory audit were recomputed."
+}
