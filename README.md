@@ -170,6 +170,8 @@ python synthetic_atlas_replay.py --width-work "$width_replay" \
 
 The [atlas stability check](results/overnight/synthetic_atlas_replay.json) independently refits the training patches and quantile model five times on thin moons. The unchanged ordering checks admit all five refits and reject the ring banks.
 
+The [broader-moons atlas control](results/overnight/synthetic_atlas_broad_moons.json) keeps the same atlas checks and bin count. Rebuild it after the width-transfer replay with `python synthetic_atlas_broad_moons.py --width-work reproduction/overnight/synthetic_width_transfer_replay --work reproduction/overnight/synthetic_atlas_broad_replay --output reproduction/overnight/synthetic_atlas_broad_replay/result.json`.
+
 The [native MNIST loss control](results/overnight/direct_pixel/mnist_pca_endpoint_comparison.json) keeps the field in 784 dimensions and changes the auxiliary endpoint projections. The [official reserve](results/overnight/direct_pixel/mnist_pca_endpoint_reserve.json) uses the 784 rows outside the earlier archived test clouds. Starting from a clean copy:
 
 ```bash
@@ -217,6 +219,19 @@ python mnist_radius_repair.py --threads 1 --dataset "$image_archive/datasets/mni
   --budget-receipt results/overnight/mnist/radius_repair.json \
   --work reproduction/overnight/mnist_radius_repair_replay \
   --output reproduction/overnight/mnist_radius_repair_replay/result.json
+```
+
+The [MNIST reserve replay](results/overnight/mnist/radius_repair_reserve.json) reuses these models on the additional 784 images. The [Fashion radius transfer](results/overnight/fashion/radius_transfer.json) uses the MNIST-selected weight and a fresh set of fit seeds. Both decoded CNN scores improve at matched fit time, and predicted-class mass error increases.
+
+```bash
+python course_radius_transfer.py mnist-reserve --archive-root "$image_archive" \
+  --mnist-fit-work reproduction/overnight/mnist_radius_repair_replay \
+  --work "$image_archive/mnist_radius_reserve_replay" \
+  --output "$image_archive/mnist_radius_reserve_replay/result.json"
+python course_radius_transfer.py fashion --archive-root "$image_archive" \
+  --budget-receipt results/overnight/fashion/radius_transfer.json \
+  --work "$image_archive/fashion_radius_replay" \
+  --output "$image_archive/fashion_radius_replay/result.json"
 ```
 
 ```bash
