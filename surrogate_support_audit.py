@@ -164,14 +164,14 @@ def load_clouds(canonical, regime, index):
                                  "audit_target_array_sha256": array_sha(targets)}
 
 
-def read_endpoints(canonical, methods, regime, seed, provenance, check_legacy):
+def read_endpoints(canonical, methods, regime, seed, provenance, check_legacy, *, group=GROUP):
     samples, receipts = {}, {}
     for solver in SOLVERS:
-        entry = Path(f"fm_{GROUP}_{solver}") / regime["name"] / f"seed{seed}.npz"
+        entry = Path(f"fm_{group}_{solver}") / regime["name"] / f"seed{seed}.npz"
         path = methods / entry
         meta = read_config(path.with_suffix(".json"))
         if (meta["method"], meta["teacher_group"], meta["nfe"], meta["starts_sha256"]) != (
-            "baseline", GROUP, 4, provenance["start_archive_sha256"]
+            "baseline", group, 4, provenance["start_archive_sha256"]
         ) or not meta.get("teacher_sha256"):
             raise ValueError(f"Missing fixed sampler or teacher provenance for {path}.")
         with np.load(path, allow_pickle=False) as packed:

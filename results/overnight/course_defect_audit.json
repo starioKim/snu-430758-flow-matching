@@ -1,0 +1,372 @@
+{
+  "protocol": {
+    "schema": 1,
+    "seed": 923017,
+    "points_per_cloud": 2048,
+    "cloud_counts": {
+      "selection": 3,
+      "audit": 16
+    },
+    "regimes": [
+      {
+        "name": "moons_002",
+        "target_kind": "moons",
+        "sigma": 0.02,
+        "training_seeds": [
+          431,
+          449,
+          467,
+          487,
+          503,
+          521,
+          541,
+          557,
+          577,
+          593,
+          613,
+          631,
+          647,
+          661,
+          677,
+          691,
+          709,
+          727,
+          743,
+          761
+        ],
+        "projections": 128,
+        "training_config_hash": "fdb9a6d7fef7253fd099035c54342de77b7f1f2a664b14c52dff15ee6393bb17"
+      },
+      {
+        "name": "moons_012",
+        "target_kind": "moons",
+        "sigma": 0.12,
+        "training_seeds": [
+          431,
+          449,
+          467,
+          487,
+          503,
+          521,
+          541,
+          557,
+          577,
+          593,
+          613,
+          631,
+          647,
+          661,
+          677,
+          691,
+          709,
+          727,
+          743,
+          761
+        ],
+        "projections": 128,
+        "training_config_hash": "f05d0daf6728973e5c0781424c8851d539d2fc5f7eec7790aca821b9723ee00c"
+      },
+      {
+        "name": "ring8_002",
+        "target_kind": "ring8",
+        "sigma": 0.02,
+        "training_seeds": [
+          431,
+          449,
+          467,
+          487,
+          503,
+          521,
+          541,
+          557,
+          577,
+          593,
+          613,
+          631,
+          647,
+          661,
+          677,
+          691,
+          709,
+          727,
+          743,
+          761
+        ],
+        "projections": 128,
+        "training_config_hash": "0496fe350bc001fb61ea5a91608b0fcbb77b19e07cb9500944fa340971ae343e"
+      },
+      {
+        "name": "ring8_012",
+        "target_kind": "ring8",
+        "sigma": 0.12,
+        "training_seeds": [
+          431,
+          449,
+          467,
+          487,
+          503,
+          521,
+          541,
+          557,
+          577,
+          593,
+          613,
+          631,
+          647,
+          661,
+          677,
+          691,
+          709,
+          727,
+          743,
+          761
+        ],
+        "projections": 128,
+        "training_config_hash": "375544c0925113b31650c692e8c154000cd375f982b376289053f29b41fdf365"
+      }
+    ]
+  },
+  "bootstrap_seed": 632729,
+  "bootstrap_draws": 10000,
+  "audit_points_per_cloud": 256,
+  "identity": "Euler endpoint minus RK4 endpoint equals the sum of Euler step defects along the RK4 path plus the difference from evaluating Euler at its own off-path states.",
+  "squared_identity": "Mean square endpoint error equals the sum of squared parallel and transverse cumulative defects, squared feedback, and twice the defect-feedback inner product.",
+  "regimes": {
+    "moons_002": {
+      "test_starts_sha256": "15bdeb3c25f0fba1e15b0f459730551262c28dbe7a759ecd50a34426e3ad01df",
+      "max_archive_endpoint_coordinate_delta": 9.775161743164062e-06,
+      "max_decomposition_coordinate_residual": 3.5762786865234375e-07,
+      "per_group": {
+        "16": {
+          "squared_error": {
+            "mean": 0.004438889906681163,
+            "ci95": [
+              0.0040332127274660705,
+              0.00487713296176591
+            ]
+          },
+          "squared_parallel_defects": {
+            "mean": 0.002158066258246369,
+            "ci95": [
+              0.0020386298404624797,
+              0.0022810200782659583
+            ]
+          },
+          "squared_transverse_defects": {
+            "mean": 0.001471229043137498,
+            "ci95": [
+              0.0013944928765936854,
+              0.0015497929184540536
+            ]
+          },
+          "squared_feedback": {
+            "mean": 0.001786018923002261,
+            "ci95": [
+              0.0016078316386322206,
+              0.0019855329486696657
+            ]
+          },
+          "defect_feedback_interaction": {
+            "mean": -0.0009764243279587281,
+            "ci95": [
+              -0.001189316378611471,
+              -0.000733530493470903
+            ]
+          }
+        },
+        "64": {
+          "squared_error": {
+            "mean": 0.0019973529942517556,
+            "ci95": [
+              0.0018354258086702659,
+              0.0021587536779746376
+            ]
+          },
+          "squared_parallel_defects": {
+            "mean": 0.0008098143881626382,
+            "ci95": [
+              0.0007393066501526492,
+              0.0008797974187390476
+            ]
+          },
+          "squared_transverse_defects": {
+            "mean": 0.00045262415574781037,
+            "ci95": [
+              0.0004181898500076738,
+              0.0004888327938407921
+            ]
+          },
+          "squared_feedback": {
+            "mean": 0.0004922804633156377,
+            "ci95": [
+              0.000429880965217145,
+              0.0005581298178802361
+            ]
+          },
+          "defect_feedback_interaction": {
+            "mean": 0.000242633995522767,
+            "ci95": [
+              0.00016001529063655313,
+              0.0003221105658767934
+            ]
+          }
+        }
+      },
+      "ot16_minus_ot64": {
+        "squared_error": {
+          "mean": 0.0024415369124294066,
+          "ci95": [
+            0.002113912859327257,
+            0.0028137902592948877
+          ]
+        },
+        "squared_parallel_defects": {
+          "mean": 0.0013482518700837307,
+          "ci95": [
+            0.0012616504094856212,
+            0.0014392557972476058
+          ]
+        },
+        "squared_transverse_defects": {
+          "mean": 0.0010186048873896876,
+          "ci95": [
+            0.0009510041337226481,
+            0.0010890531284620626
+          ]
+        },
+        "squared_feedback": {
+          "mean": 0.0012937384596866236,
+          "ci95": [
+            0.0011475134102078074,
+            0.0014603640480750964
+          ]
+        },
+        "defect_feedback_interaction": {
+          "mean": -0.001219058323481495,
+          "ci95": [
+            -0.0014168083309428847,
+            -0.0009960700077225279
+          ]
+        }
+      }
+    },
+    "ring8_002": {
+      "test_starts_sha256": "c58472473dd3fd91c7f751ae9f18b9483be1068492b8fc9df6dbece0e8b2d03c",
+      "max_archive_endpoint_coordinate_delta": 1.0520219802856445e-05,
+      "max_decomposition_coordinate_residual": 3.5762786865234375e-07,
+      "per_group": {
+        "16": {
+          "squared_error": {
+            "mean": 0.007468279628034355,
+            "ci95": [
+              0.006398191043534748,
+              0.008412145460335732
+            ]
+          },
+          "squared_parallel_defects": {
+            "mean": 0.0031010182408509807,
+            "ci95": [
+              0.0029143236689984373,
+              0.0033073368892579855
+            ]
+          },
+          "squared_transverse_defects": {
+            "mean": 0.0015672950915358113,
+            "ci95": [
+              0.0012616250641316177,
+              0.0018411409303005844
+            ]
+          },
+          "squared_feedback": {
+            "mean": 0.00618030503516055,
+            "ci95": [
+              0.00551318593825073,
+              0.006849041097314749
+            ]
+          },
+          "defect_feedback_interaction": {
+            "mean": -0.003380338756761715,
+            "ci95": [
+              -0.003817059893789928,
+              -0.0029524598421679206
+            ]
+          }
+        },
+        "64": {
+          "squared_error": {
+            "mean": 0.003741383449292475,
+            "ci95": [
+              0.0033268504512888168,
+              0.004147842079264042
+            ]
+          },
+          "squared_parallel_defects": {
+            "mean": 0.0009119489285637462,
+            "ci95": [
+              0.0008558459159569744,
+              0.000972645773716127
+            ]
+          },
+          "squared_transverse_defects": {
+            "mean": 0.0007092272865931834,
+            "ci95": [
+              0.0006569300897082452,
+              0.0007613974020624369
+            ]
+          },
+          "squared_feedback": {
+            "mean": 0.0021102870436844126,
+            "ci95": [
+              0.0018289562666198448,
+              0.0023937714008382023
+            ]
+          },
+          "defect_feedback_interaction": {
+            "mean": 9.920171733474199e-06,
+            "ci95": [
+              -0.00019101214102529938,
+              0.0002046783347550855
+            ]
+          }
+        }
+      },
+      "ot16_minus_ot64": {
+        "squared_error": {
+          "mean": 0.00372689617874188,
+          "ci95": [
+            0.0029355209493911174,
+            0.004408925447533879
+          ]
+        },
+        "squared_parallel_defects": {
+          "mean": 0.0021890693122872352,
+          "ci95": [
+            0.0020284193317805545,
+            0.002364776903573778
+          ]
+        },
+        "squared_transverse_defects": {
+          "mean": 0.0008580678049426281,
+          "ci95": [
+            0.0005629003035377502,
+            0.0011237546252928644
+          ]
+        },
+        "squared_feedback": {
+          "mean": 0.004070017991476138,
+          "ci95": [
+            0.00358919736961956,
+            0.004555954921669232
+          ]
+        },
+        "defect_feedback_interaction": {
+          "mean": -0.0033902589284951906,
+          "ci95": [
+            -0.003791154026086708,
+            -0.0030032708017459202
+          ]
+        }
+      }
+    }
+  }
+}
