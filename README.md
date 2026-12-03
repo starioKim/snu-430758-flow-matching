@@ -110,6 +110,37 @@ python course_fit_horizon.py audit --work "$horizon_root" --source-commit "$hori
 
 The [analytic population-field audit](results/overnight/population_flow_audit.json) evaluates the exact Gaussian-component conditional velocity, integrating over the arcs by quadrature. It uses independent and shared endpoint noise with the same marginals. Both give the four-call moons reversal and worse scores for midpoint on the thin ring. Run `python population_flow_audit.py` after preparing the synthetic audit clouds. The audit checks quadrature and RK4 convergence on fixed selection inputs before scoring the held-out clouds.
 
+### A6000 training and inference timing
+
+The A6000 controls calibrate OT-16 and OT-64 on one RTX A6000 with one host CPU thread. The fit timer covers the synchronized training loop, including CPU Hungarian assignments, input transfers, fused CUDA Adam, and EMA updates. Three separate seeds set the longer OT-16 budget, then ten paired fits per target audit three arms. A realized mean wall-time difference of at most 5% qualifies as time-matched. CPU scoring reuses the same held-out starts, targets, and metrics as the CPU training study.
+
+The longer OT-16 and OT-64 fits average 17.83 and 17.76 seconds on thin moons and 15.80 and 15.86 seconds on the thin ring. At two calls, OT-64 has lower projection and width errors on both targets. At four calls, the moon projection gap persists and the width difference is unresolved. On the ring, OT-16 has lower projection error and higher width error. Rebuild the CPU and A6000 comparison with `python plot_course_results.py a6000`. [Thin moons audit](results/overnight/a6000/moons_002.json) · [Thin ring audit](results/overnight/a6000/ring8_002.json) · [Comparison figure](paper/figures/course_a6000_cost_matched.pdf)
+
+```bash
+mkdir -p reproduction/overnight
+a6000_work=$(mktemp -d "$PWD/reproduction/overnight/a6000.XXXXXX")
+FLOW_PYTHON="$(command -v python)" sbatch --wait --output "$a6000_work/slurm-%j.log" course_a6000.slurm "$a6000_work"
+export MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for regime in moons_002 ring8_002; do
+  python course_a6000.py score --regime "$regime" --work "$a6000_work"
+done
+```
+
+The job also measures serial sample latency for three paired checkpoints per target at batch sizes 1, 32, 256, and 2,048. It reports device-resident timings and timings with pageable CPU inputs and returned CPU outputs. At batch size 2,048, the median of the six OT-64 host-to-host latency medians is .916 ms at two calls and 1.743 ms at four. Request intervals resample forward and reverse timing blocks. [Thin moons latency](results/overnight/a6000/moons_002_latency.json) · [Thin ring latency](results/overnight/a6000/ring8_002_latency.json)
+
+The benchmark checkpoint pairs are included. To repeat latency measurements inside an A6000 allocation using one host CPU thread:
+
+```bash
+for regime in moons_002 ring8_002; do
+  checkpoints="results/overnight/a6000/checkpoints/$regime"
+  pairs=()
+  for seed in 1213 1237 1289; do
+    pairs+=(--pair "$checkpoints/ot16_time_matched/seed$seed.pt" "$checkpoints/ot64/seed$seed.pt")
+  done
+  python course_a6000_latency.py "${pairs[@]}" --calls 2 4 --out "$a6000_work/${regime}_latency.json"
+done
+```
+
 ### Held-out digit features
 
 The [synthetic bridge](results/overnight/synthetic_endpoint_bridge.json) fits the same projected endpoint loss on thin moons and the thin ring. It fixes the longer velocity baseline from fit timings before preparing the test clouds. Omit the budget receipt to recalibrate the update counts on a new CPU.

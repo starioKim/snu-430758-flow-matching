@@ -45,24 +45,30 @@ def solver_figure():
     save(fig, "course_solver_contrast.pdf")
 
 
-def cost_matched_figure():
+def cost_matched_figure(*, include_a6000=False):
     regimes = (("moons_002", "Thin moons", BLUE, "o"), ("ring8_002", "Thin ring", ORANGE, "s"))
-    reports = {
-        name: read_config(RESULTS / f"course_cost_{name}.json")["audit"]["ot16_minus_ot64"]["ot16_time_matched"]
-        for name, _, _, _ in regimes
-    }
+    cpu_pattern = "course_cost_{regime}.json"
+    sources = (("CPU", cpu_pattern), ("A6000", "a6000/{regime}.json")) if include_a6000 else (("", cpu_pattern),)
+    rows = []
+    for name, label, color, marker in regimes:
+        for backend, pattern in sources:
+            receipt = read_config(RESULTS / pattern.format(regime=name))
+            report = receipt["audit"]["ot16_minus_ot64"]["ot16_time_matched"]
+            row_label = f"{label} · {backend}" if backend else label
+            rows.append((row_label, color, marker, report))
     metrics = (("sw2", r"Sliced Wasserstein $\mathrm{SW}_2$"), ("support_w1_sigma", r"Width error $W_1/\sigma$"))
-    fig, axes = plt.subplots(2, 2, figsize=(5.55, 2.36), sharey="row", layout="constrained")
+    fig, axes = plt.subplots(2, 2, figsize=(5.55, 3.25 if include_a6000 else 2.36),
+                             sharey="row", layout="constrained")
     for ax, (_, title) in zip(axes[0], metrics, strict=True):
         ax.set_title(title, fontsize=9, loc="left")
     for calls, (left, right) in zip((2, 4), axes, strict=True):
         left.set_ylabel(f"{calls} calls", fontweight="semibold", labelpad=8)
-        left.set_yticks(range(len(regimes)), labels=[label for _, label, _, _ in regimes])
-        left.set_ylim(1.5, -.5)
+        left.set_yticks(range(len(rows)), labels=[label for label, _, _, _ in rows])
+        left.set_ylim(len(rows) - .5, -.5)
         for ax, (metric, _) in zip((left, right), metrics, strict=True):
             ax.axvline(0, color="#777777", linewidth=.8, linestyle="--", zorder=0)
-            for index, (name, _, color, marker) in enumerate(regimes):
-                stat = reports[name][f"euler_{calls}"][metric]
+            for index, (_, color, marker, report) in enumerate(rows):
+                stat = report[f"euler_{calls}"][metric]
                 mean = stat["mean"]
                 low, high = stat["ci95"]
                 ax.errorbar(mean, index, xerr=[[mean - low], [high - mean]], color=color,
@@ -73,7 +79,7 @@ def cost_matched_figure():
             ax.tick_params(axis="y", length=0)
             ax.tick_params(axis="x", length=3, pad=2)
     fig.supxlabel("Error difference (OT-16 minus OT-64)", fontsize=9)
-    save(fig, "course_cost_matched.pdf")
+    save(fig, "course_a6000_cost_matched.pdf" if include_a6000 else "course_cost_matched.pdf")
 
 
 def covariance_figure():
@@ -130,7 +136,7 @@ def tolerance_figure():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     figures = {"solver": solver_figure, "covariance": covariance_figure, "tolerance": tolerance_figure,
-               "cost-matched": cost_matched_figure}
+               "cost-matched": cost_matched_figure, "a6000": lambda: cost_matched_figure(include_a6000=True)}
     parser.add_argument("figure", choices=figures)
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42})

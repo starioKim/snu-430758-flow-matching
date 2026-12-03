@@ -49,6 +49,7 @@ def fit(settings, seed, group, device):
     sample_target = target_sampler(settings.get("target_kind", "moons"))
     losses = []
     assignment_seconds = 0.0
+    synchronize(device)
     started = time.perf_counter()
     for update in range(updates):
         source = rng.standard_normal((batch, 2), dtype=np.float32)

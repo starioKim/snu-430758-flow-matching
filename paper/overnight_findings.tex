@@ -4,15 +4,18 @@
 With the same OT-16 field and four calls on thin moons, midpoint reduces $\mathrm{SW}_2$ by .0044 ($[.0019,.0068]$). Width error rises by .534 ($[.446,.614]$) and endpoint RMS rises from .0678 to .0747. Midpoint is closer to the reference in the distribution of sorted projections and farther from it for individual matched starts. On the thin ring, it increases both distribution errors.
 
 \paragraph{Changing speed along the same path.}
-Let $h(t)=t+a\sin(2\pi t)/(2\pi)$ for $|a|<1$. The field $h'(t)v(h(t),y)$ has solution $y(t)=x(h(t))$, preserving the path and exact endpoint of $x$. Four-call Euler evaluates the original field at $h(t_i)$ with weights $h'(t_i)/4$. On thin moons, $a=-.5$ raises OT-16 endpoint RMS by .0376 ($[.0357,.0394]$) versus $a=0$. Using the same evaluation times with exact increments $h(t_{i+1})-h(t_i)$ changes it by .0005 ($[-.0001,.0012]$). The large error comes from the weights on those evaluations.
+Let $h(t)=t+a\sin(2\pi t)/(2\pi)$ for $|a|<1$. The field $h'(t)v(h(t),y)$ preserves the path and exact endpoint. Four-call Euler uses times $h(t_i)$ and weights $h'(t_i)/4$. On thin moons, $a=-.5$ raises OT-16 endpoint RMS by .0376 ($[.0357,.0394]$) versus $a=0$. Keeping those times and using exact increments $h(t_{i+1})-h(t_i)$ changes RMS by .0005 ($[-.0001,.0012]$).
 
-On the ring, a clock chosen by endpoint RMS on separate fits and selection clouds reduces fresh endpoint RMS by .0020 ($[.0003,.0036]$) and raises width error by .549 ($[.453,.643]$). This gives the opposite mismatch on a fixed field.
+On the ring, a clock chosen by endpoint RMS on separate fits and selection clouds reduces fresh endpoint RMS by .0020 ($[.0003,.0036]$) and raises width error by .549 ($[.453,.643]$).
 
 \paragraph{Sensitivity of the width criterion.}
-At equal updates and four calls on thin moons, the OT-16 minus OT-64 width gap is .380 ($[.305,.459]$), or .381 with training-only support. Limits are set using the best-$\mathrm{SW}_2$ RK4 model on three separate selection clouds. OT-16 and OT-64 pass the projection limit on 280 and 283 of 320 pairs. Adding the frozen width limit gives 51 and 256 passes. Raising that limit by 20\% gives 205 and 283 passes. The original joint criterion gives zero passes for both ring groups.
+At equal updates and four calls on moons, the width gap is .380 ($[.305,.459]$), or .381 with training-only support. OT-16 and OT-64 pass both selection-set limits on 51 and 256 of 320 pairs. Raising the width limit by 20\% gives 205 and 283 passes.
+
+\paragraph{Training and latency on an RTX A6000.}
+Including CPU assignments in A6000 training wall time, 9,400 moon and 8,500 ring OT-16 updates match 6,500 OT-64 updates within .4\%. The two-call ordering repeats in the same CPU audit. At four calls, the moon width difference remains unresolved, and OT-16 again trades lower ring projection error for larger width error. Across six OT-64 checkpoints, median serial sampling latency for 2,048 points is .916 ms at two calls and 1.743 ms at four, including transfers to and from the host.
 
 \paragraph{Changing covariance in a local model.}
-We fit $k$-means to 16,384 training points and sample an affine Gaussian in each cell with its empirical frequency. Holding the assignments, means, weights and covariance trace fixed isolates anisotropy. On thin moons at $K=32$, full covariance reduces width error from .913 to .029 (paired change $-.884$, $[-.894,-.872]$) and $\mathrm{SW}_2$ from .0342 to .0331. On the thin ring, a spherical mixture with $K=8$ already matches the target family and both fits give width error .0237.
+We fit Gaussian mixtures to $k$-means cells from 16,384 training points, fixing the cell means, frequencies and covariance traces. On thin moons at $K=32$, full covariance lowers width error from .913 to .029 (paired change $-.884$, $[-.894,-.872]$) and $\mathrm{SW}_2$ from .0342 to .0331. On the ring at $K=8$, both fits give width error .0237.
 
 \begin{figure}[h]
   \centering
