@@ -8,6 +8,9 @@ Let $h(t)=t+a\sin(2\pi t)/(2\pi)$ for $|a|<1$. The field $h'(t)v(h(t),y)$ has so
 
 On the ring, a clock chosen by endpoint RMS on separate fits and selection clouds reduces fresh endpoint RMS by .0020 ($[.0003,.0036]$) and raises width error by .549 ($[.453,.643]$). This gives the opposite mismatch on a fixed field.
 
+\paragraph{Sensitivity of the width criterion.}
+At equal updates and four calls on thin moons, the OT-16 minus OT-64 width gap is .380 ($[.305,.459]$), or .381 with training-only support. Limits are set using the best-$\mathrm{SW}_2$ RK4 model on three separate selection clouds. OT-16 and OT-64 pass the projection limit on 280 and 283 of 320 pairs. Adding the frozen width limit gives 51 and 256 passes. Raising that limit by 20\% gives 205 and 283 passes. The original joint criterion gives zero passes for both ring groups.
+
 \paragraph{Changing covariance in a local model.}
 We fit $k$-means to 16,384 training points and sample an affine Gaussian in each cell with its empirical frequency. Holding the assignments, means, weights and covariance trace fixed isolates anisotropy. On thin moons at $K=32$, full covariance reduces width error from .913 to .029 (paired change $-.884$, $[-.894,-.872]$) and $\mathrm{SW}_2$ from .0342 to .0331. On the thin ring, a spherical mixture with $K=8$ already matches the target family and both fits give width error .0237.
 
@@ -19,7 +22,7 @@ We fit $k$-means to 16,384 training points and sample an affine Gaussian in each
 \end{figure}
 
 \paragraph{Training on coarse samples.}
-We train OT-16 on Euler rollouts of one, two and four calls. The projected term averages squared differences between sorted projections of 128 generated and real points along 32 directions, normalized by mean coordinate variance. For local geometry we fit 32 quadratic patches on separate training draws. The added term uses $W_1$ between generated and real distances to this bank, scaled by the training RMS distance. Three fits per candidate weight and six selection clouds choose .02, minimizing the bank width error subject to a 5\% projection tolerance.
+We add endpoint terms to velocity regression for OT-16, using Euler rollouts of one, two and four calls. The projected term averages squared differences between sorted projections of 128 generated and real points along 32 directions, normalized by mean coordinate variance. For local geometry we fit 32 quadratic patches on separate training draws. The local term uses $W_1$ between generated and real distances to this bank, scaled by the training RMS distance. Three fits per candidate weight and six selection clouds choose .02, minimizing the bank width error subject to a 5\% projection tolerance.
 
 \clearpage
 \section{Evaluation of endpoint training}
@@ -51,4 +54,4 @@ For MNIST we replace curve distance by distance to 2,048 reserved training ancho
 At identical 6,500 updates and OT assignments, adding a pixel endpoint loss raises frozen CNN $\mathrm{SW}_2$ on MNIST from .551 to .704. Restricting only that loss to 32 training PCA axes gives .445, a change of $-.106$ ($[-.109,-.103]$) from velocity training. The field still runs in 784 dimensions. With two random rank-32 subspaces the score increases by .024--.026 from velocity training. The PCA reversal repeats with a second CNN, on Fashion-MNIST \citep{xiao2017} and on both 784-image reserves.
 
 \paragraph{Conclusion.}
-Doubling OT-16 velocity training leaves a two-call projection gap. At four calls and matched CPU time, the width gap is unresolved on moons and persists on the ring. Local penalties lower two-call width or radius errors at comparable fit times, with angular- or class-mass trade-offs.
+At matched CPU time, OT-64 leads on both metrics at two calls. On eight additional moon fits, doubling OT-16 updates still leaves a two-call projection gap (.0672 versus .0439). At four calls on the ring, OT-16 leads in projection and OT-64 has better width. On thin moons, OT-64 has lower projection error and the width gap is unresolved. Local penalties lower two-call width or radius errors, with angular- or class-mass trade-offs.

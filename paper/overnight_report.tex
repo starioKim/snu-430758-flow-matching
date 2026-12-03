@@ -16,7 +16,7 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment and ask when OT-16 matches OT-64 in few-call sampling. At matched CPU training time, the four-call width gap is small on thin moons and persists on the ring. A projected score can improve as width fidelity falls. A training-only distance penalty improves both scores on thin moons and on decoded MNIST at comparable fit times.
+We reproduce Lecture 11's pairing experiment and compare OT-16 with OT-64 under fixed solver and training budgets. At four calls and matched CPU training time, OT-16 lowers projection error and increases width error on the ring. On thin moons, OT-16 raises projection error and the width gap is uncertain. A training-only distance penalty improves projection and local errors on thin moons and on decoded MNIST at comparable fit times.
 \end{abstract}
 
 \section{Introduction}
@@ -25,7 +25,7 @@ Flow matching regresses velocities along paths between noise and data \citep{lip
 
 \section{Lecture reproduction}
 
-We recover the plotted point clouds in Lecture 11 Figure 2 \citep{chun2026}. With NumPy's default generator at seed 11, we draw 64 standard Gaussian points. From the same generator, we draw uniform semicircle angles, equiprobable branches, and coordinate noise of standard deviation .025. We center the resulting two-moons cloud and scale it by 1.6. A coordinate transform fitted on the Gaussian markers alone predicts the two clouds to within .34 and .55 pixels RMS per coordinate.
+We recover the plotted point clouds in Lecture 11 Figure 2 \citep{chun2026}. With NumPy's default generator at seed 11, we draw 64 standard Gaussian points. From the same generator, we draw uniform semicircle angles, equiprobable branches, and coordinate noise of standard deviation .025. We center the resulting two-moons cloud and scale it by 1.6. A coordinate transform fitted on the Gaussian markers alone predicts the two clouds with RMS errors of .34 and .56 pixels per coordinate.
 
 The mean squared costs for independent, OT-16, and OT-64 pairing are 4.8076, .9934, and .7484, matching the slide's 4.81, .99, and .75 after rounding. On a 50-point uniform grid with endpoints excluded, 27, 12, and 3 pairs come within .03. Continuous minimization gives 35, 15, and 5. Several grids match the slide's counts, leaving its original grid unknown.
 
@@ -68,18 +68,15 @@ We test two moons and an eight-mode ring at noise widths .02 and .12. We train t
 \paragraph{What changes along the trajectory?}
 OT-16 recovers 92.4\% of OT-64's two-call improvement over independent pairing on thin moons, and its remaining $\mathrm{SW}_2$ is 57\% higher. At four calls OT-64 reduces endpoint error on both targets. The paired cut in path RMS is .0161 ($[.0153,.0169]$) on moons and .0095 ($[.0045,.0137]$) on the ring. The speed-invariant length excess $1-\|x_1-x_0\|/L$, where $L$ is total path length, falls from .0205 to .0077 on moons and from .0532 to .0191 on the ring. This ordering holds across 64, 128 and 256 shared starts per cloud and after refining the RK4 grid.
 
-\paragraph{How strict is the width criterion?}
-On thin moons, OT-16 has mean width error .380 higher than OT-64 at four Euler calls ($[.305,.459]$). Fitting the support from training points alone gives a gap of .381. The original limits use the best-$\mathrm{SW}_2$ RK4 model on three separate selection clouds plus allowances of 2.5\% of target RMS radius and .25 in $W_1/\sigma$. On fresh moons, 280 and 283 of 320 seed--cloud pairs pass the frozen $\mathrm{SW}_2$ limit. Adding the width limit gives 51 and 256 passes (gap 64 percentage points, $[47,80]$). Loosening the width cutoff by 20\% gives 205 and 283 passes (gap 24 points, $[11,41]$). Both groups fail the original joint criterion on the thin ring.
+\paragraph{What can OT-16 recover at matched training time?}
+Using separate timing fits, we give OT-16 9,300 updates on moons and 8,500 on the ring to match 6,500 OT-64 updates. On ten new paired fits per target, mean process CPU times agree within 1\%. At two Euler calls, OT-64 has lower errors on both targets (Figure~\ref{fig:matched-cost}). At four calls on moons, OT-16 raises $\mathrm{SW}_2$ by .0040 ($[.0019,.0059]$), while the width difference is $-.053$ ($[-.132,.023]$). On the ring, OT-16 lowers $\mathrm{SW}_2$ by .0030 ($[.0012,.0053]$) and raises width error by .332 ($[.048,.526]$). A claim of comparable width on moons would require a prespecified equivalence margin.
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=\linewidth]{figures/course_tolerance.pdf}
-  \caption{Four-call Euler joint pass rates at a fixed projection cutoff and varied width cutoff. The frozen width limits are 1.4374 on moons and 1.1586 on the ring.}
-  \label{fig:tolerance}
+  \includegraphics[width=\linewidth]{figures/course_cost_matched.pdf}
+  \caption{OT-16 minus OT-64 error at matched CPU training time for two and four Euler calls. Negative values favor OT-16. The 95\% intervals use 10 paired fits and 12 audit clouds per target.}
+  \label{fig:matched-cost}
 \end{figure}
-
-\paragraph{Trading group size for updates.}
-On ten fresh paired fits per target, giving OT-16 9,300 moon or 8,500 ring updates matches the mean measured process CPU time of 6,500 OT-64 updates within 1\%. At four calls the width gap shrinks to $-.053$ ($[-.132,.023]$) on moons and $+.332$ ($[.048,.526]$) on the ring. At two calls it stays positive on both ($+1.511$ and $+3.245$). On eight additional moon fits, even 13,000 OT-16 updates leave two-call $\mathrm{SW}_2$ at .0672 versus OT-64's .0439.
 
 \clearpage
 \input{overnight_findings}

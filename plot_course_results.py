@@ -6,6 +6,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 import numpy as np
 
 from flow import ROOT, read_config
@@ -42,6 +43,37 @@ def solver_figure():
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.tick_params(axis="y", length=0)
     save(fig, "course_solver_contrast.pdf")
+
+
+def cost_matched_figure():
+    regimes = (("moons_002", "Thin moons", BLUE, "o"), ("ring8_002", "Thin ring", ORANGE, "s"))
+    reports = {
+        name: read_config(RESULTS / f"course_cost_{name}.json")["audit"]["ot16_minus_ot64"]["ot16_time_matched"]
+        for name, _, _, _ in regimes
+    }
+    metrics = (("sw2", r"Sliced Wasserstein $\mathrm{SW}_2$"), ("support_w1_sigma", r"Width error $W_1/\sigma$"))
+    fig, axes = plt.subplots(2, 2, figsize=(5.55, 2.36), sharey="row", layout="constrained")
+    for ax, (_, title) in zip(axes[0], metrics, strict=True):
+        ax.set_title(title, fontsize=9, loc="left")
+    for calls, (left, right) in zip((2, 4), axes, strict=True):
+        left.set_ylabel(f"{calls} calls", fontweight="semibold", labelpad=8)
+        left.set_yticks(range(len(regimes)), labels=[label for _, label, _, _ in regimes])
+        left.set_ylim(1.5, -.5)
+        for ax, (metric, _) in zip((left, right), metrics, strict=True):
+            ax.axvline(0, color="#777777", linewidth=.8, linestyle="--", zorder=0)
+            for index, (name, _, color, marker) in enumerate(regimes):
+                stat = reports[name][f"euler_{calls}"][metric]
+                mean = stat["mean"]
+                low, high = stat["ci95"]
+                ax.errorbar(mean, index, xerr=[[mean - low], [high - mean]], color=color,
+                            marker=marker, markersize=4, linewidth=1.1, capsize=2)
+            ax.margins(x=.13)
+            ax.xaxis.set_major_locator(MaxNLocator(nbins=5, steps=(1, 2, 2.5, 5, 10)))
+            ax.spines[["top", "right", "left"]].set_visible(False)
+            ax.tick_params(axis="y", length=0)
+            ax.tick_params(axis="x", length=3, pad=2)
+    fig.supxlabel("Error difference (OT-16 minus OT-64)", fontsize=9)
+    save(fig, "course_cost_matched.pdf")
 
 
 def covariance_figure():
@@ -97,7 +129,8 @@ def tolerance_figure():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    figures = {"solver": solver_figure, "covariance": covariance_figure, "tolerance": tolerance_figure}
+    figures = {"solver": solver_figure, "covariance": covariance_figure, "tolerance": tolerance_figure,
+               "cost-matched": cost_matched_figure}
     parser.add_argument("figure", choices=figures)
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42})

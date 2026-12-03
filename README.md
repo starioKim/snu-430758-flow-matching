@@ -1,6 +1,6 @@
 # Local Geometry in Few-Step Flow Matching
 
-430.758 Generative Diffusion Models, Track D. The [four-page report](paper/overnight_report.pdf) reconstructs Lecture 11 Figure 2, measures learned trajectories across coupling groups, and tests how fixed-call integration affects sample width. The [earlier report](paper/report.pdf) documents the original two-moons experiment and its four-regime extension.
+430.758 Generative Diffusion Models, Track D. The [four-page report](paper/overnight_report.pdf) reconstructs Lecture 11 Figure 2, measures learned trajectories across coupling groups, and compares projection and width errors at fixed solver calls and matched CPU training times. The [earlier report](paper/report.pdf) documents the original two-moons experiment and its four-regime extension.
 
 ## Paired study of local fidelity
 
@@ -10,7 +10,7 @@ The [clean replay records](results/overnight/course_replays.json) give the scope
 
 | Figure | Command from the repository root |
 | --- | --- |
-| Four-call Euler joint pass rates as the width cutoff varies | `python plot_course_results.py tolerance` |
+| OT-16 minus OT-64 error at two and four Euler calls with matched CPU training time | `python plot_course_results.py cost-matched` |
 | Full versus trace-matched spherical covariance on thin moons | `python plot_course_results.py covariance` |
 
 `cd paper && tectonic overnight_report.tex` builds the follow-up report. Run `python lecture_recipe_reconstruction.py` from the repository root to regenerate the lecture point clouds, the printed costs and grid counts, and the 500-draw ensemble. It uses the archived marker coordinates for independent pixel alignment. `python plot_lecture_recipe.py` draws the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
@@ -52,7 +52,7 @@ The [fixed coupling comparisons](results/overnight/coupling_solver_audit.json) a
 
 Run `python course_report_controls.py` after preparing the confirmation samplers above and the [20-seed sample archives](results/overnight/fresh20/README.md). It regenerates the [report controls](results/overnight/course_report_controls.json), including joint pass rates at the frozen limits, midpoint and Euler endpoint RMSE, and the local and unconditional flows with matching OT group size and solver.
 
-The [paired cutoff audit](results/overnight/course_tolerance_audit.json) varies either tolerance separately or both together, and includes an exploratory real-to-real reference calibrated on independent selection draws. The [trajectory audit](results/overnight/course_trajectory_audit.json) measures perpendicular chord deviation and path-length excess with the same frozen teacher files and Gaussian starts. The [time-change intervention](results/overnight/course_clock_audit.json) reparameterizes each continuous path and compares the same four Euler calls. The [clock selection study](results/overnight/course_clock_policy.json) locks the candidate selected on discovery models before scoring the 20 new seeds. With the fresh and discovery archives in place, run:
+The [paired cutoff audit](results/overnight/course_tolerance_audit.json) varies either tolerance separately or both together, and includes an exploratory real-to-real reference calibrated on independent selection draws. Run `python plot_course_results.py tolerance` to rebuild the [four-call pass rate figure](paper/figures/course_tolerance.pdf) at fixed updates. The [trajectory audit](results/overnight/course_trajectory_audit.json) measures perpendicular chord deviation and path-length excess with the same frozen teacher files and Gaussian starts. The [time-change intervention](results/overnight/course_clock_audit.json) reparameterizes each continuous path and compares the same four Euler calls. The [clock selection study](results/overnight/course_clock_policy.json) locks the candidate selected on discovery models before scoring the 20 new seeds. With the fresh and discovery archives in place, run:
 
 ```bash
 python course_tolerance_audit.py
