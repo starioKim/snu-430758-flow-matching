@@ -34,7 +34,17 @@
       "refitted_checkpoints": 37,
       "bitwise_equal_checkpoints": 37,
       "numeric_audit_scores_and_intervals_equal": true
+    },
+    "patch_mass_follow_up": {
+      "results": ["synthetic_mass_balance.json"],
+      "bitwise_equal_audit_checkpoints": 24,
+      "numeric_audit_scores_and_intervals_equal": true
     }
   },
+  "geometry_controls_replayed_from_cold_width_checkpoints": [
+    "synthetic_angular_cost_control.json",
+    "synthetic_conditional_quantiles.json",
+    "synthetic_atlas_replay.json"
+  ],
   "notes": "The derived confirmation results were byte-identical. The selection stage of the clock policy used the original discovery checkpoints. Separately refitted checkpoints include the width study's twelve development fits. Training time is remeasured on each replay."
 }

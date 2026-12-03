@@ -16,12 +16,12 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment. OT-64 learns straighter paths at equal updates. Extra OT-16 updates at matched CPU time narrow the four-call width gap. A training-only width penalty improves two-call thin-moon samples. In native-pixel MNIST, restricting the endpoint loss to training PCA projections reverses its effect on generated images.
+We reproduce Lecture 11's pairing experiment and ask when OT-16 matches OT-64 in few-call sampling. At matched CPU training time, the four-call width gap is small on thin moons and persists on the ring. A projected score can improve as width fidelity falls. A training-only distance penalty improves both scores on thin moons and on decoded MNIST at comparable fit times.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We ask when OT-16 is enough at a small Euler budget. We expect OT-64 to straighten learned trajectories and reduce numerical error. We test separately whether improving numerical accuracy also improves the distribution of samples, including its local width.
+Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We expect OT-64 to straighten learned trajectories and reduce numerical error. We test when extra OT-16 training can recover few-call quality, then ask whether training directly on the local shape of generated samples improves their width.
 
 \section{Lecture reproduction}
 
@@ -45,11 +45,12 @@ We test two moons and an eight-mode ring at noise widths .02 and .12. We train t
 \begin{table}[h]
   \centering
   \small
+  \setlength{\tabcolsep}{5pt}
   \begin{tabular}{llrrrrrr}
     \toprule
     & & \multicolumn{3}{c}{$\mathrm{SW}_2$ at stated calls} & \multicolumn{2}{c}{Four-call Euler} & \\
     \cmidrule(lr){3-5}\cmidrule(lr){6-7}
-    Target & Pairing & Euler 2 & Euler 4 & RK4 512 & Width & Endpoint RMS & Path RMS \\
+    Target & Pairing & Euler 2 & Euler 4 & RK4 512 & Width & Endpoint RMS & RK4 path RMS \\
     \midrule
     Thin moons & Independent & .3594 & .1743 & .0560 & 7.292 & .2746 & .1753 \\
                & OT-16       & .0670 & .0448 & .0377 & 1.611 & .0678 & .0347 \\

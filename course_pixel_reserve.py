@@ -11,7 +11,7 @@ from threadpoolctl import threadpool_limits
 import direct_pixel_transfer as direct
 import mnist_transfer as official
 from cluster_image_transfer import BASE, archive_sha
-from course_pixel_endpoint_scope import FOLDERS, verify_controls
+from course_pixel_endpoint_scope import FOLDERS, RANDOM_BASIS_SEEDS, verify_controls, verify_random
 from evaluate_pixel_completion import load_frozen_cnn
 from flow import ROOT, read_config, write_json
 from mnist_decoded_features import array_digest, image_distances, image_profiles
@@ -70,13 +70,18 @@ def audit_inputs(args, config, original_ids):
 def load_models(args, dataset_sha):
     base = args.archive_root
     locks, earlier, roots, fit_hashes = {}, {}, {}, {}
-    for name, suffix in FOLDERS.items():
+    folders = dict(FOLDERS)
+    if args.rank_control:
+        folders.update({f"random_{seed}": f"global_random32_seed{seed}" for seed in RANDOM_BASIS_SEEDS})
+    for name, suffix in folders.items():
         root = base / f"{args.dataset_kind}_direct_pixel_{suffix}"
         locks[name], earlier[name], _ = direct.replay_plan(
             SimpleNamespace(**{**vars(args), "replay_from": root}), torch.device("cpu"), dataset_sha)
         roots[name] = root
         fit_hashes[name] = archive_sha(root / "fit_lock.json")
     verify_controls(earlier, locks)
+    if args.rank_control:
+        verify_random(locks)
     return locks, roots, fit_hashes
 
 
@@ -101,6 +106,7 @@ def evaluate(args, dataset_sha):
         for name, lock in locks.items()
     }
     weights = bootstrap_weights(len(seeds), len(ids), DRAWS, np.random.default_rng(BOOTSTRAP_SEED))
+    comparison_arms = ("pca_loss", "pixel_loss", *(name for name in locks if name.startswith("random_")))
     panels = {}
     for idx, ((cnn, digest), target) in enumerate(zip(reviewers, targets, strict=True), start=1):
         network, metrics, directions, _ = cnn
@@ -116,7 +122,7 @@ def evaluate(args, dataset_sha):
             "means": {arm: {m: summarize(a, weights) for m, a in metrics.items()} for arm, metrics in values.items()},
             "loss_minus_velocity": {
                 arm: {m: summarize(a - values["velocity"][m], weights) for m, a in values[arm].items()}
-                for arm in ("pca_loss", "pixel_loss")
+                for arm in comparison_arms
             },
         }
     return {
@@ -133,11 +139,15 @@ def main():
     parser.add_argument("--archive-root", type=Path, default=BASE)
     parser.add_argument("--work", type=Path, default=ROOT / "reproduction/overnight/course_pixel_reserve")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--rank-control", action="store_true", help="Include the fixed random rank-32 MNIST controls.")
     args = parser.parse_args()
+    if args.rank_control and args.dataset_kind != "mnist":
+        parser.error("The two frozen random rank controls use MNIST.")
     args.dataset = args.archive_root / "datasets" / ("mnist.npz" if args.dataset_kind == "mnist" else "fashion_mnist")
     args.evaluator = args.first_evaluator = args.archive_root / f"{args.dataset_kind}_decoded_features"
     args.second_evaluator = args.evaluator.with_name(args.evaluator.name + "_second")
-    args.out = args.out or ROOT / "results/overnight/direct_pixel" / f"{args.dataset_kind}_pca_endpoint_reserve.json"
+    suffix = "endpoint_rank_reserve" if args.rank_control else "pca_endpoint_reserve"
+    args.out = args.out or ROOT / "results/overnight/direct_pixel" / f"{args.dataset_kind}_{suffix}.json"
     args.threads, args.seeds, args.smoke = 2, None, False
     torch.set_num_threads(args.threads)
     torch.use_deterministic_algorithms(True)

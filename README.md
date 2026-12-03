@@ -78,7 +78,7 @@ for regime in moons_002 moons_012 ring8_002 ring8_012; do
   python overnight_teachers.py --device cpu --output "$thickness_root/teachers" --regime "$regime" --groups 16 --seeds "${thickness_seeds[@]}"
   python overnight_baselines.py --device cpu --teachers "$thickness_root/teachers" --regimes "$regime" --groups 16 --data "$thickness_root/data" --output "$thickness_root/methods" --seeds "${thickness_seeds[@]}" --settings euler_4 midpoint_4 --timing-repetitions 0
 done
-python course_thickness_audit.py --root "$thickness_root"
+python course_thickness_audit.py --root "$thickness_root" --out "$thickness_root/result.json"
 ```
 
 The [training-only support audit for the coupling comparison](results/overnight/course_surrogate_coupling.json) reuses the support fitted on training draws to compare OT-16 and OT-64 with each of the two four-call solvers. Run `python course_surrogate_coupling.py` after preparing the [frozen support fit and fresh samples](results/overnight/surrogate_support/README.md).
@@ -104,7 +104,8 @@ python course_fit_horizon.py freeze --work "$horizon_root" --source-commit "$hor
 for shard in 0 1; do
   python course_fit_horizon.py fit --work "$horizon_root" --source-commit "$horizon_source" --shard "$shard"
 done
-python course_fit_horizon.py audit --work "$horizon_root" --source-commit "$horizon_source" --threads 2
+python course_fit_horizon.py audit --work "$horizon_root" --source-commit "$horizon_source" --threads 2 \
+  --out "$horizon_root/result.json"
 ```
 
 The [analytic population-field audit](results/overnight/population_flow_audit.json) evaluates the exact Gaussian-component conditional velocity, integrating over the arcs by quadrature. It uses independent and shared endpoint noise with the same marginals. Both give the four-call moons reversal and worse scores for midpoint on the thin ring. Run `python population_flow_audit.py` after preparing the synthetic audit clouds. The audit checks quadrature and RK4 convergence on fixed selection inputs before scoring the held-out clouds.
@@ -130,7 +131,8 @@ python synthetic_width_repair.py --threads 1 \
   --budget-receipt results/overnight/synthetic_width_repair.json \
   --work reproduction/overnight/synthetic_width_repair_replay \
   --output reproduction/overnight/synthetic_width_repair_replay/result.json
-python synthetic_width_transfer.py --threads 1 --work reproduction/overnight/synthetic_width_transfer_replay
+python synthetic_width_transfer.py --threads 1 --work reproduction/overnight/synthetic_width_transfer_replay \
+  --output reproduction/overnight/synthetic_width_transfer_replay/result.json
 ```
 
 The [transfer audit](results/overnight/synthetic_width_transfer.json) holds the moon-selected weight fixed on thin rings and wider moons at equal updates. Its OT-64 comparison regenerates the exact primary thin-moon test inputs using the published width result.
@@ -140,9 +142,33 @@ The [patch-mass follow-up](results/overnight/synthetic_mass_balance.json) improv
 The [angular transport follow-up](results/overnight/synthetic_angular_transport.json) builds two ordered chains from training-patch centers and learns a monotone coordinate map within each chain. The method improves angular mass, width, and projection scores at two midpoint calls on fresh thin moons, with additional CPU work at inference. After replaying the width checkpoints above, run:
 
 ```bash
-python synthetic_angular_transport.py --width-work reproduction/overnight/synthetic_width_repair_replay \
-  --work reproduction/overnight/synthetic_angular_transport_replay
+width_replay=reproduction/overnight/synthetic_width_repair_replay
+angular_replay=reproduction/overnight/synthetic_angular_transport_replay
+angular_cost=reproduction/overnight/synthetic_angular_cost_replay
+python synthetic_angular_transport.py --width-work "$width_replay" \
+  --work "$angular_replay" --output "$angular_replay/result.json"
+python synthetic_angular_cost_control.py --width-work "$width_replay" \
+  --angular-work "$angular_replay" --angular-receipt "$angular_replay/result.json" \
+  --work "$angular_cost" --output "$angular_cost/result.json"
 ```
+
+The [end-to-end latency control](results/overnight/synthetic_angular_cost_control.json) finds that raw four-call Euler runs faster than corrected two-call midpoint on the tested CPU batches. Euler gives better width, with unresolved differences in projection and angular mass scores.
+
+The [conditional-quantile control](results/overnight/synthetic_conditional_quantiles.json) tests a signed-normal correction and a zero-neural-call sampler fitted to the same two ordered chains. After the angular replay above:
+
+```bash
+quantile_replay=reproduction/overnight/synthetic_conditional_quantiles_replay
+atlas_replay=reproduction/overnight/synthetic_atlas_replay
+python synthetic_conditional_quantiles.py --width-work "$width_replay" \
+  --angular-work "$angular_replay" --angular-receipt "$angular_replay/result.json" \
+  --work "$quantile_replay" --output "$quantile_replay/result.json"
+python synthetic_atlas_replay.py --width-work "$width_replay" \
+  --angular-work "$angular_replay" --angular-receipt "$angular_replay/result.json" \
+  --conditional-work "$quantile_replay" --conditional-receipt "$quantile_replay/result.json" \
+  --work "$atlas_replay" --output "$atlas_replay/result.json"
+```
+
+The [atlas stability check](results/overnight/synthetic_atlas_replay.json) independently refits the training patches and quantile model five times on thin moons. The unchanged ordering checks admit all five refits and reject the ring banks.
 
 The [native MNIST loss control](results/overnight/direct_pixel/mnist_pca_endpoint_comparison.json) keeps the field in 784 dimensions and changes the auxiliary endpoint projections. The [official reserve](results/overnight/direct_pixel/mnist_pca_endpoint_reserve.json) uses the 784 rows outside the earlier archived test clouds. Starting from a clean copy:
 
@@ -155,11 +181,43 @@ for arm in global global_pca32; do
   python direct_pixel_transfer.py --dataset-kind mnist --archive-root "$image_archive" \
     --replay-from "$image_archive/mnist_direct_pixel_${arm}"
 done
-python course_pixel_endpoint_scope.py --dataset-kind mnist --archive-root "$image_archive"
-python course_pixel_reserve.py --dataset-kind mnist --archive-root "$image_archive"
+python course_pixel_endpoint_scope.py --dataset-kind mnist --archive-root "$image_archive" \
+  --out "$image_archive/mnist_endpoint_comparison.json"
+python course_pixel_reserve.py --dataset-kind mnist --archive-root "$image_archive" \
+  --out "$image_archive/mnist_endpoint_reserve.json"
 ```
 
 Use `fashion` in place of `mnist` throughout to replay Fashion-MNIST. The [matched controls](results/overnight/direct_pixel/fashion_pca_endpoint_comparison.json) and [official reserve](results/overnight/direct_pixel/fashion_pca_endpoint_reserve.json) use the same evaluation design.
+
+The [rank-matched MNIST controls](results/overnight/direct_pixel/mnist_endpoint_rank_control.json) use two fixed random rank-32 bases, the same variance-normalization rule, and the same minibatch assignments as the PCA comparison. The training-only gradient probe is for the first active rollout of one seed. Run these controls after the MNIST image replay:
+
+```bash
+for basis in 248981 591647; do
+  python direct_pixel_transfer.py --dataset-kind mnist --archive-root "$image_archive" \
+    --fit-objective global --random-endpoint-subspace "$basis"
+  python direct_pixel_transfer.py --dataset-kind mnist --archive-root "$image_archive" \
+    --replay-from "$image_archive/mnist_direct_pixel_global_random32_seed${basis}"
+done
+python direct_pixel_transfer.py --dataset-kind mnist --archive-root "$image_archive" \
+  --fit-objective global --pca-endpoint-loss --seeds 233 \
+  --out "$image_archive/mnist_direct_pixel_global_pca32_gradient"
+python course_pixel_endpoint_scope.py --rank-control --archive-root "$image_archive" \
+  --out "$image_archive/mnist_rank_comparison.json"
+python course_pixel_reserve.py --dataset-kind mnist --rank-control --archive-root "$image_archive" \
+  --out "$image_archive/mnist_rank_reserve.json"
+```
+
+The [MNIST radius penalty](results/overnight/mnist/radius_repair.json) excludes the anchor bank and radius-scale calibration rows from flow fitting. A separate training split selects the strength. The audit scores decoded samples with the two frozen CNNs and with raw pixel projections. After the MNIST image replay:
+
+```bash
+python mnist_radius_repair.py --threads 1 --dataset "$image_archive/datasets/mnist.npz" \
+  --split-reference "$image_archive/mnist_confirm_cpu_global" \
+  --evaluator "$image_archive/mnist_decoded_features" \
+  --second-evaluator "$image_archive/mnist_decoded_features_second" \
+  --budget-receipt results/overnight/mnist/radius_repair.json \
+  --work reproduction/overnight/mnist_radius_repair_replay \
+  --output reproduction/overnight/mnist_radius_repair_replay/result.json
+```
 
 ```bash
 for objective in velocity global local; do

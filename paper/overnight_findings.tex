@@ -1,16 +1,12 @@
 \section{Numerical accuracy and sample quality}
 
 \paragraph{Changing the integrator.}
-With the same OT-16 field and four calls on thin moons, midpoint reduces $\mathrm{SW}_2$ by .0044 ($[.0019,.0068]$). Width error rises by .534 ($[.446,.614]$) and endpoint RMS rises from .0678 to .0747. For each sorted projection, write its deviation from the target as $b+e$, with $b=q_{\mathrm{RK4}}-q_{\mathrm{data}}$ and $e=q_{\mathrm{solver}}-q_{\mathrm{RK4}}$. Midpoint reduces the mean squared quantile shift $e^2$ by $4.26\times10^{-4}$ despite the higher same-start endpoint error. On the thin ring, OT-16 midpoint increases both distribution errors.
-
-A separate ten-seed test with noise widths .02 and .12 gives midpoint's excess raw width error as .0103 and .0116 on moons. On the ring it falls from .0199 to $-.0009$, with a broad-minus-thin difference of $-.0208$ ($[-.0328,-.0088]$) and an unresolved effect on the broad ring. The moon gap shrinks after dividing by $\sigma$, while its raw-unit change remains unresolved.
+With the same OT-16 field and four calls on thin moons, midpoint reduces $\mathrm{SW}_2$ by .0044 ($[.0019,.0068]$). Width error rises by .534 ($[.446,.614]$) and endpoint RMS rises from .0678 to .0747. Midpoint is closer to the reference in the distribution of sorted projections and farther from it for individual matched starts. On the thin ring, it increases both distribution errors.
 
 \paragraph{Changing speed along the same path.}
 Let $h(t)=t+a\sin(2\pi t)/(2\pi)$ for $|a|<1$. The field $h'(t)v(h(t),y)$ has solution $y(t)=x(h(t))$, preserving the path and exact endpoint of $x$. Four-call Euler evaluates the original field at $h(t_i)$ with weights $h'(t_i)/4$. On thin moons, $a=-.5$ raises OT-16 endpoint RMS by .0376 ($[.0357,.0394]$) versus $a=0$. Using the same evaluation times with exact increments $h(t_{i+1})-h(t_i)$ changes it by .0005 ($[-.0001,.0012]$). The large error comes from the weights on those evaluations.
 
-We choose one of seven clocks by endpoint RMS on five discovery fits and three selection clouds. On the ring, the selected $a=.25$ lowers endpoint RMS by .0020 ($[.0003,.0036]$) and raises width error by .549 ($[.453,.643]$) on 20 new fits. At that same clock, exact increments raise RMS by .0012 and width error by .050. On moons selection retains $a=0$.
-
-Evaluating the four Euler steps on the RK4 path separates accumulated step defects from the change in field evaluations once Euler leaves that path. On the ring, the OT-16 minus OT-64 endpoint MSE gap includes .00219 in along-chord defects, .00086 in transverse defects and .00407 in off-path feedback, with a $-.00339$ interaction.
+On the ring, a clock chosen by endpoint RMS on separate fits and selection clouds reduces fresh endpoint RMS by .0020 ($[.0003,.0036]$) and raises width error by .549 ($[.453,.643]$). This gives the opposite mismatch on a fixed field.
 
 \paragraph{Changing covariance in a local model.}
 We fit $k$-means to 16,384 training points and sample an affine Gaussian in each cell with its empirical frequency. Holding the assignments, means, weights and covariance trace fixed isolates anisotropy. On thin moons at $K=32$, full covariance reduces width error from .913 to .029 (paired change $-.884$, $[-.894,-.872]$) and $\mathrm{SW}_2$ from .0342 to .0331. On the thin ring, a spherical mixture with $K=8$ already matches the target family and both fits give width error .0237.
@@ -22,35 +18,37 @@ We fit $k$-means to 16,384 training points and sample an affine Gaussian in each
   \label{fig:covariance}
 \end{figure}
 
+\paragraph{Training on coarse samples.}
+We train OT-16 on Euler rollouts of one, two and four calls. The projected term averages squared differences between sorted projections of 128 generated and real points along 32 directions, normalized by mean coordinate variance. For local geometry we fit 32 quadratic patches on separate training draws. The added term uses $W_1$ between generated and real distances to this bank, scaled by the training RMS distance. Three fits per candidate weight and six selection clouds choose .02, minimizing the bank width error subject to a 5\% projection tolerance.
+
 \clearpage
-\section{Training on coarse endpoints}
+\section{Evaluation of endpoint training}
 
-Since better integration can worsen sample width, we test a loss applied directly to the coarse rollout. It averages squared differences between sorted projections of 128 generated and real points along 32 random directions, normalized by mean coordinate variance. Training cycles through Euler at one, two and four calls. We apply the same loss to thin moons and MNIST with OT-16 and test one midpoint step (two neural calls).
-
-\paragraph{A width term for thin moons.}
-We fit a support bank of 32 local quadratic patches using separate training draws. The added loss matches sorted distances from generated and real minibatch points to this bank, scaled by the RMS distance on a training-only calibration draw. Three fits per candidate weight and six validation clouds select .02 by minimizing bank-based width error subject to at most a 5\% rise in projection error. The audit measures width against the true support on five fresh fits and twelve new clouds.
+We test one midpoint step (two calls) on independent samples. Each comparison in Table~\ref{tab:mnist-matched} uses longer control fits selected by timing before opening the test data.
 
 \begin{table}[h]
   \centering
   \small
   \begin{tabular}{llrrr}
     \toprule
-    Data & Loss comparison & CPU seconds & $\Delta\mathrm{SW}_2$ & $\Delta$ local \\
+    Data & Loss comparison & Fit wall time (s) & $\Delta\mathrm{SW}_2$ & $\Delta$ local \\
     \midrule
     Thin moons & Add projected endpoint & $22.49\to22.18$ & $+.0040$ & $+.632$ \\
     Thin moons & Add width to endpoint & $28.40\to28.53$ & $-.0088$ & $-2.266$ \\
                & Add both to velocity & $28.48\to28.53$ & $-.0055$ & $-1.931$ \\
-    MNIST PCA & Add projected endpoint & $28.71\to28.98$ & $-.0673$ & $-.215$ \\
+    MNIST PCA & Add anchor radius & $30.24\to30.05$ & $-.0058$ & $-.081$ \\
     \bottomrule
   \end{tabular}
-  \caption{Changes at comparable mean CPU fit times, with five paired fits per study. The two width comparisons use a separate cohort from the first moon comparison. The local score is $W_1/\sigma$ on moons and nearest-anchor radius $W_1$ in PCA.}
+  \caption{Changes at comparable mean wall times on CPU, with five paired fits per study. The two width comparisons use a separate cohort from the first moon comparison. The local score is $W_1/\sigma$ on moons and nearest-anchor radius $W_1$ in PCA.}
   \label{tab:mnist-matched}
 \end{table}
 
-Longer fits are chosen from timings before the audit. The projected moon loss improves Euler-2 $\mathrm{SW}_2$ by .0115 and raises width error by .132. Adding width improves midpoint $\mathrm{SW}_2$ by .0088 ($[.0052,.0134]$) and width by 2.266 ($[2.122,2.410]$) versus longer projected training. Relative to longer velocity training, angular mass error rises .0088 ($[.0022,.0160]$). The fixed weight improves both scores on thin rings and broad moons at equal updates and about 8\% more fit time.
+On twelve new moon clouds, adding width reduces true width error by 2.266 ($[2.122,2.410]$) compared with longer projected training. Relative to longer velocity training, angular mass error rises .0088 ($[.0022,.0160]$). The same weight improves both scores on thin rings and broad moons at equal updates and about 8\% more fit time.
+
+For MNIST we replace curve distance by distance to 2,048 reserved training anchors in 32D PCA. Calibration and minibatch rows are disjoint from these anchors. The radius term also reduces decoded feature $\mathrm{SW}_2$ by .0128 and .0054 with two frozen CNNs at matched time.
 
 \paragraph{Changing the loss coordinates on images.}
-MNIST PCA uses 54,000 training images and 2,048 anchors. At the same 6,500 updates and OT assignments, adding a pixel endpoint loss raises frozen CNN $\mathrm{SW}_2$ from .551 to .704. Restricting that loss to 32 training PCA axes gives .445, a change of $-.106$ ($[-.109,-.103]$) from velocity training. The reversal repeats under a second CNN and on Fashion-MNIST \citep{xiao2017}. It holds on the 784-image official reserve in both datasets.
+At identical 6,500 updates and OT assignments, adding a pixel endpoint loss raises frozen CNN $\mathrm{SW}_2$ on MNIST from .551 to .704. Restricting only that loss to 32 training PCA axes gives .445, a change of $-.106$ ($[-.109,-.103]$) from velocity training. The field still runs in 784 dimensions. With two random rank-32 subspaces the score increases by .024--.026 from velocity training. The PCA reversal repeats with a second CNN, on Fashion-MNIST \citep{xiao2017} and on both 784-image reserves.
 
 \paragraph{Conclusion.}
 Doubling OT-16 velocity training leaves a two-call projection gap. At four calls and matched CPU time, the width gap is unresolved on moons and persists on the ring. Geometry-aware losses improve two-call samples at the same model capacity.
