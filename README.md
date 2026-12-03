@@ -109,6 +109,15 @@ python course_image_scope.py
 
 The [paired image scope audit](results/overnight/course_image_scope.json) uses the archived native-pixel and decoded PCA outputs with the same raw test images in each CNN panel.
 
+The [width repair](results/overnight/synthetic_width_repair.json) adds a sorted distance-profile loss to the projected rollout loss. The nearest-node support is fitted on separate training draws. Development scores select the width strength, and paired held-out fits compare analytic width, projection error, and angular mass error.
+
+```bash
+python synthetic_width_repair.py --threads 1 \
+  --budget-receipt results/overnight/synthetic_width_repair.json \
+  --work reproduction/overnight/synthetic_width_repair_replay \
+  --output reproduction/overnight/synthetic_width_repair_replay/result.json
+```
+
 ```bash
 for objective in velocity global local; do
   python digit_transfer.py --device cpu --fit-objective "$objective" --split-seed 195137 --generation-seed 529714 --seeds 103 127 151 181 211 --out "reproduction/overnight/digits_split2_$objective"

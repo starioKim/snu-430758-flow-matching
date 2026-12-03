@@ -56,7 +56,7 @@ def calibrate(sample_target, noise, seed, count, neighbors):
     return spread, (local, 2 * local, 4 * local)
 
 
-def fit(settings, args, group, seed, objective, device):
+def fit(settings, args, group, seed, objective, device, *, endpoint_penalty=None):
     torch.manual_seed(seed)
     model = Velocity(settings["width"], settings["depth"]).to(device)
     average = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(settings["ema_decay"]))
@@ -97,6 +97,8 @@ def fit(settings, args, group, seed, objective, device):
             if objective == "local":
                 local = local_discrepancy(generated, truth, inverse_bandwidths)
             loss = flow_loss + weight * (args.global_weight * projection + args.local_weight * local)
+            if endpoint_penalty is not None:
+                loss = loss + weight * endpoint_penalty(generated, truth)
         progress = index / max(args.updates - 1, 1)
         base, floor = settings["learning_rate"], settings["final_learning_rate"]
         optimizer.param_groups[0]["lr"] = floor + (base - floor) * (1 + math.cos(math.pi * progress)) / 2

@@ -29,30 +29,30 @@ At two midpoint calls with OT-64, a flow trained on whitened local coordinates r
 
 Since better integration can worsen sample width, we test a loss applied directly to the coarse rollout. It averages squared differences between sorted projections of 128 generated and real points along 32 random directions, normalized by mean coordinate variance. Training cycles through Euler at one, two and four calls. We apply the same loss to thin moons and MNIST with OT-16 and test one midpoint step (two neural calls).
 
+\paragraph{A width term for thin moons.}
+We fit a support bank of 32 local quadratic patches using separate training draws. The added loss matches sorted distances from generated and real minibatch points to this bank, scaled by the RMS distance on a training-only calibration draw. Three fits per candidate weight and six validation clouds select .02 by minimizing bank-based width error subject to at most a 5\% rise in projection error. The audit measures width against the true support on five fresh fits and twelve new clouds.
+
 \begin{table}[h]
   \centering
   \small
-  \begin{tabular}{llrrrr}
+  \begin{tabular}{llrrr}
     \toprule
-    Data & Training objective & Updates & CPU seconds & $\mathrm{SW}_2$ & Local score \\
+    Data & Loss comparison & CPU seconds & $\Delta\mathrm{SW}_2$ & $\Delta$ local \\
     \midrule
-    Thin moons & Velocity & 6,500 & 12.55 & .0554 & 4.220 \\
-               & Velocity, longer fit & 11,500 & 22.49 & .0532 & 3.599 \\
-               & Velocity + endpoint & 6,500 & 22.18 & .0572 & 4.231 \\
-    \midrule
-    MNIST PCA & Velocity & 6,500 & 17.44 & .1605 & .7488 \\
-              & Velocity, longer fit & 10,800 & 28.71 & .1792 & .7361 \\
-              & Velocity + endpoint & 6,500 & 28.98 & .1119 & .5207 \\
+    Thin moons & Add projected endpoint & $22.49\to22.18$ & $+.0040$ & $+.632$ \\
+    Thin moons & Add width to endpoint & $28.40\to28.53$ & $-.0088$ & $-2.266$ \\
+               & Add both to velocity & $28.48\to28.53$ & $-.0055$ & $-1.931$ \\
+    MNIST PCA & Add projected endpoint & $28.71\to28.98$ & $-.0673$ & $-.215$ \\
     \bottomrule
   \end{tabular}
-  \caption{Held-out scores with five paired fits per dataset. The local score is $W_1/\sigma$ on moons and the $W_1$ distance between distributions of nearest-anchor distances in MNIST's 32D PCA space.}
+  \caption{Changes after adding terms to the training loss, at comparable mean CPU fit times. Each study pairs five fits and uses separate test clouds. The two width comparisons reuse the same cohort, drawn separately from the projected moon study. Local means $W_1/\sigma$ on moons and nearest-anchor radius $W_1$ in PCA.}
   \label{tab:mnist-matched}
 \end{table}
 
-Longer fits are chosen using training times before test evaluation. On 12 new moon clouds, the loss raises $\mathrm{SW}_2$ by .0040 ($[.0010,.0066]$) and width by .632 ($[.389,.883]$) versus the longer fit. At the two-call Euler grid used in training, it lowers moon $\mathrm{SW}_2$ by .0115 ($[.0100,.0131]$) and raises width by .132 ($[.042,.221]$). On three disjoint MNIST test clouds, it lowers midpoint $\mathrm{SW}_2$ by .0673 ($[.0595,.0739]$) and the radius score by .2153 ($[.2019,.2279]$). PCA uses 54,000 training images and 2,048 anchors. At equal updates, MNIST midpoint still improves on both scores and both moon intervals span zero.
+Longer fits are chosen using training times measured before the audit. The projected moon loss alone improves Euler-2 $\mathrm{SW}_2$ by .0115 and raises width error by .132 ($[.042,.221]$). Adding the width term improves midpoint projection error by .0088 ($[.0052,.0134]$) and true width by 2.266 ($[2.122,2.410]$) versus the longer projected fit. Against longer velocity training, both improve and angle-bin mass error rises by .0088 ($[.0022,.0160]$).
 
 \paragraph{Comparing images with one evaluator.}
-Using the same raw MNIST test images and frozen CNN, the loss changes feature $\mathrm{SW}_2$ by $-.024$ ($[-.028,-.020]$) after decoding PCA samples and by $+.153$ ($[.148,.158]$) when learned directly in pixels. Both contrasts use 6,500 updates. The signs repeat with a second CNN and on Fashion-MNIST \citep{xiao2017}. The two pipelines change the training representation and the OT geometry together.
+MNIST PCA uses 54,000 training images and 2,048 anchors, with three disjoint official test clouds. At 6,500 updates, the projected endpoint loss changes feature $\mathrm{SW}_2$ by $-.024$ ($[-.028,-.020]$) after decoding and $+.153$ ($[.148,.158]$) in the native-pixel flow, using the same test images and frozen CNN. The signs repeat under a second CNN and on Fashion-MNIST \citep{xiao2017}. The two pipelines change the training representation and OT geometry together.
 
 \paragraph{Conclusion.}
-OT-64 follows straighter paths at equal updates. Extra OT-16 updates at matched CPU time narrow the four-call width gap. Numerical endpoint error and sample width can move in opposite directions when only the integrator changes.
+OT-64 follows straighter paths at equal updates. Extra OT-16 updates narrow the four-call width gap at matched CPU time. A train-only width penalty can improve two-call thin-moon samples, with a remaining tradeoff in angular mass.

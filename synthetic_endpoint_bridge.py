@@ -69,7 +69,7 @@ def fit_arm(work, name, config, arm, seed, updates, device):
     return receipt
 
 
-def pairing_digest(settings, seed, updates):
+def pairing_digest(settings, seed, updates, *, group=GROUP):
     """Recreate the source, target, time, and index stream used by joint_rollout.fit."""
     rng = np.random.default_rng(seed)
     sample_target = target_sampler(settings["target_kind"])
@@ -79,7 +79,7 @@ def pairing_digest(settings, seed, updates):
         source = rng.standard_normal((batch, 2), dtype=np.float32)
         target = sample_target(rng, batch, noise).astype(np.float32)
         times = rng.random((batch, 1), dtype=np.float32)
-        pairs = assignment(source, target, GROUP)
+        pairs = assignment(source, target, group)
         for values in (source, target, times, pairs.astype("<i8", copy=False)):
             digest.update(values.tobytes())
     return digest.hexdigest()
