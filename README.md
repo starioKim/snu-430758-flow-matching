@@ -6,6 +6,8 @@
 
 The figures rebuild directly from archived results. The main synthetic comparison uses 20 paired fit seeds and 16 held-out clouds per target. Path diagnostics use a subset of the same starts and check their stability against finer RK4 grids.
 
+The [clean replay records](results/overnight/course_replays.json) give the scope and equality checks for the fresh teacher cohorts and the refitted course controls.
+
 | Figure | Command from the repository root |
 | --- | --- |
 | Four-call Euler joint pass rates as the width cutoff varies | `python plot_course_results.py tolerance` |
@@ -133,6 +135,15 @@ python synthetic_width_transfer.py --threads 1 --work reproduction/overnight/syn
 
 The [transfer audit](results/overnight/synthetic_width_transfer.json) holds the moon-selected weight fixed on thin rings and wider moons at equal updates. Its OT-64 comparison regenerates the exact primary thin-moon test inputs using the published width result.
 
+The [patch-mass follow-up](results/overnight/synthetic_mass_balance.json) improves the fitted patch occupancy score. The interval for its exact angular mass change at matched CPU time spans zero. Run `python synthetic_mass_balance.py --budget-receipt results/overnight/synthetic_mass_balance.json` to replay the published longer width-only control.
+
+The [angular transport follow-up](results/overnight/synthetic_angular_transport.json) builds two ordered chains from training-patch centers and learns a monotone coordinate map within each chain. The method improves angular mass, width, and projection scores at two midpoint calls on fresh thin moons, with additional CPU work at inference. After replaying the width checkpoints above, run:
+
+```bash
+python synthetic_angular_transport.py --width-work reproduction/overnight/synthetic_width_repair_replay \
+  --work reproduction/overnight/synthetic_angular_transport_replay
+```
+
 The [native MNIST loss control](results/overnight/direct_pixel/mnist_pca_endpoint_comparison.json) keeps the field in 784 dimensions and changes the auxiliary endpoint projections. The [official reserve](results/overnight/direct_pixel/mnist_pca_endpoint_reserve.json) uses the 784 rows outside the earlier archived test clouds. Starting from a clean copy:
 
 ```bash
@@ -147,6 +158,8 @@ done
 python course_pixel_endpoint_scope.py --dataset-kind mnist --archive-root "$image_archive"
 python course_pixel_reserve.py --dataset-kind mnist --archive-root "$image_archive"
 ```
+
+Use `fashion` in place of `mnist` throughout to replay Fashion-MNIST. The [matched controls](results/overnight/direct_pixel/fashion_pca_endpoint_comparison.json) and [official reserve](results/overnight/direct_pixel/fashion_pca_endpoint_reserve.json) use the same evaluation design.
 
 ```bash
 for objective in velocity global local; do
