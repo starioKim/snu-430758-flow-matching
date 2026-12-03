@@ -141,19 +141,50 @@ def timed_inference(samplers, settings, args, device):
     return result
 
 
+def endpoint_rollout(args, config, cnn, pca, scale):
+    random_seed = getattr(args, "random_endpoint_subspace", None)
+    if random_seed is not None:
+        matrix = np.random.default_rng(random_seed).standard_normal((PIXELS, 32))
+        basis, triangular = np.linalg.qr(matrix, mode="reduced")
+        components = np.ascontiguousarray((basis * np.sign(np.diag(triangular))).T, dtype=np.float32)
+        receipt = {"coordinates": "random_orthonormal_32", "basis_seed": random_seed,
+                   "basis_generator": "Gaussian matrix QR with positive diagonal in R"}
+    elif getattr(args, "pca_endpoint_loss", False):
+        components, pca_mean = pca
+        receipt = {"coordinates": "official_train_pca32", "mean_sha256": array_digest(pca_mean)}
+    else:
+        return {}, None
+    if components.shape != (32, PIXELS) or not np.allclose(components @ components.T, np.eye(32), atol=2e-6):
+        raise ValueError("The frozen endpoint projection must have 32 orthonormal pixel axes.")
+    rollout_scale = scale / config.pca_global_scale
+    receipt.update({
+        "evaluator_checkpoint_sha256": cnn["image_evaluator_sha256"],
+        "training_rows_sha256": cnn["fit"]["training_indices_sha256"],
+        "components_sha256": array_digest(components),
+        "pca_global_scale": config.pca_global_scale, "native_to_pca_linear_scale": rollout_scale,
+        "normalization": "Mean centered coordinate variance of the projected training images. The affine center "
+                         "cancels in differences of sorted projections.",
+        "directions": "Project the same 784D Gaussian draws used by the raw-pixel objective and normalize in 32D.",
+    })
+    return {"rollout_axes": components, "rollout_scale": rollout_scale}, receipt
+
+
 def lock_fits(args, config, dataset_sha, cnn, flow, pca, seeds, data, mean, scale, normalization, device):
     settings = fit_settings(args, config)
     pixel_mean = torch.from_numpy(mean)
     mean_device = pixel_mean.to(device)
     axes, retained_mean = (torch.from_numpy(values).to(device) for values in pca)
+    rollout_options, projection_receipt = endpoint_rollout(args, config, cnn, pca, scale)
     pca_folder = flow[settings.fit_objective]
     pca_source = read_config(pca_folder / "summary.json")
     archived_fit_costs = pca_source["fit_costs"][str(GROUP)]
     records = {}
     for seed in seeds:
         objective = "global with gradient cap" if getattr(settings, "cap_global_rollout", False) else settings.fit_objective
+        if projection_receipt is not None:
+            objective = f"global on {projection_receipt['coordinates']} endpoints"
         print(f"Fit {args.dataset_kind} direct {PIXELS}D {objective}, seed {seed}.", flush=True)
-        field, fit = digits.fit_velocity(data, GROUP, seed, settings, device)
+        field, fit = digits.fit_velocity(data, GROUP, seed, settings, device, **rollout_options)
         path = args.out / "weights" / f"group{GROUP}_seed{seed}.pt"
         digits.atomic_torch_save(path, {"teacher": {key: value.cpu() for key, value in field.state_dict().items()},
                                        "pixel_mean": pixel_mean, "pixel_scale": scale})
@@ -187,6 +218,8 @@ def lock_fits(args, config, dataset_sha, cnn, flow, pca, seeds, data, mean, scal
             spec[field] = getattr(settings, field)
     if getattr(settings, "cap_global_rollout", False):
         spec["cap_global_rollout"] = True
+    if projection_receipt is not None:
+        spec["endpoint_projection"] = projection_receipt
     lock = {
         "dataset": args.dataset_kind, "dataset_sha256": dataset_sha, "fit_locked_before_reading_test_images": True,
         "cnn_checkpoint_sha256": cnn["image_evaluator_sha256"], "audit_exclusion_sha256": config.audit_exclusion_sha256,
@@ -479,6 +512,11 @@ def parse_args(argv=None):
     parser.add_argument("--fit-objective", choices=("velocity", "global"), default="velocity")
     parser.add_argument("--cap-global-rollout", action="store_true",
                         help="Cap the global rollout gradient at 35%% of the velocity gradient norm during fitting.")
+    projection = parser.add_mutually_exclusive_group()
+    projection.add_argument("--pca-endpoint-loss", action="store_true",
+                            help="Use frozen training PCA-32 coordinates only for the global endpoint loss.")
+    projection.add_argument("--random-endpoint-subspace", type=int, metavar="SEED",
+                            help="Use a seeded random 32D subspace only for the global endpoint loss.")
     parser.add_argument("--fit-updates", type=int)
     parser.add_argument("--seeds", type=int, nargs="+")
     parser.add_argument("--timing-repetitions", type=int, default=12)
@@ -499,13 +537,21 @@ def parse_args(argv=None):
         parser.error("Checkpoint replay does not update weights.")
     if args.cap_global_rollout and (args.fit_objective != "global" or args.replay_from is not None):
         parser.error("--cap-global-rollout requires a new --fit-objective global fit.")
+    projected_loss = args.pca_endpoint_loss or args.random_endpoint_subspace is not None
+    if projected_loss and (args.fit_objective != "global" or args.cap_global_rollout or args.replay_from is not None):
+        parser.error("An endpoint subspace requires a new, uncapped --fit-objective global fit.")
+    if args.random_endpoint_subspace is not None and args.random_endpoint_subspace < 0:
+        parser.error("Use a nonnegative random endpoint basis seed.")
     args.dataset = args.dataset or args.archive_root / "datasets" / (
         "mnist.npz" if args.dataset_kind == "mnist" else "fashion_mnist")
     default_evaluator = args.archive_root / f"{args.dataset_kind}_decoded_features"
     args.first_evaluator = args.first_evaluator or default_evaluator
     args.evaluator = args.evaluator or (default_evaluator.with_name(default_evaluator.name + "_second")
                                        if args.replay_from else default_evaluator)
-    suffix = ("_capped" if args.cap_global_rollout else "") + ("_smoke" if args.smoke else "")
+    suffix = ("_capped" if args.cap_global_rollout else "") + ("_pca32" if args.pca_endpoint_loss else "")
+    if args.random_endpoint_subspace is not None:
+        suffix += f"_random32_seed{args.random_endpoint_subspace}"
+    suffix += "_smoke" if args.smoke else ""
     if args.replay_from is not None:
         args.out = args.out or args.replay_from.with_name(args.replay_from.name + "_second")
     else:

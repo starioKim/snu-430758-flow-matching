@@ -174,10 +174,22 @@ def calibrate_rollouts(train, args):
     return (local_scale, 2 * local_scale, 4 * local_scale), spread_squared, len(sample)
 
 
-def fit_velocity(train, group, seed, args, device):
+def rollout_gradient_norm(loss, parameters):
+    gradients = torch.autograd.grad(loss, parameters, retain_graph=True)
+    return float(torch.linalg.vector_norm(torch.stack([gradient.detach().norm() for gradient in gradients])))
+
+
+def fit_velocity(train, group, seed, args, device, *, rollout_axes=None, rollout_scale=1.0):
     torch.manual_seed(seed)
     rng = rng_for(seed, 0, args.generation_seed)
     dims = train.shape[1]
+    if rollout_axes is not None:
+        if (args.fit_objective != "global" or rollout_axes.ndim != 2 or rollout_axes.shape[1] != dims
+                or not 0 < rollout_axes.shape[0] < dims or not np.isfinite(rollout_axes).all()
+                or not np.isfinite(rollout_scale) or rollout_scale <= 0):
+            raise ValueError("Global rollout projection requires finite axes and a positive scale in the input space.")
+        rollout_matrix = np.ascontiguousarray(rollout_axes.T * rollout_scale)
+        rollout_tensor = torch.from_numpy(rollout_matrix).to(device)
     model = DigitVelocity(dims, args.width, args.depth).to(device)
     optimizer, ema = optimizer_and_ema(model, device)
     independent_cost = assigned_cost = assignment_seconds = 0.0
@@ -205,8 +217,14 @@ def fit_velocity(train, group, seed, args, device):
         else:
             bandwidths, spread_squared, bandwidth_points = calibrate_rollouts(train, args)
             inverse_bandwidths = tuple(0.5 / sigma**2 for sigma in bandwidths)
+            if rollout_axes is not None:
+                projected_train = train @ rollout_matrix
+                spread_squared = float(np.mean((projected_train - projected_train.mean(axis=0)) ** 2))
+                if not np.isfinite(spread_squared) or spread_squared <= 0:
+                    raise ValueError("The projected training coordinates have no finite positive variance.")
         projection_rng = rng_for(seed, 5, args.generation_seed)
     rollout_history = []
+    first_projected_rollout = None
     for iteration in range(args.fit_updates):
         shape = (args.batch, dims)
         source = rng.standard_normal(shape, dtype=np.float32)
@@ -237,9 +255,28 @@ def fit_velocity(train, group, seed, args, device):
             latents = torch.from_numpy(source[:count]).to(device)
             truth = torch.from_numpy(data[:count]).to(device)
             directions = projection_rng.standard_normal((dims, args.rollout_projections), dtype=np.float32)
+            if rollout_axes is not None:
+                directions = rollout_axes @ directions
             directions /= np.linalg.norm(directions, axis=0, keepdims=True)
             generated = rollout(model, latents, budget)
+            if rollout_axes is not None:
+                generated, truth = generated @ rollout_tensor, truth @ rollout_tensor
             projected = projected_error(generated, truth, torch.from_numpy(directions).to(device)) / spread_squared
+            if rollout_axes is not None and after_warmup == 0:
+                parameters = tuple(model.parameters())
+                digest = hashlib.sha256()
+                for parameter in parameters:
+                    digest.update(parameter.detach().cpu().numpy().tobytes())
+                velocity_norm = rollout_gradient_norm(flow_loss, parameters)
+                endpoint_norm = rollout_gradient_norm(projected, parameters)
+                first_projected_rollout = {
+                    "update": iteration + 1, "budget": budget,
+                    "warmup_parameter_sha256": digest.hexdigest(),
+                    "coupling_prefix_sha256": coupling_indices.hexdigest(),
+                    "velocity_gradient_norm": velocity_norm, "endpoint_gradient_norm_before_ramp": endpoint_norm,
+                    "endpoint_gradient_norm_after_ramp": weight * args.global_weight * endpoint_norm,
+                    "endpoint_direction_seed_stream": 5,
+                }
             discrepancy = loss.new_zeros(())
             if args.fit_objective == "local":
                 discrepancy = local_discrepancy(generated, truth, inverse_bandwidths)
@@ -282,6 +319,8 @@ def fit_velocity(train, group, seed, args, device):
         metrics.update(rollout_bandwidths=bandwidths, rollout_coordinate_variance=spread_squared,
                        rollout_bandwidth_calibration_points=bandwidth_points,
                        rollout_history=rollout_history)
+    if first_projected_rollout is not None:
+        metrics["first_projected_rollout"] = first_projected_rollout
     if use_gradient_control:
         updates = args.fit_updates - args.rollout_warmup
         nonzero, conflicts, capped, raw, projected, applied = gradient_diagnostics.tolist()

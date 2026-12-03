@@ -93,6 +93,18 @@ for regime in moons_002 ring8_002; do
 done
 ```
 
+The [fixed-update horizon study](results/overnight/course_fit_horizon.json) compares 6,500, 9,300 and 13,000 OT-16 updates with OT-64 on eight additional thin-moon fit seeds. Each run uses the full cosine schedule for its update count. To keep a separate local study, pick a new `--work` directory.
+
+```bash
+horizon_root=reproduction/overnight/course_fit_horizon
+horizon_source=12573d84316d47d6a8db23d95872d852ec54a547
+python course_fit_horizon.py freeze --work "$horizon_root" --source-commit "$horizon_source"
+for shard in 0 1; do
+  python course_fit_horizon.py fit --work "$horizon_root" --source-commit "$horizon_source" --shard "$shard"
+done
+python course_fit_horizon.py audit --work "$horizon_root" --source-commit "$horizon_source" --threads 2
+```
+
 The [analytic population-field audit](results/overnight/population_flow_audit.json) evaluates the exact Gaussian-component conditional velocity, integrating over the arcs by quadrature. It uses independent and shared endpoint noise with the same marginals. Both give the four-call moons reversal and worse scores for midpoint on the thin ring. Run `python population_flow_audit.py` after preparing the synthetic audit clouds. The audit checks quadrature and RK4 convergence on fixed selection inputs before scoring the held-out clouds.
 
 ### Held-out digit features
@@ -116,6 +128,24 @@ python synthetic_width_repair.py --threads 1 \
   --budget-receipt results/overnight/synthetic_width_repair.json \
   --work reproduction/overnight/synthetic_width_repair_replay \
   --output reproduction/overnight/synthetic_width_repair_replay/result.json
+python synthetic_width_transfer.py --threads 1 --work reproduction/overnight/synthetic_width_transfer_replay
+```
+
+The [transfer audit](results/overnight/synthetic_width_transfer.json) holds the moon-selected weight fixed on thin rings and wider moons at equal updates. Its OT-64 comparison regenerates the exact primary thin-moon test inputs using the published width result.
+
+The [native MNIST loss control](results/overnight/direct_pixel/mnist_pca_endpoint_comparison.json) keeps the field in 784 dimensions and changes the auxiliary endpoint projections. The [official reserve](results/overnight/direct_pixel/mnist_pca_endpoint_reserve.json) uses the 784 rows outside the earlier archived test clouds. Starting from a clean copy:
+
+```bash
+bash replay_image_study.sh mnist --with-direct
+image_archive=reproduction/overnight/image_study_cpu2
+python direct_pixel_transfer.py --dataset-kind mnist --archive-root "$image_archive" --fit-objective global
+python direct_pixel_transfer.py --dataset-kind mnist --archive-root "$image_archive" --fit-objective global --pca-endpoint-loss
+for arm in global global_pca32; do
+  python direct_pixel_transfer.py --dataset-kind mnist --archive-root "$image_archive" \
+    --replay-from "$image_archive/mnist_direct_pixel_${arm}"
+done
+python course_pixel_endpoint_scope.py --dataset-kind mnist --archive-root "$image_archive"
+python course_pixel_reserve.py --dataset-kind mnist --archive-root "$image_archive"
 ```
 
 ```bash

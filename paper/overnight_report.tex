@@ -16,7 +16,7 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment. At equal updates, OT-64 trajectories bend less than OT-16 trajectories on both thin targets. Giving OT-16 the same CPU fit time narrows its four-call width gap. At comparable fit times, coarse endpoint training improves PCA MNIST and worsens thin-moon midpoint samples. A width penalty based on training data improves both moon scores.
+We reproduce Lecture 11's pairing experiment. OT-64 learns straighter paths at equal updates. Extra OT-16 updates at matched CPU time narrow the four-call width gap. A training-only width penalty improves two-call thin-moon samples. In native-pixel MNIST, restricting the endpoint loss to training PCA projections reverses its effect on generated images.
 \end{abstract}
 
 \section{Introduction}
@@ -57,7 +57,7 @@ We test two moons and an eight-mode ring at noise widths .02 and .12. We train t
     \midrule
     Thin ring  & Independent & .4098 & .1527 & .1232 & 13.530 & .2310 & .0383 \\
                & OT-16       & .1056 & .0912 & .0953 & 3.597 & .0835 & .0344 \\
-               & OT-64       & .0872 & .0862 & .0895 & 2.002 & .0595 & .0249 \\
+               & OT-64       & .0872 & .0862 & .0895 & 2.002 & .0595 & .0250 \\
     \bottomrule
   \end{tabular}
   \caption{Endpoint RMS compares the Euler and RK4 endpoints from the same start in each field. Path RMS measures perpendicular deviation of RK4 trajectories from their start-to-end lines, at uniform times on the first 256 shared starts per cloud.}
@@ -78,7 +78,7 @@ On thin moons, OT-16 has mean width error .380 higher than OT-64 at four Euler c
 \end{figure}
 
 \paragraph{Trading group size for updates.}
-On ten fresh paired fits per target, giving OT-16 9,300 moon or 8,500 ring updates matches the mean measured process CPU time of 6,500 OT-64 updates within 1\%. At four calls the width gap shrinks to $-.053$ ($[-.132,.023]$) on moons and $+.332$ ($[.048,.526]$) on the ring. At two calls it stays positive on both ($+1.511$ and $+3.245$).
+On ten fresh paired fits per target, giving OT-16 9,300 moon or 8,500 ring updates matches the mean measured process CPU time of 6,500 OT-64 updates within 1\%. At four calls the width gap shrinks to $-.053$ ($[-.132,.023]$) on moons and $+.332$ ($[.048,.526]$) on the ring. At two calls it stays positive on both ($+1.511$ and $+3.245$). On eight additional moon fits, even 13,000 OT-16 updates leave two-call $\mathrm{SW}_2$ at .0672 versus OT-64's .0439.
 
 \clearpage
 \input{overnight_findings}
