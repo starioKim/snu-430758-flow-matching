@@ -6,16 +6,18 @@
 
 The figures rebuild directly from archived results. The main synthetic comparison uses 20 paired fit seeds and 16 held-out clouds per target. Path diagnostics use a subset of the same starts and check their stability against finer RK4 grids.
 
-The [clean replay records](results/overnight/course_replays.json) give the scope and equality checks for the fresh teacher cohorts and the refitted course controls.
-
-| Figure | Command from the repository root |
+| Report item | Archived inputs and replay from the repository root |
 | --- | --- |
-| OT-16 minus OT-64 error at two and four Euler calls with matched CPU training time | `python plot_course_results.py cost-matched` |
-| Full versus trace-matched spherical covariance on thin moons | `python plot_course_results.py covariance` |
+| Section 2 · Lecture 11 reproduction | [Reconstructed recipe and repeated draws](results/overnight/lecture_count_seed/README.md), `python lecture_recipe_reconstruction.py`. [Bounds for compatible near-meeting grids](results/overnight/lecture_count_seed/grid_bounds.json), `python course_lecture_grid_bounds.py`. Both use the archived marker coordinates. |
+| Table 1 · OT scores and path geometry | [Twenty-seed coupling audit](results/overnight/fresh20/coupling.json), `scores` and `same_start_endpoint_rmse_to_rk4` under each confirmation target. [Trajectory audit](results/overnight/course_trajectory_audit.json), `trajectory_geometry_by_prefix.256.normal_chord_rmse`. [Fit and replay commands](results/overnight/fresh20/README.md) and `python course_trajectory_audit.py --threads 2`. |
+| Figure 1 · CPU time match | [Thin moons](results/overnight/course_cost_moons_002.json) and [thin ring](results/overnight/course_cost_ring8_002.json). Run `python plot_course_results.py cost-matched`. |
+| Figure 2 · Trace-matched covariance | [Sensitivity scores](results/overnight/structural_prior/sensitivity.json). Run `python plot_course_results.py covariance`. |
+| Table 2 · Held-out moon rollout controls | [Factorial receipt](results/overnight/moon_rollout_factorial.json), `scores`, `paired_contrasts`, `interactions` and `time_matches`. [Fit and plot commands](#moon-rollout-factorial-replay). The earlier recipe comparison uses the [midpoint audit](results/overnight/moon_midpoint.json) and [secondary .25 arm](results/overnight/moon_midpoint_secondary.json). |
+| Section 6 · Fashion-MNIST coverage | [Soft-loss validation](results/overnight/fashion/mass_radius.json), `selection`. [Midpoint reserve audit](results/overnight/fashion/midpoint_mass.json), `reserve.scores` and `reserve.paired_contrasts` at `midpoint_2`. [Replay commands](#fashion-mnist-coverage-replay). |
 
-`cd paper && tectonic overnight_report.tex` builds the follow-up report. Run `python lecture_recipe_reconstruction.py` from the repository root to regenerate the lecture point clouds, the printed costs and grid counts, and the 500-draw ensemble. It uses the archived marker coordinates for independent pixel alignment. `python plot_lecture_recipe.py` draws the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
+`cd paper && tectonic overnight_report.tex` builds the report. Run `python plot_lecture_recipe.py` from the repository root to draw the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
 
-The [clean archive replay](results/overnight/clean_archive_figures.json) records checks for earlier snapshots of the figures and report. With Tectonic 0.17.0 and Times New Roman, `SOURCE_DATE_EPOCH=1796237400 tectonic overnight_report.tex` from `paper` also fixes the PDF creation timestamp for an identical binary.
+The [clean refit receipts](results/overnight/course_replays.json) give the scope and equality checks for the fresh teacher cohorts and the refitted course controls. The [clean PDF and figure replay receipts](results/overnight/clean_archive_figures.json) identify the earlier report snapshots they checked. For byte comparisons of the current report, build from `paper` with Tectonic 0.17.0, Times New Roman and `SOURCE_DATE_EPOCH=1796237400 tectonic overnight_report.tex`.
 
 ### Synthetic training and fixed audit
 
@@ -180,6 +182,21 @@ srun --partition=a6000 --gres=gpu:a6000:1 --cpus-per-task=1 --mem=8G --time=00:2
 python course_moon_midpoint_secondary.py audit --primary "$midpoint_work" --work "$secondary_work"
 ```
 
+#### Moon rollout factorial replay
+
+With the [training-only support bank](results/overnight/surrogate_support/README.md), compare Euler and midpoint training at two calls, with fixed width weight and coverage either zero or `.25`. Both solvers evaluate every fitted field. At zero coverage, the primary comparison subtracts the midpoint-minus-Euler training effect under Euler evaluation from the same effect under midpoint evaluation. The held-out width interaction is −8.144 [−8.599, −7.754], favoring solver alignment on average. Adding `.25` coverage clears the `.10` width cap and `.003` minimum angular TV gain at equal updates with aligned solvers. Both criteria fail against longer width-only fits at comparable wall time. [Paired results](results/overnight/moon_rollout_factorial.json) · [Fixed-loss contrasts](paper/figures/course_moon_fixed_loss.pdf)
+
+```bash
+mkdir -p reproduction/overnight
+factorial_work=$(mktemp -d "$PWD/reproduction/overnight/moon_rollout_factorial.XXXXXX")
+export FLOW_PYTHON="$(command -v python)"
+python course_moon_rollout_factorial.py freeze --work "$factorial_work"
+sbatch --wait --array=0-2 course_moon_rollout_factorial.slurm "$factorial_work"
+python course_moon_rollout_factorial.py combine --work "$factorial_work" --out "$factorial_work/result.json"
+```
+
+To replay the archived update counts, append `--budget-receipt results/overnight/moon_rollout_factorial.json` to the `sbatch` command. `python plot_course_results.py rollout-factorial` rebuilds `paper/figures/course_moon_fixed_loss.pdf` from the archived scores.
+
 ### Held-out digit features
 
 The [synthetic bridge](results/overnight/synthetic_endpoint_bridge.json) fits the same projected endpoint loss on thin moons and the thin ring. It fixes the longer velocity baseline from fit timings before preparing the test clouds. Omit the budget receipt to recalibrate the update counts on a new CPU.
@@ -303,6 +320,8 @@ python course_radius_transfer.py fashion --archive-root "$image_archive" \
   --work "$image_archive/fashion_radius_replay" \
   --output "$image_archive/fashion_radius_replay/result.json"
 ```
+
+#### Fashion-MNIST coverage replay
 
 The Fashion-MNIST coverage study first adds a soft class-frequency penalty to mixed-Euler endpoint training. The validation fallback worsens radius error against both time-matched controls on the held-out reserve. The solver-aligned follow-up uses the actual midpoint endpoint, hard class counts with straight-through gradients, and the training classifier's predictions on 2,048 separate real images as its frequency target. It tunes the coverage coefficient on disjoint official training images. Both audits use two frozen classifiers and share the official-test inputs within each cohort. [Soft-frequency sweep](results/overnight/fashion/mass_radius.json) · [Midpoint hard-count sweep](results/overnight/fashion/midpoint_mass.json)
 

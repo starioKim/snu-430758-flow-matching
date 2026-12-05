@@ -1,0 +1,1878 @@
+{
+  "coordinate_archive_sha256": "6fb0d45af54f16ee3377e5bb3a544e4f3c5130aaf3f9b862fc24833334ba80a8",
+  "regenerated_seed": 11,
+  "panel_order": [
+    "independent",
+    "minibatch",
+    "full"
+  ],
+  "distance_rule": "Count each unordered pair once if the same-time Euclidean distance is strictly below the cutoff.",
+  "strict_cutoff": 0.03,
+  "printed_counts": [
+    27,
+    12,
+    3
+  ],
+  "continuous_minimization_counts": [
+    35,
+    15,
+    5
+  ],
+  "endpoint_only_counts": {
+    "t0": [
+      1,
+      1,
+      1
+    ],
+    "t1": [
+      4,
+      4,
+      4
+    ]
+  },
+  "grid_rules": {
+    "interior": "j/n for j=1,...,n-1. Both endpoints excluded.",
+    "closed": "j/n for j=0,...,n. Both endpoints included.",
+    "left": "j/n for j=0,...,n-1. Only t=0 included.",
+    "midpoint": "(j+1/2)/n for j=0,...,n-1. Midpoints of the n equal intervals."
+  },
+  "spacing_certificate": {
+    "panel": "minibatch",
+    "interval_rank_descending": 13,
+    "source_pair_indices_zero_based": [
+      22,
+      43
+    ],
+    "interval_in_unit_time": [
+      0.38850270450172397,
+      0.40235261260261934
+    ],
+    "interval_length": 0.01384990810089537,
+    "first_impossible_subdivision_count": 73,
+    "logic": "Each pair's below-cutoff set is an interval because squared separation is quadratic in time. Any interval longer than 1/n contains a grid point strictly inside it under each listed rule. At least 13 OT-16 pairs then qualify, exceeding the printed 12."
+  },
+  "direct_enumeration_subdivision_range": [
+    1,
+    72
+  ],
+  "compatible_subdivisions": {
+    "interior": [
+      49,
+      52
+    ],
+    "closed": [],
+    "left": [
+      32
+    ],
+    "midpoint": [
+      47
+    ]
+  },
+  "compatible_interior_sample_counts": [
+    48,
+    51
+  ],
+  "direct_counts": [
+    {
+      "subdivisions": 1,
+      "counts": {
+        "interior": [
+          0,
+          0,
+          0
+        ],
+        "closed": [
+          5,
+          5,
+          5
+        ],
+        "left": [
+          1,
+          1,
+          1
+        ],
+        "midpoint": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "subdivisions": 2,
+      "counts": {
+        "interior": [
+          1,
+          0,
+          0
+        ],
+        "closed": [
+          6,
+          5,
+          5
+        ],
+        "left": [
+          2,
+          1,
+          1
+        ],
+        "midpoint": [
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "subdivisions": 3,
+      "counts": {
+        "interior": [
+          0,
+          1,
+          0
+        ],
+        "closed": [
+          5,
+          6,
+          5
+        ],
+        "left": [
+          1,
+          2,
+          1
+        ],
+        "midpoint": [
+          6,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "subdivisions": 4,
+      "counts": {
+        "interior": [
+          3,
+          0,
+          0
+        ],
+        "closed": [
+          8,
+          5,
+          5
+        ],
+        "left": [
+          4,
+          1,
+          1
+        ],
+        "midpoint": [
+          4,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "subdivisions": 5,
+      "counts": {
+        "interior": [
+          2,
+          2,
+          0
+        ],
+        "closed": [
+          7,
+          7,
+          5
+        ],
+        "left": [
+          3,
+          3,
+          1
+        ],
+        "midpoint": [
+          4,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "subdivisions": 6,
+      "counts": {
+        "interior": [
+          6,
+          2,
+          0
+        ],
+        "closed": [
+          11,
+          7,
+          5
+        ],
+        "left": [
+          7,
+          3,
+          1
+        ],
+        "midpoint": [
+          3,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "subdivisions": 7,
+      "counts": {
+        "interior": [
+          5,
+          4,
+          0
+        ],
+        "closed": [
+          10,
+          9,
+          5
+        ],
+        "left": [
+          6,
+          5,
+          1
+        ],
+        "midpoint": [
+          4,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "subdivisions": 8,
+      "counts": {
+        "interior": [
+          7,
+          1,
+          0
+        ],
+        "closed": [
+          12,
+          6,
+          5
+        ],
+        "left": [
+          8,
+          2,
+          1
+        ],
+        "midpoint": [
+          5,
+          6,
+          2
+        ]
+      }
+    },
+    {
+      "subdivisions": 9,
+      "counts": {
+        "interior": [
+          3,
+          3,
+          1
+        ],
+        "closed": [
+          8,
+          8,
+          5
+        ],
+        "left": [
+          4,
+          4,
+          1
+        ],
+        "midpoint": [
+          10,
+          7,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 10,
+      "counts": {
+        "interior": [
+          6,
+          4,
+          1
+        ],
+        "closed": [
+          11,
+          9,
+          5
+        ],
+        "left": [
+          7,
+          5,
+          1
+        ],
+        "midpoint": [
+          9,
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 11,
+      "counts": {
+        "interior": [
+          8,
+          6,
+          1
+        ],
+        "closed": [
+          13,
+          11,
+          5
+        ],
+        "left": [
+          9,
+          7,
+          1
+        ],
+        "midpoint": [
+          11,
+          6,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 12,
+      "counts": {
+        "interior": [
+          9,
+          3,
+          1
+        ],
+        "closed": [
+          14,
+          8,
+          5
+        ],
+        "left": [
+          10,
+          4,
+          1
+        ],
+        "midpoint": [
+          8,
+          10,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 13,
+      "counts": {
+        "interior": [
+          11,
+          3,
+          1
+        ],
+        "closed": [
+          16,
+          8,
+          5
+        ],
+        "left": [
+          12,
+          4,
+          1
+        ],
+        "midpoint": [
+          13,
+          9,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 14,
+      "counts": {
+        "interior": [
+          9,
+          6,
+          1
+        ],
+        "closed": [
+          14,
+          11,
+          5
+        ],
+        "left": [
+          10,
+          7,
+          1
+        ],
+        "midpoint": [
+          17,
+          11,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 15,
+      "counts": {
+        "interior": [
+          11,
+          7,
+          1
+        ],
+        "closed": [
+          16,
+          12,
+          5
+        ],
+        "left": [
+          12,
+          8,
+          1
+        ],
+        "midpoint": [
+          16,
+          9,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 16,
+      "counts": {
+        "interior": [
+          11,
+          7,
+          2
+        ],
+        "closed": [
+          16,
+          11,
+          5
+        ],
+        "left": [
+          12,
+          8,
+          2
+        ],
+        "midpoint": [
+          19,
+          10,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 17,
+      "counts": {
+        "interior": [
+          10,
+          10,
+          3
+        ],
+        "closed": [
+          15,
+          13,
+          5
+        ],
+        "left": [
+          11,
+          11,
+          3
+        ],
+        "midpoint": [
+          17,
+          10,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 18,
+      "counts": {
+        "interior": [
+          12,
+          9,
+          3
+        ],
+        "closed": [
+          17,
+          12,
+          5
+        ],
+        "left": [
+          13,
+          10,
+          3
+        ],
+        "midpoint": [
+          13,
+          9,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 19,
+      "counts": {
+        "interior": [
+          16,
+          8,
+          3
+        ],
+        "closed": [
+          21,
+          11,
+          5
+        ],
+        "left": [
+          17,
+          9,
+          3
+        ],
+        "midpoint": [
+          13,
+          11,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 20,
+      "counts": {
+        "interior": [
+          13,
+          9,
+          3
+        ],
+        "closed": [
+          18,
+          12,
+          5
+        ],
+        "left": [
+          14,
+          10,
+          3
+        ],
+        "midpoint": [
+          16,
+          10,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 21,
+      "counts": {
+        "interior": [
+          12,
+          9,
+          3
+        ],
+        "closed": [
+          17,
+          12,
+          5
+        ],
+        "left": [
+          13,
+          10,
+          3
+        ],
+        "midpoint": [
+          19,
+          10,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 22,
+      "counts": {
+        "interior": [
+          17,
+          10,
+          3
+        ],
+        "closed": [
+          22,
+          12,
+          5
+        ],
+        "left": [
+          18,
+          10,
+          3
+        ],
+        "midpoint": [
+          14,
+          13,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 23,
+      "counts": {
+        "interior": [
+          16,
+          11,
+          3
+        ],
+        "closed": [
+          21,
+          12,
+          5
+        ],
+        "left": [
+          17,
+          11,
+          3
+        ],
+        "midpoint": [
+          15,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 24,
+      "counts": {
+        "interior": [
+          15,
+          10,
+          3
+        ],
+        "closed": [
+          20,
+          11,
+          5
+        ],
+        "left": [
+          16,
+          10,
+          3
+        ],
+        "midpoint": [
+          16,
+          13,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 25,
+      "counts": {
+        "interior": [
+          20,
+          11,
+          3
+        ],
+        "closed": [
+          25,
+          12,
+          5
+        ],
+        "left": [
+          21,
+          11,
+          3
+        ],
+        "midpoint": [
+          19,
+          11,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 26,
+      "counts": {
+        "interior": [
+          20,
+          10,
+          3
+        ],
+        "closed": [
+          25,
+          11,
+          5
+        ],
+        "left": [
+          21,
+          10,
+          3
+        ],
+        "midpoint": [
+          18,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 27,
+      "counts": {
+        "interior": [
+          20,
+          12,
+          3
+        ],
+        "closed": [
+          25,
+          13,
+          5
+        ],
+        "left": [
+          21,
+          12,
+          3
+        ],
+        "midpoint": [
+          21,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 28,
+      "counts": {
+        "interior": [
+          22,
+          13,
+          3
+        ],
+        "closed": [
+          26,
+          14,
+          5
+        ],
+        "left": [
+          23,
+          13,
+          3
+        ],
+        "midpoint": [
+          17,
+          11,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 29,
+      "counts": {
+        "interior": [
+          16,
+          12,
+          3
+        ],
+        "closed": [
+          20,
+          13,
+          5
+        ],
+        "left": [
+          17,
+          12,
+          3
+        ],
+        "midpoint": [
+          22,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 30,
+      "counts": {
+        "interior": [
+          23,
+          13,
+          3
+        ],
+        "closed": [
+          27,
+          14,
+          5
+        ],
+        "left": [
+          24,
+          13,
+          3
+        ],
+        "midpoint": [
+          17,
+          10,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 31,
+      "counts": {
+        "interior": [
+          21,
+          12,
+          3
+        ],
+        "closed": [
+          25,
+          13,
+          5
+        ],
+        "left": [
+          22,
+          12,
+          3
+        ],
+        "midpoint": [
+          20,
+          11,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 32,
+      "counts": {
+        "interior": [
+          26,
+          12,
+          3
+        ],
+        "closed": [
+          30,
+          13,
+          5
+        ],
+        "left": [
+          27,
+          12,
+          3
+        ],
+        "midpoint": [
+          17,
+          13,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 33,
+      "counts": {
+        "interior": [
+          19,
+          13,
+          3
+        ],
+        "closed": [
+          23,
+          14,
+          5
+        ],
+        "left": [
+          20,
+          13,
+          3
+        ],
+        "midpoint": [
+          23,
+          11,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 34,
+      "counts": {
+        "interior": [
+          22,
+          13,
+          3
+        ],
+        "closed": [
+          26,
+          14,
+          5
+        ],
+        "left": [
+          23,
+          13,
+          3
+        ],
+        "midpoint": [
+          21,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 35,
+      "counts": {
+        "interior": [
+          22,
+          13,
+          3
+        ],
+        "closed": [
+          26,
+          14,
+          5
+        ],
+        "left": [
+          23,
+          13,
+          3
+        ],
+        "midpoint": [
+          21,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 36,
+      "counts": {
+        "interior": [
+          20,
+          12,
+          3
+        ],
+        "closed": [
+          24,
+          13,
+          5
+        ],
+        "left": [
+          21,
+          12,
+          3
+        ],
+        "midpoint": [
+          25,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 37,
+      "counts": {
+        "interior": [
+          24,
+          12,
+          3
+        ],
+        "closed": [
+          28,
+          13,
+          5
+        ],
+        "left": [
+          25,
+          12,
+          3
+        ],
+        "midpoint": [
+          18,
+          13,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 38,
+      "counts": {
+        "interior": [
+          23,
+          12,
+          3
+        ],
+        "closed": [
+          27,
+          13,
+          5
+        ],
+        "left": [
+          24,
+          12,
+          3
+        ],
+        "midpoint": [
+          26,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 39,
+      "counts": {
+        "interior": [
+          25,
+          11,
+          3
+        ],
+        "closed": [
+          29,
+          12,
+          5
+        ],
+        "left": [
+          26,
+          11,
+          3
+        ],
+        "midpoint": [
+          25,
+          14,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 40,
+      "counts": {
+        "interior": [
+          25,
+          12,
+          3
+        ],
+        "closed": [
+          29,
+          13,
+          5
+        ],
+        "left": [
+          26,
+          12,
+          3
+        ],
+        "midpoint": [
+          24,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 41,
+      "counts": {
+        "interior": [
+          22,
+          14,
+          3
+        ],
+        "closed": [
+          26,
+          15,
+          5
+        ],
+        "left": [
+          23,
+          14,
+          3
+        ],
+        "midpoint": [
+          26,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 42,
+      "counts": {
+        "interior": [
+          24,
+          12,
+          3
+        ],
+        "closed": [
+          28,
+          13,
+          5
+        ],
+        "left": [
+          25,
+          12,
+          3
+        ],
+        "midpoint": [
+          26,
+          14,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 43,
+      "counts": {
+        "interior": [
+          25,
+          13,
+          3
+        ],
+        "closed": [
+          29,
+          14,
+          5
+        ],
+        "left": [
+          26,
+          13,
+          3
+        ],
+        "midpoint": [
+          25,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 44,
+      "counts": {
+        "interior": [
+          24,
+          13,
+          3
+        ],
+        "closed": [
+          28,
+          14,
+          5
+        ],
+        "left": [
+          25,
+          13,
+          3
+        ],
+        "midpoint": [
+          27,
+          13,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 45,
+      "counts": {
+        "interior": [
+          24,
+          13,
+          3
+        ],
+        "closed": [
+          28,
+          14,
+          5
+        ],
+        "left": [
+          25,
+          13,
+          3
+        ],
+        "midpoint": [
+          26,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 46,
+      "counts": {
+        "interior": [
+          24,
+          13,
+          3
+        ],
+        "closed": [
+          28,
+          14,
+          5
+        ],
+        "left": [
+          25,
+          13,
+          3
+        ],
+        "midpoint": [
+          27,
+          13,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 47,
+      "counts": {
+        "interior": [
+          23,
+          13,
+          3
+        ],
+        "closed": [
+          27,
+          14,
+          5
+        ],
+        "left": [
+          24,
+          13,
+          3
+        ],
+        "midpoint": [
+          27,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 48,
+      "counts": {
+        "interior": [
+          23,
+          13,
+          3
+        ],
+        "closed": [
+          27,
+          14,
+          5
+        ],
+        "left": [
+          24,
+          13,
+          3
+        ],
+        "midpoint": [
+          28,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 49,
+      "counts": {
+        "interior": [
+          27,
+          12,
+          3
+        ],
+        "closed": [
+          31,
+          13,
+          5
+        ],
+        "left": [
+          28,
+          12,
+          3
+        ],
+        "midpoint": [
+          28,
+          14,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 50,
+      "counts": {
+        "interior": [
+          30,
+          13,
+          3
+        ],
+        "closed": [
+          33,
+          14,
+          5
+        ],
+        "left": [
+          31,
+          13,
+          3
+        ],
+        "midpoint": [
+          28,
+          13,
+          3
+        ]
+      }
+    },
+    {
+      "subdivisions": 51,
+      "counts": {
+        "interior": [
+          25,
+          14,
+          3
+        ],
+        "closed": [
+          28,
+          15,
+          5
+        ],
+        "left": [
+          26,
+          14,
+          3
+        ],
+        "midpoint": [
+          29,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 52,
+      "counts": {
+        "interior": [
+          27,
+          12,
+          3
+        ],
+        "closed": [
+          30,
+          13,
+          5
+        ],
+        "left": [
+          28,
+          12,
+          3
+        ],
+        "midpoint": [
+          29,
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 53,
+      "counts": {
+        "interior": [
+          27,
+          13,
+          3
+        ],
+        "closed": [
+          30,
+          14,
+          5
+        ],
+        "left": [
+          28,
+          13,
+          3
+        ],
+        "midpoint": [
+          29,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 54,
+      "counts": {
+        "interior": [
+          31,
+          13,
+          3
+        ],
+        "closed": [
+          34,
+          14,
+          5
+        ],
+        "left": [
+          32,
+          13,
+          3
+        ],
+        "midpoint": [
+          28,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 55,
+      "counts": {
+        "interior": [
+          26,
+          13,
+          3
+        ],
+        "closed": [
+          29,
+          14,
+          5
+        ],
+        "left": [
+          27,
+          13,
+          3
+        ],
+        "midpoint": [
+          33,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 56,
+      "counts": {
+        "interior": [
+          28,
+          13,
+          3
+        ],
+        "closed": [
+          31,
+          14,
+          5
+        ],
+        "left": [
+          29,
+          13,
+          3
+        ],
+        "midpoint": [
+          31,
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 57,
+      "counts": {
+        "interior": [
+          31,
+          13,
+          3
+        ],
+        "closed": [
+          34,
+          14,
+          5
+        ],
+        "left": [
+          32,
+          13,
+          3
+        ],
+        "midpoint": [
+          27,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 58,
+      "counts": {
+        "interior": [
+          26,
+          14,
+          3
+        ],
+        "closed": [
+          29,
+          15,
+          5
+        ],
+        "left": [
+          27,
+          14,
+          3
+        ],
+        "midpoint": [
+          30,
+          12,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 59,
+      "counts": {
+        "interior": [
+          29,
+          13,
+          3
+        ],
+        "closed": [
+          32,
+          14,
+          5
+        ],
+        "left": [
+          30,
+          13,
+          3
+        ],
+        "midpoint": [
+          33,
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 60,
+      "counts": {
+        "interior": [
+          27,
+          13,
+          3
+        ],
+        "closed": [
+          30,
+          14,
+          5
+        ],
+        "left": [
+          28,
+          13,
+          3
+        ],
+        "midpoint": [
+          30,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 61,
+      "counts": {
+        "interior": [
+          28,
+          14,
+          3
+        ],
+        "closed": [
+          31,
+          15,
+          5
+        ],
+        "left": [
+          29,
+          14,
+          3
+        ],
+        "midpoint": [
+          32,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 62,
+      "counts": {
+        "interior": [
+          29,
+          12,
+          3
+        ],
+        "closed": [
+          32,
+          13,
+          5
+        ],
+        "left": [
+          30,
+          12,
+          3
+        ],
+        "midpoint": [
+          31,
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 63,
+      "counts": {
+        "interior": [
+          26,
+          13,
+          3
+        ],
+        "closed": [
+          29,
+          14,
+          5
+        ],
+        "left": [
+          27,
+          13,
+          3
+        ],
+        "midpoint": [
+          32,
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 64,
+      "counts": {
+        "interior": [
+          30,
+          14,
+          3
+        ],
+        "closed": [
+          33,
+          15,
+          5
+        ],
+        "left": [
+          31,
+          14,
+          3
+        ],
+        "midpoint": [
+          31,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 65,
+      "counts": {
+        "interior": [
+          31,
+          14,
+          3
+        ],
+        "closed": [
+          34,
+          15,
+          5
+        ],
+        "left": [
+          32,
+          14,
+          3
+        ],
+        "midpoint": [
+          30,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 66,
+      "counts": {
+        "interior": [
+          28,
+          13,
+          3
+        ],
+        "closed": [
+          31,
+          14,
+          5
+        ],
+        "left": [
+          29,
+          13,
+          3
+        ],
+        "midpoint": [
+          33,
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 67,
+      "counts": {
+        "interior": [
+          30,
+          13,
+          3
+        ],
+        "closed": [
+          33,
+          14,
+          5
+        ],
+        "left": [
+          31,
+          13,
+          3
+        ],
+        "midpoint": [
+          32,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 68,
+      "counts": {
+        "interior": [
+          29,
+          14,
+          3
+        ],
+        "closed": [
+          32,
+          15,
+          5
+        ],
+        "left": [
+          30,
+          14,
+          3
+        ],
+        "midpoint": [
+          31,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 69,
+      "counts": {
+        "interior": [
+          29,
+          13,
+          3
+        ],
+        "closed": [
+          32,
+          14,
+          5
+        ],
+        "left": [
+          30,
+          13,
+          3
+        ],
+        "midpoint": [
+          32,
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 70,
+      "counts": {
+        "interior": [
+          30,
+          13,
+          3
+        ],
+        "closed": [
+          33,
+          14,
+          5
+        ],
+        "left": [
+          31,
+          13,
+          3
+        ],
+        "midpoint": [
+          32,
+          14,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 71,
+      "counts": {
+        "interior": [
+          29,
+          14,
+          3
+        ],
+        "closed": [
+          32,
+          15,
+          5
+        ],
+        "left": [
+          30,
+          14,
+          3
+        ],
+        "midpoint": [
+          31,
+          13,
+          4
+        ]
+      }
+    },
+    {
+      "subdivisions": 72,
+      "counts": {
+        "interior": [
+          32,
+          13,
+          3
+        ],
+        "closed": [
+          35,
+          14,
+          5
+        ],
+        "left": [
+          33,
+          13,
+          3
+        ],
+        "midpoint": [
+          31,
+          14,
+          4
+        ]
+      }
+    }
+  ],
+  "scope": "The enumeration is exhaustive within the listed grid families for the regenerated point recipe and the stated cutoff. Figure 2 shows endpoint markers and straight strokes. Its caption gives the same-time condition and distance threshold. Several compatible rules remain."
+}

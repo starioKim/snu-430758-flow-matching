@@ -30,33 +30,36 @@ We add endpoint terms to velocity regression for OT-16, using Euler rollouts of 
 \clearpage
 \section{Width and coverage in endpoint training}
 
-\paragraph{Tuning the width and coverage losses.}
-We penalize errors in branch frequency and conditional arclength CDF on training-only support chains. Against velocity, validation requires a 10\% width reduction, equal or better projection, and at most .005 extra angular TV. Against mixed-Euler width-only, it requires .003 lower TV and at most .10 extra width. All nine mixed-Euler settings fail validation. At matched time, the frozen fallback lowers width error by 1.569 versus velocity and raises TV by .0145 ($[.0085,.0203]$).
-
-We test whether using the evaluated solver during training helps. We use one midpoint step in the endpoint losses and tune width (.02, .04) and coverage (0, .25, 1) on separate timing-matched validation fits. Three of six settings pass. We freeze .04 width and 1 coverage, then keep .25 as a secondary setting for comparing against midpoint width-only at the same width coefficient.
+\paragraph{A fixed-loss solver test.}
+Earlier endpoint tuning changed the rollout and loss weights together. For a fixed field and start, two Euler steps and one midpoint step query the same velocities. Euler averages them and midpoint uses the second. We predict lower width error when training and sampling use the same rule. We cross the two rules at width weight .04 and coverage weights 0 and .25, fixing OT-16, 6,500 updates, and two field calls per endpoint loss. Both solvers evaluate every learned field. The mixed-Euler control cycles one, two and four calls during training.
 
 \begin{table}[h]
   \centering
   \small
   \begin{tabular}{lrrrr}
     \toprule
-    Held-out arm & Fit s & $\mathrm{SW}_2$ & Width & Angular TV \\
+    & & & \multicolumn{2}{c}{Evaluation width $W_1/\sigma$} \\
+    \cmidrule(lr){4-5}
+    Training rollout & Coverage weight & Fit s & Euler & Midpoint \\
     \midrule
-    Velocity & 37.55 & .05260 & 3.273 & .03728 \\
-    Mixed-Euler width (.02) & 37.95 & .04472 & 1.312 & .04630 \\
-    Midpoint width (.04) & 38.29 & .03889 & .364 & .04634 \\
-    Midpoint width (.04) and coverage (.25) & 36.84 & .03851 & .464 & .04229 \\
-    Midpoint width (.04) and coverage (1) & 37.38 & .03779 & .561 & .04040 \\
+    Euler, two steps & 0 & 27.9 & .487 & 5.830 \\
+    Midpoint, one step & 0 & 27.6 & 3.249 & .448 \\
+    Euler, two steps & .25 & 37.4 & .544 & 5.282 \\
+    Midpoint, one step & .25 & 37.2 & 3.299 & .479 \\
+    Mixed Euler & 0 & 29.5 & .623 & 1.534 \\
     \bottomrule
   \end{tabular}
-  \caption{Two-call midpoint with eight paired fits per arm and 16 new clouds. Width is $W_1/\sigma$ and angular TV uses four bins per arc. Fit times are A6000 wall time. The .25 arm uses a separate allocation.}
-  \label{tab:coverage-matched}
+  \caption{Two-call evaluation on nine paired fits per arm and 16 new thin-moon clouds. Fit times are mean A6000 training-loop wall times. Lower width error is better.}
+  \label{tab:fixed-solver}
 \end{table}
 
-In Table~\ref{tab:coverage-matched}, the selected midpoint recipe reduces $\mathrm{SW}_2$ by .0069 ($[.0043,.0095]$), width by .751 ($[.666,.845]$), and TV by .0059 ($[.0021,.0101]$) versus mixed-Euler width at matched time. Relative to midpoint width-only at .04, coverage .25 reduces TV by .0040 ($[.0015,.0068]$) and adds .100 width ($[.079,.120]$), exceeding the .10 bound at the upper endpoint. Coverage 1 adds .197 width ($[.164,.229]$). Its upper TV bound versus velocity is .0091 against the .005 limit.
+With coverage zero, changing the training rule from Euler to midpoint raises width error by 2.762 under Euler and lowers it by 5.382 under midpoint (Table~\ref{tab:fixed-solver}). The difference of the paired effects is $-8.144$ ($[-8.599,-7.754]$). Mean fit times differ by less than 1\% for these arms. Mixed-Euler training gives intermediate errors under both evaluation rules.
+
+\paragraph{Trading width for coverage.}
+Coverage penalizes branch frequencies and conditional arclength CDFs on training-only chains. Angular TV uses four bins per arc. The earlier .25 fit left a .003 minimum TV gain and .10 width cap unresolved. At fixed updates with aligned solvers, .25 clears both bounds. Width upper bounds are .072 and .046, and TV gain lower bounds are .0036 and .0049 for Euler and midpoint. Against longer width-only fits at matched time, .25 adds .159 width ($[.140,.177]$) and .127 ($[.106,.147]$). Its positive angular gains have lower bounds .0009 and .0015. Both criteria fail at matched time.
 
 \paragraph{Fashion-MNIST coverage.}
-We use distances to 2,048 reserved training anchors in 32D PCA. The radius term lowers MNIST feature $\mathrm{SW}_2$ by .0128 and .0054 with two frozen CNNs. The soft frequency loss fails Fashion-MNIST validation \citep{xiao2017}. With midpoint endpoints, hard class counts and soft gradients give selected weights .08 and .05. On the 784-image reserve, radius error is .262 versus .562 for matched global and .243 for matched midpoint radius-only. Raw-pixel $\mathrm{SW}_2$ rises .0014 ($[.0005,.0023]$) from global. Versus radius-only, both CNN TV intervals against true class frequencies cross zero. The joint audit criterion fails.
+On Fashion-MNIST \citep{xiao2017}, we use distances to 2,048 training anchors in 32D PCA and hard classifier counts with soft gradients. On the 784-image reserve, midpoint training with the selected .08 radius and .05 coverage weights gives radius error .262 versus .562 for matched global and .243 for matched midpoint radius-only. Raw-pixel $\mathrm{SW}_2$ rises .0014 ($[.0005,.0023]$) from global. Versus radius-only, both CNN TV intervals against true class frequencies cross zero.
 
 \paragraph{Conclusion.}
-Solver-aligned training improves the earlier moon recipe. Within midpoint, increasing the coverage weight lowers angular error and increases width error.
+On thin moons, fields preserve width better with their own two-call training solver. Coverage improves angular TV and increases width error at matched training time.

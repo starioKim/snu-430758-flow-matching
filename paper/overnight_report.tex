@@ -16,18 +16,18 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment and compare OT-16 with OT-64 under fixed solver and training budgets. At four calls and matched CPU training time, OT-16 lowers projection error and increases width error on the ring. On thin moons, OT-16 raises projection error and the width gap is uncertain. Training an endpoint width and coverage loss on midpoint samples reduces both local errors relative to mixed-Euler width training on moons. Class coverage remains unresolved on Fashion-MNIST.
+We reproduce Lecture 11's pairing experiment and compare OT-16 with OT-64 under fixed compute. At four calls and matched CPU time on a ring, OT-16 lowers projection error and increases width error. With fixed loss weights on thin moons, matching the training and sampling solvers lowers width error. Angular coverage improves with a width cost at matched fit times.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We expect OT-64 to straighten learned trajectories and reduce numerical error. We test when extra OT-16 training can recover few-call quality, then ask how endpoint losses change both width and the distribution of samples along the support.
+Flow matching regresses velocities along paths from noise to data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We expect OT-64 to give straighter paths and lower integration error. We also test whether matching the training and sampling solvers preserves width.
 
 \section{Lecture reproduction}
 
-We recover the plotted point clouds in Lecture 11 Figure 2 \citep{chun2026}. With NumPy's default generator at seed 11, we draw 64 standard Gaussian points. From the same generator, we draw uniform semicircle angles, equiprobable branches, and coordinate noise of standard deviation .025. We center the resulting two-moons cloud and scale it by 1.6. A coordinate transform fitted on the Gaussian markers alone predicts the two clouds with RMS errors of .34 and .56 pixels per coordinate.
+We reconstruct Lecture 11 Figure 2 \citep{chun2026}. NumPy's default generator at seed 11 draws 64 standard Gaussian points, then uniform semicircle angles, fair branch labels, and Gaussian noise of standard deviation .025 for the target. We center the target and scale it by 1.6. A transform fitted on Gaussian markers predicts both clouds to .34 and .56 pixels RMS per coordinate.
 
-The mean squared costs for independent, OT-16, and OT-64 pairing are 4.8076, .9934, and .7484, matching the slide's 4.81, .99, and .75 after rounding. On a 50-point uniform grid with endpoints excluded, 27, 12, and 3 pairs come within .03. Continuous minimization gives 35, 15, and 5. Several grids match the slide's counts, leaving its original grid unknown.
+The independent, OT-16, and OT-64 mean squared costs are 4.8076, .9934, and .7484, matching all printed costs after rounding. Below .03, only $n=49,52$ reproduce the slide's 27, 12, and 3 counts on grids $t=j/n$, $1\le j<n$. The 13th-longest qualifying OT-16 interval exceeds $1/73$, ruling out $n\ge73$. The endpoint $t=1$ alone gives four pairs, and exact continuous counts are 35, 15, and 5. The slide leaves the grid rule unspecified.
 
 Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairing cost (paired 95\% interval 87.85--88.42\%). The slide's recovery fraction is at the 98.8th percentile. The mean counts on the same grid are 30.51, 12.75, and 2.67.
 
@@ -82,7 +82,7 @@ Using separate timing fits, we give OT-16 9,300 updates on moons and 8,500 on th
 \input{overnight_findings}
 
 \paragraph{Generative AI use.}
-OpenAI Codex assisted with code, analysis, drafting, and layout.
+OpenAI Codex wrote experimental scripts and generated plots and result summaries. It helped draft and typeset the report.
 
 \begingroup
 \small

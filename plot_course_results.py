@@ -82,6 +82,35 @@ def cost_matched_figure(*, include_a6000=False):
     save(fig, "course_a6000_cost_matched.pdf" if include_a6000 else "course_cost_matched.pdf")
 
 
+def rollout_factorial_figure():
+    report = read_config(RESULTS / "moon_rollout_factorial.json")
+    comparison = report["paired_contrasts"]["midpoint_width_minus_euler_width"]
+    metrics = (("sw2", r"Projection $\mathrm{SW}_2$"),
+               ("true_width_w1_sigma", r"Width $W_1/\sigma$"),
+               ("true_angular_bin_mass_tv", "Angular TV"))
+    evaluations = (("euler_2", "Euler", ORANGE, "s"), ("midpoint_2", "Midpoint", BLUE, "o"))
+    fig, axes = plt.subplots(1, 3, figsize=(5.55, 1.66), sharey=True, layout="constrained")
+    for ax, (metric, title) in zip(axes, metrics, strict=True):
+        ax.set_title(title, loc="left", fontsize=9)
+        ax.axvline(0, color="#777777", linewidth=.8, linestyle="--")
+        for row, (solver, _, color, marker) in enumerate(evaluations):
+            point = comparison[solver][metric]
+            mean = point["mean"]
+            low, high = point["ci95"]
+            ax.errorbar(mean, row, xerr=[[mean - low], [high - mean]], color=color, marker=marker,
+                        markersize=4, linewidth=1.1, capsize=2)
+        ax.margins(x=.15)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+    axes[0].set_yticks(range(len(evaluations)), labels=[label for _, label, _, _ in evaluations])
+    axes[0].set_ylim(1.5, -.5)
+    axes[0].set_ylabel("Evaluation solver", fontsize=8)
+    fig.suptitle("Width weight .04, coverage weight 0, and 6,500 updates", fontsize=8)
+    fig.supxlabel("Error difference (midpoint training minus Euler training)", fontsize=9)
+    save(fig, "course_moon_fixed_loss.pdf")
+
+
 def covariance_figure():
     report = read_config(RESULTS / "structural_prior/sensitivity.json")
     grid = report["k_grid"]
@@ -136,7 +165,8 @@ def tolerance_figure():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     figures = {"solver": solver_figure, "covariance": covariance_figure, "tolerance": tolerance_figure,
-               "cost-matched": cost_matched_figure, "a6000": lambda: cost_matched_figure(include_a6000=True)}
+               "cost-matched": cost_matched_figure, "a6000": lambda: cost_matched_figure(include_a6000=True),
+               "rollout-factorial": rollout_factorial_figure}
     parser.add_argument("figure", choices=figures)
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42})
