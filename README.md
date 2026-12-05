@@ -1,6 +1,6 @@
 # Local Geometry in Few-Step Flow Matching
 
-430.758 Generative Diffusion Models, Track D. The [four-page report](paper/overnight_report.pdf) reconstructs Lecture 11 Figure 2, measures learned trajectories across coupling groups, and compares projection and width errors at fixed solver calls and matched CPU training times. The [earlier report](paper/report.pdf) documents the original two-moons experiment and its four-regime extension.
+430.758 Generative Diffusion Models, Track D. The [four-page report](paper/overnight_report.pdf) reconstructs Lecture 11 Figure 2, compares coupling groups at fixed compute, and tests why matching training and sampling solvers preserves width on thin moons. The [earlier report](paper/report.pdf) documents the original two-moons experiment and its four-regime extension.
 
 ## Paired study of local fidelity
 
@@ -11,8 +11,8 @@ The figures rebuild directly from archived results. The main synthetic compariso
 | Section 2 · Lecture 11 reproduction | [Reconstructed recipe and repeated draws](results/overnight/lecture_count_seed/README.md), `python lecture_recipe_reconstruction.py`. [Bounds for compatible near-meeting grids](results/overnight/lecture_count_seed/grid_bounds.json), `python course_lecture_grid_bounds.py`. Both use the archived marker coordinates. |
 | Table 1 · OT scores and path geometry | [Twenty-seed coupling audit](results/overnight/fresh20/coupling.json), `scores` and `same_start_endpoint_rmse_to_rk4` under each confirmation target. [Trajectory audit](results/overnight/course_trajectory_audit.json), `trajectory_geometry_by_prefix.256.normal_chord_rmse`. [Fit and replay commands](results/overnight/fresh20/README.md) and `python course_trajectory_audit.py --threads 2`. |
 | Figure 1 · CPU time match | [Thin moons](results/overnight/course_cost_moons_002.json) and [thin ring](results/overnight/course_cost_ring8_002.json). Run `python plot_course_results.py cost-matched`. |
-| Figure 2 · Trace-matched covariance | [Sensitivity scores](results/overnight/structural_prior/sensitivity.json). Run `python plot_course_results.py covariance`. |
-| Table 2 · Held-out moon rollout controls | [Factorial receipt](results/overnight/moon_rollout_factorial.json), `scores`, `paired_contrasts`, `interactions` and `time_matches`. [Fit and plot commands](#moon-rollout-factorial-replay). The earlier recipe comparison uses the [midpoint audit](results/overnight/moon_midpoint.json) and [secondary .25 arm](results/overnight/moon_midpoint_secondary.json). |
+| Figure 2 · The same two velocities at different weights | [Weight sweep](results/overnight/moon_solver_weights.json) and [fine reference](results/overnight/moon_flow_reference.json). Run `python plot_course_results.py rollout-reference`. |
+| Table 2 · Held-out moon rollout controls | [Factorial fit scores and timing](results/overnight/moon_rollout_factorial.json), [fine reference](results/overnight/moon_flow_reference.json), and [velocity-only controls](results/overnight/moon_flow_reference_velocity.json). [Replay from exact checkpoints](#moon-reference-replay). |
 | Section 6 · Fashion-MNIST coverage | [Soft-loss validation](results/overnight/fashion/mass_radius.json), `selection`. [Midpoint reserve audit](results/overnight/fashion/midpoint_mass.json), `reserve.scores` and `reserve.paired_contrasts` at `midpoint_2`. [Replay commands](#fashion-mnist-coverage-replay). |
 
 `cd paper && tectonic overnight_report.tex` builds the report. Run `python plot_lecture_recipe.py` from the repository root to draw the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
@@ -69,6 +69,8 @@ python course_defect_audit.py
 The [clock grid check](results/overnight/course_clock_grid_check.json) holds the physical evaluation times fixed and compares derivative weights with exact physical-time increments.
 
 The [quantile decomposition](results/overnight/course_error_decomposition.json) separates the projection shift induced by a coarse solver from the data residual of its RK4 reference. The [Euler defect audit](results/overnight/course_defect_audit.json) evaluates Euler on the RK4 path to separate accumulated step defects from the feedback created when Euler evaluates the field away from that path.
+
+The [covariance sensitivity scores](results/overnight/structural_prior/sensitivity.json) compare local models at fixed cell means, frequencies, and covariance traces. Run `python plot_course_results.py covariance` to rebuild the [covariance figure](paper/figures/course_covariance_control.pdf).
 
 The [fresh thickness study](results/overnight/course_thickness_audit.json) compares midpoint and Euler in raw and normalized width units on thin and broad targets. The [design](results/overnight/course_thickness_design.json) fixes the fit seeds, audit draws, and paired contrasts. To rerun it:
 
@@ -196,6 +198,46 @@ python course_moon_rollout_factorial.py combine --work "$factorial_work" --out "
 ```
 
 To replay the archived update counts, append `--budget-receipt results/overnight/moon_rollout_factorial.json` to the `sbatch` command. `python plot_course_results.py rollout-factorial` rebuilds `paper/figures/course_moon_fixed_loss.pdf` from the archived scores.
+
+#### Moon reference replay
+
+The [checkpoint bundle](results/overnight/moon_reference_inputs.tar.gz) contains the 63 factorial fits, 18 velocity-only fits, and their exact shared Gaussian starts, targets, and projection directions. The evaluator checks each checkpoint and the cloud pack against the original receipts before integration. It evaluates both two-call rules and RK4 with 128 and 256 steps on all 16 clouds of 2,048 points. Its float64 check uses every 32nd start from clouds 0, 5, 10, and 15. Both zero-coverage width arms also run Euler and midpoint at 4, 8, and 16 calls. The [reference receipt](results/overnight/moon_flow_reference.json) contains per-seed and per-cloud values, matched-start RMS, and the signed width and squared projection decompositions.
+
+Run the following from the repository root with the project Python environment active. The score and weight JSON files go to a fresh work directory. Device and job provenance can differ across runs.
+
+```bash
+mkdir -p reproduction/overnight
+moon_replay=$(mktemp -d "$PWD/reproduction/overnight/moon_reference_replay.XXXXXX")
+tar -xzf results/overnight/moon_reference_inputs.tar.gz -C "$moon_replay"
+export FLOW_PYTHON="$(command -v python)"
+export MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+moon_audit="$moon_replay/factorial/clouds/audit.npz"
+
+replay_moon_reference() {
+  local source=$1 receipt=$2 work=$3
+  local inputs=(--source-work "$source" --source-receipt "$receipt" --audit-pack "$moon_audit")
+  python course_moon_flow_reference.py freeze --work "$work" "${inputs[@]}"
+  sbatch --wait --array=0-2%3 course_moon_flow_reference.slurm "$work" "${inputs[@]}"
+  python course_moon_flow_reference.py combine --work "$work" "${inputs[@]}" --out "$work/reference.json"
+}
+replay_moon_reference "$moon_replay/factorial" results/overnight/moon_rollout_factorial.json "$moon_replay/width_eval"
+replay_moon_reference "$moon_replay/velocity" "$moon_replay/velocity/fit_manifest.json" "$moon_replay/velocity_eval"
+python course_moon_solver_weights.py --reference-work "$moon_replay/width_eval" \
+  --reference-receipt "$moon_replay/width_eval/reference.json" --audit-pack "$moon_audit" \
+  --out "$moon_replay/weight_sweep.json"
+python course_moon_reference_velocity.py report --work "$moon_replay/velocity" \
+  --velocity-reference "$moon_replay/velocity_eval/reference.json" \
+  --factorial-reference "$moon_replay/width_eval/reference.json" --out "$moon_replay/velocity_comparison.json"
+```
+
+To refit the velocity-only controls, use the audited factorial inputs extracted above. Each shard uses two separate timing fits to target 27.75 seconds before fitting the audit seeds. The archived long fits use 17,300 or 17,400 updates and average 27.80 seconds. Their [paired scores](results/overnight/moon_flow_reference_velocity.json) compare both equal-update and matched-time controls with endpoint training at two calls and under fine RK4.
+
+```bash
+velocity_work=$(mktemp -d "$PWD/reproduction/overnight/moon_velocity_refit.XXXXXX")
+python course_moon_reference_velocity.py freeze --work "$velocity_work" --factorial-work "$moon_replay/factorial"
+sbatch --wait --array=0-2%3 course_moon_reference_velocity.slurm "$velocity_work"
+python course_moon_reference_velocity.py combine --work "$velocity_work"
+```
 
 ### Held-out digit features
 

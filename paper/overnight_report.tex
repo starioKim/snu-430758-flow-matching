@@ -16,12 +16,12 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment and compare OT-16 with OT-64 under fixed compute. At four calls and matched CPU time on a ring, OT-16 lowers projection error and increases width error. With fixed loss weights on thin moons, matching the training and sampling solvers lowers width error. Angular coverage improves with a width cost at matched fit times.
+We reproduce Lecture 11's pairing experiment and compare OT-16 with OT-64 at matched compute. At four calls on a ring, OT-16 lowers projection error and increases width error. On thin moons, matching the training and sampling rules lowers two-call width error. Fine RK4 reveals that the two-call update partly cancels a width discrepancy of the learned flow.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths from noise to data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We expect OT-64 to give straighter paths and lower integration error. We also test whether matching the training and sampling solvers preserves width.
+Flow matching regresses velocities along paths from noise to data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We test both the effect of OT group size and whether matching the training and sampling solvers improves sample width by changing the flow or its numerical error.
 
 \section{Lecture reproduction}
 
@@ -29,7 +29,7 @@ We reconstruct Lecture 11 Figure 2 \citep{chun2026}. NumPy's default generator a
 
 The independent, OT-16, and OT-64 mean squared costs are 4.8076, .9934, and .7484, matching all printed costs after rounding. Below .03, only $n=49,52$ reproduce the slide's 27, 12, and 3 counts on grids $t=j/n$, $1\le j<n$. The 13th-longest qualifying OT-16 interval exceeds $1/73$, ruling out $n\ge73$. The endpoint $t=1$ alone gives four pairs, and exact continuous counts are 35, 15, and 5. The slide leaves the grid rule unspecified.
 
-Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairing cost (paired 95\% interval 87.85--88.42\%). The slide's recovery fraction is at the 98.8th percentile. The mean counts on the same grid are 30.51, 12.75, and 2.67.
+Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairing cost (paired 95\% interval 87.85--88.42\%). The slide's recovery fraction is at the 98.8th percentile. At $n=49$, the mean counts are 30.51, 12.75, and 2.67.
 
 \noindent\begin{minipage}{\linewidth}
 \section{Global quality and local geometry}

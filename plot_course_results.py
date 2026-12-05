@@ -111,6 +111,35 @@ def rollout_factorial_figure():
     save(fig, "course_moon_fixed_loss.pdf")
 
 
+def rollout_reference_figure():
+    curve = read_config(RESULTS / "moon_solver_weights.json")
+    reference = read_config(RESULTS / "moon_flow_reference.json")["scores"]
+    alphas = curve["initial_velocity_weights"]
+    width = "true_width_w1_sigma"
+    metrics = ((width, r"Width error $W_1/\sigma$"),
+               ("endpoint_rmse_to_rk4_1024", "Endpoint RMS to RK4"))
+    fig, axes = plt.subplots(1, 2, figsize=(5.55, 1.95), layout="constrained")
+    handles = []
+    for ax, (metric, title) in zip(axes, metrics, strict=True):
+        for arm, label, color, marker in (("euler_width", "Euler training", ORANGE, "s"),
+                                          ("midpoint_width", "Midpoint training", BLUE, "o")):
+            stats = curve["curves"][arm][metric]
+            means = np.asarray([row["mean"] for row in stats])
+            low, high = np.asarray([row["ci95"] for row in stats]).T
+            line = ax.errorbar(alphas, means, yerr=[means - low, high - means], label=label,
+                               color=color, marker=marker, markersize=3.5, linewidth=1.1, capsize=2)
+            if metric == width:
+                handles.append(line)
+                ax.axhline(reference[arm]["rk4_1024"][width]["mean"], color=color,
+                           linestyle=":", linewidth=.9)
+        ax.set_title(title, fontsize=9, loc="left")
+        ax.set_xticks(alphas, labels=("0", ".125", ".25", ".375", ".5"))
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.legend(handles=handles, loc="outside upper center", ncol=2, frameon=False)
+    fig.supxlabel(r"Weight $\alpha$ on initial velocity", fontsize=9)
+    save(fig, "course_moon_solver_weights.pdf")
+
+
 def covariance_figure():
     report = read_config(RESULTS / "structural_prior/sensitivity.json")
     grid = report["k_grid"]
@@ -166,7 +195,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     figures = {"solver": solver_figure, "covariance": covariance_figure, "tolerance": tolerance_figure,
                "cost-matched": cost_matched_figure, "a6000": lambda: cost_matched_figure(include_a6000=True),
-               "rollout-factorial": rollout_factorial_figure}
+               "rollout-factorial": rollout_factorial_figure, "rollout-reference": rollout_reference_figure}
     parser.add_argument("figure", choices=figures)
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42})
