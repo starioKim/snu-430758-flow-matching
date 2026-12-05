@@ -16,12 +16,12 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment and compare OT-16 with OT-64 under fixed solver and training budgets. At four calls and matched CPU training time, OT-16 lowers projection error and increases width error on the ring. On thin moons, OT-16 raises projection error and the width gap is uncertain. A training-only distance penalty improves projection and local errors on thin moons and on decoded MNIST at comparable fit times.
+We reproduce Lecture 11's pairing experiment and compare OT-16 with OT-64 under fixed solver and training budgets. At four calls and matched CPU training time, OT-16 lowers projection error and increases width error on the ring. On thin moons, OT-16 raises projection error and the width gap is uncertain. Training an endpoint width and coverage loss on midpoint samples reduces both local errors relative to mixed-Euler width training on moons. Class coverage remains unresolved on Fashion-MNIST.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We expect OT-64 to straighten learned trajectories and reduce numerical error. We test when extra OT-16 training can recover few-call quality, then ask whether training directly on the local shape of generated samples improves their width.
+Flow matching regresses velocities along paths between noise and data \citep{lipman2023}. Larger minibatch optimal transport (OT) groups can yield straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We expect OT-64 to straighten learned trajectories and reduce numerical error. We test when extra OT-16 training can recover few-call quality, then ask how endpoint losses change both width and the distribution of samples along the support.
 
 \section{Lecture reproduction}
 
@@ -69,7 +69,7 @@ We test two moons and an eight-mode ring at noise widths .02 and .12. We train t
 OT-16 recovers 92.4\% of OT-64's two-call improvement over independent pairing on thin moons, and its remaining $\mathrm{SW}_2$ is 57\% higher. At four calls OT-64 reduces endpoint error on both targets. The paired cut in path RMS is .0161 ($[.0153,.0169]$) on moons and .0095 ($[.0045,.0137]$) on the ring. The speed-invariant length excess $1-\|x_1-x_0\|/L$, where $L$ is total path length, falls from .0205 to .0077 on moons and from .0532 to .0191 on the ring. This ordering holds across 64, 128 and 256 shared starts per cloud and after refining the RK4 grid.
 
 \paragraph{What can OT-16 recover at matched training time?}
-Using separate timing fits, we give OT-16 9,300 updates on moons and 8,500 on the ring to match 6,500 OT-64 updates. On ten new paired fits per target, mean process CPU times agree within 1\%. At two Euler calls, OT-64 has lower errors on both targets (Figure~\ref{fig:matched-cost}). At four calls on moons, OT-16 raises $\mathrm{SW}_2$ by .0040 ($[.0019,.0059]$), while the width difference is $-.053$ ($[-.132,.023]$). On the ring, OT-16 lowers $\mathrm{SW}_2$ by .0030 ($[.0012,.0053]$) and raises width error by .332 ($[.048,.526]$). A claim of comparable width on moons would require a prespecified equivalence margin.
+Using separate timing fits, we give OT-16 9,300 updates on moons and 8,500 on the ring to match 6,500 OT-64 updates. On ten new paired fits per target, mean process CPU times agree within 1\%. At two Euler calls, OT-64 has lower errors on both targets (Figure~\ref{fig:matched-cost}). At four calls on moons, OT-16 raises $\mathrm{SW}_2$ by .0040 ($[.0019,.0059]$), and the width difference is $-.053$ ($[-.132,.023]$). On the ring, OT-16 lowers $\mathrm{SW}_2$ by .0030 ($[.0012,.0053]$) and raises width error by .332 ($[.048,.526]$). The moon width interval extends outside $\pm.021$, the median width discrepancy between independent real clouds of 2,048 points, used here as a retrospective reference.
 
 \begin{figure}[h]
   \centering
@@ -82,7 +82,7 @@ Using separate timing fits, we give OT-16 9,300 updates on moons and 8,500 on th
 \input{overnight_findings}
 
 \paragraph{Generative AI use.}
-OpenAI Codex helped implement experiments, analyze results, and draft and typeset the report. The repository provides configurations and reproduction commands.
+OpenAI Codex assisted with code, analysis, drafting, and layout.
 
 \begingroup
 \small

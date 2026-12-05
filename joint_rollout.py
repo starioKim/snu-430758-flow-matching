@@ -56,7 +56,8 @@ def calibrate(sample_target, noise, seed, count, neighbors):
     return spread, (local, 2 * local, 4 * local)
 
 
-def fit(settings, args, group, seed, objective, device, *, endpoint_penalty=None):
+def fit(settings, args, group, seed, objective, device, *, endpoint_penalty=None, endpoint_rollout=None):
+    make_endpoint = rollout if endpoint_rollout is None else endpoint_rollout
     torch.manual_seed(seed)
     model = Velocity(settings["width"], settings["depth"]).to(device)
     average = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(settings["ema_decay"]))
@@ -92,7 +93,7 @@ def fit(settings, args, group, seed, objective, device, *, endpoint_penalty=None
             directions = torch.as_tensor(
                 np.stack((np.cos(angles), np.sin(angles)), dtype=np.float32), device=device
             )
-            generated = rollout(model, latents, budget)
+            generated = make_endpoint(model, latents, budget)
             projection = projected_error(generated, truth, directions) / spread**2
             if objective == "local":
                 local = local_discrepancy(generated, truth, inverse_bandwidths)

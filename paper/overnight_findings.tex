@@ -4,7 +4,7 @@
 With the same OT-16 field and four calls on thin moons, midpoint reduces $\mathrm{SW}_2$ by .0044 ($[.0019,.0068]$). Width error rises by .534 ($[.446,.614]$) and endpoint RMS rises from .0678 to .0747. Midpoint is closer to the reference in the distribution of sorted projections and farther from it for individual matched starts. On the thin ring, it increases both distribution errors.
 
 \paragraph{Changing speed along the same path.}
-Let $h(t)=t+a\sin(2\pi t)/(2\pi)$ for $|a|<1$. The field $h'(t)v(h(t),y)$ preserves the path and exact endpoint. Four-call Euler uses times $h(t_i)$ and weights $h'(t_i)/4$. On thin moons, $a=-.5$ raises OT-16 endpoint RMS by .0376 ($[.0357,.0394]$) versus $a=0$. Keeping those times and using exact increments $h(t_{i+1})-h(t_i)$ changes RMS by .0005 ($[-.0001,.0012]$).
+Let $h(t)=t+a\sin(2\pi t)/(2\pi)$ for $|a|<1$. The field $h'(t)v(h(t),y)$ preserves the path and exact endpoint. Four-call Euler uses times $h(t_i)$ and weights $h'(t_i)/4$. On thin moons, $a=-.5$ raises OT-16 endpoint RMS by .0376 ($[.0357,.0394]$) versus $a=0$. Using exact increments $h(t_{i+1})-h(t_i)$ at those times changes RMS by .0005 ($[-.0001,.0012]$) from $a=0$.
 
 On the ring, a clock chosen by endpoint RMS on separate fits and selection clouds reduces fresh endpoint RMS by .0020 ($[.0003,.0036]$) and raises width error by .549 ($[.453,.643]$).
 
@@ -28,33 +28,35 @@ We fit Gaussian mixtures to $k$-means cells from 16,384 training points, fixing 
 We add endpoint terms to velocity regression for OT-16, using Euler rollouts of one, two and four calls. The projected term averages squared differences between sorted projections of 128 generated and real points along 32 directions, normalized by mean coordinate variance. For local geometry we fit 32 quadratic patches on separate training draws. The local term uses $W_1$ between generated and real distances to this bank, scaled by the training RMS distance. Three fits per candidate weight and six selection clouds choose .02, minimizing the bank width error subject to a 5\% projection tolerance.
 
 \clearpage
-\section{Evaluation of endpoint training}
+\section{Width and coverage in endpoint training}
 
-We test one midpoint step (two calls) on independent samples. Each comparison in Table~\ref{tab:mnist-matched} uses longer control fits selected by timing before opening the test data.
+\paragraph{Tuning the width and coverage losses.}
+We penalize errors in branch frequency and conditional arclength CDF on training-only support chains. Against velocity, validation requires a 10\% width reduction, equal or better projection, and at most .005 extra angular TV. Against mixed-Euler width-only, it requires .003 lower TV and at most .10 extra width. All nine mixed-Euler settings fail validation. At matched time, the frozen fallback lowers width error by 1.569 versus velocity and raises TV by .0145 ($[.0085,.0203]$).
+
+We test whether using the evaluated solver during training helps. We use one midpoint step in the endpoint losses and tune width (.02, .04) and coverage (0, .25, 1) on separate timing-matched validation fits. Three of six settings pass. We freeze .04 width and 1 coverage, then keep .25 as a secondary setting for comparing against midpoint width-only at the same width coefficient.
 
 \begin{table}[h]
   \centering
   \small
-  \begin{tabular}{llrrr}
+  \begin{tabular}{lrrrr}
     \toprule
-    Data & Loss comparison & Fit wall time (s) & $\Delta\mathrm{SW}_2$ & $\Delta$ local \\
+    Held-out arm & Fit s & $\mathrm{SW}_2$ & Width & Angular TV \\
     \midrule
-    Thin moons & Add projected endpoint & $22.49\to22.18$ & $+.0040$ & $+.632$ \\
-    Thin moons & Add width to endpoint & $28.40\to28.53$ & $-.0088$ & $-2.266$ \\
-               & Add both to velocity & $28.48\to28.53$ & $-.0055$ & $-1.931$ \\
-    MNIST PCA & Add anchor radius & $30.24\to30.05$ & $-.0058$ & $-.081$ \\
+    Velocity & 37.55 & .05260 & 3.273 & .03728 \\
+    Mixed-Euler width (.02) & 37.95 & .04472 & 1.312 & .04630 \\
+    Midpoint width (.04) & 38.29 & .03889 & .364 & .04634 \\
+    Midpoint width (.04) and coverage (.25) & 36.84 & .03851 & .464 & .04229 \\
+    Midpoint width (.04) and coverage (1) & 37.38 & .03779 & .561 & .04040 \\
     \bottomrule
   \end{tabular}
-  \caption{Changes at comparable mean wall times on CPU, with five paired fits per study. The two width comparisons use a separate cohort from the first moon comparison. The local score is $W_1/\sigma$ on moons and nearest-anchor radius $W_1$ in PCA.}
-  \label{tab:mnist-matched}
+  \caption{Two-call midpoint with eight paired fits per arm and 16 new clouds. Width is $W_1/\sigma$ and angular TV uses four bins per arc. Fit times are A6000 wall time. The .25 arm uses a separate allocation.}
+  \label{tab:coverage-matched}
 \end{table}
 
-On twelve new moon clouds, adding width reduces true width error by 2.266 ($[2.122,2.410]$) compared with longer projected training. Relative to longer velocity training, angular mass error rises .0088 ($[.0022,.0160]$). The same weight improves both scores on thin rings and broad moons at equal updates and about 8\% more fit time.
+In Table~\ref{tab:coverage-matched}, the selected midpoint recipe reduces $\mathrm{SW}_2$ by .0069 ($[.0043,.0095]$), width by .751 ($[.666,.845]$), and TV by .0059 ($[.0021,.0101]$) versus mixed-Euler width at matched time. Relative to midpoint width-only at .04, coverage .25 reduces TV by .0040 ($[.0015,.0068]$) and adds .100 width ($[.079,.120]$), exceeding the .10 bound at the upper endpoint. Coverage 1 adds .197 width ($[.164,.229]$). Its upper TV bound versus velocity is .0091 against the .005 limit.
 
-For MNIST we replace curve distance by distance to 2,048 reserved training anchors in 32D PCA. Calibration and minibatch rows are disjoint from these anchors. The radius term reduces decoded feature $\mathrm{SW}_2$ by .0128 and .0054 with two frozen CNNs at matched time. The fixed weight also improves both CNN scores on Fashion-MNIST, with higher predicted-class mass error.
-
-\paragraph{Changing the loss coordinates on images.}
-At identical 6,500 updates and OT assignments, adding a pixel endpoint loss raises frozen CNN $\mathrm{SW}_2$ on MNIST from .551 to .704. Restricting only that loss to 32 training PCA axes gives .445, a change of $-.106$ ($[-.109,-.103]$) from velocity training. The field still runs in 784 dimensions. With two random rank-32 subspaces the score increases by .024--.026 from velocity training. The PCA reversal repeats with a second CNN, on Fashion-MNIST \citep{xiao2017} and on both 784-image reserves.
+\paragraph{Fashion-MNIST coverage.}
+We use distances to 2,048 reserved training anchors in 32D PCA. The radius term lowers MNIST feature $\mathrm{SW}_2$ by .0128 and .0054 with two frozen CNNs. The soft frequency loss fails Fashion-MNIST validation \citep{xiao2017}. With midpoint endpoints, hard class counts and soft gradients give selected weights .08 and .05. On the 784-image reserve, radius error is .262 versus .562 for matched global and .243 for matched midpoint radius-only. Raw-pixel $\mathrm{SW}_2$ rises .0014 ($[.0005,.0023]$) from global. Versus radius-only, both CNN TV intervals against true class frequencies cross zero. The joint audit criterion fails.
 
 \paragraph{Conclusion.}
-At matched CPU time, OT-64 leads on both metrics at two calls. On eight additional moon fits, doubling OT-16 updates still leaves a two-call projection gap (.0672 versus .0439). At four calls on the ring, OT-16 leads in projection and OT-64 has better width. On thin moons, OT-64 has lower projection error and the width gap is unresolved. Local penalties lower two-call width or radius errors, with angular- or class-mass trade-offs.
+Solver-aligned training improves the earlier moon recipe. Within midpoint, increasing the coverage weight lowers angular error and increases width error.

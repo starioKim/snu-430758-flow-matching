@@ -95,6 +95,8 @@ for regime in moons_002 ring8_002; do
 done
 ```
 
+The four-call thin-moon width intervals extend outside a symmetric margin equal to the median width discrepancy between independently sampled real clouds. `python course_width_equivalence.py` reproduces the retrospective calibration of that reference scale and the containment checks. [Methods and result](results/overnight/width_equivalence/README.md)
+
 The [fixed-update horizon study](results/overnight/course_fit_horizon.json) compares 6,500, 9,300 and 13,000 OT-16 updates with OT-64 on eight additional thin-moon fit seeds. Each run uses the full cosine schedule for its update count. To keep a separate local study, pick a new `--work` directory.
 
 ```bash
@@ -139,6 +141,43 @@ for regime in moons_002 ring8_002; do
   done
   python course_a6000_latency.py "${pairs[@]}" --calls 2 4 --out "$a6000_work/${regime}_latency.json"
 done
+```
+
+### Width and angular coverage
+
+`course_moon_coverage.py` uses the frozen training-only moon support patches to order the two arcs. It adds the error in soft branch frequencies and branch-conditional arclength CDFs to the projected and width losses. The nine combinations of width weights `.01, .02, .04` and coverage weights `.25, 1, 3` are tested on three development seeds and eight validation clouds. Validation measures angular mass in four bins on each arc. It selects by angular coverage under limits on the projection and width errors and the angular mass of both controls. Eight new seeds and 16 new clouds test the locked configuration. Three separate timing seeds set update counts for the longer velocity and width controls.
+
+The mixed-Euler validation sweep finds zero eligible settings. Its frozen `.04` width and `1` coverage fallback reduces width error against velocity at about 39 seconds per fit. Its projection error and angular-bin TV both rise. `python plot_moon_coverage.py` reconstructs the weight grid and held-out scores. [Mixed-Euler receipt](results/overnight/moon_coverage.json) · [Validation and held-out figure](paper/figures/course_moon_coverage.pdf)
+
+```bash
+mkdir -p reproduction/overnight
+moon_work=$(mktemp -d "$PWD/reproduction/overnight/moon_coverage.XXXXXX")
+export FLOW_PYTHON="$(command -v python)"
+export MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python course_moon_coverage.py freeze --work "$moon_work"
+dev_job=$(sbatch --parsable --array=0-2 --output "$moon_work/dev-%A_%a.log" course_moon_coverage.slurm development "$moon_work")
+sbatch --wait --kill-on-invalid-dep=yes --dependency="afterok:$dev_job" \
+  --output "$moon_work/confirm-%j.log" course_moon_coverage.slurm confirm "$moon_work"
+```
+
+The solver-aligned follow-up uses one midpoint step for the endpoint objective in `course_moon_midpoint.py`. It compares `.02` and `.04` width weights with zero, `.25`, and `1` coverage weights. It uses a separate validation cohort with timing-calibrated budgets and a separate confirmation cohort. Repeat the command block with `course_moon_midpoint.py`, `course_moon_midpoint.slurm`, and a fresh work directory. The result records which validation gates were met and which held-out intervals meet the frozen criteria.
+
+Three midpoint settings pass validation. The locked `.04/1` recipe improves projection, width, and angular TV against mixed-Euler width at matched time. Compared with matched midpoint width-only at `.04`, it improves angular TV by .00594 and increases normalized width error by .19687. The secondary `.04/.25` recipe reduces angular TV by .00405 and adds .10030 width [.07883, .11999] versus that midpoint width-only control. Its interval extends outside the prespecified ±.10 width margin. [Midpoint receipt](results/overnight/moon_midpoint.json) · [Secondary receipt](results/overnight/moon_midpoint_secondary.json) · [Midpoint tuning figure](paper/figures/course_moon_midpoint.pdf)
+
+```bash
+python plot_moon_coverage.py --input results/overnight/moon_midpoint.json --output paper/figures/course_moon_midpoint.pdf
+```
+
+After the midpoint validation lock exists, the secondary rule checks the same-width midpoint-only control. It selects among eligible `.04` width candidates with width within `.10` and angular TV at least `.003` lower on validation. It uses the same audit seeds, clouds, and selected-arm update count. The separate allocation's measured fit times are recorded with the paired audit. Here `midpoint_work` is the work directory of the solver-aligned study.
+
+```bash
+secondary_work=$(mktemp -d "$PWD/reproduction/overnight/moon_retention.XXXXXX")
+python course_moon_midpoint_secondary.py freeze --primary "$midpoint_work" --work "$secondary_work"
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+srun --partition=a6000 --gres=gpu:a6000:1 --cpus-per-task=1 --mem=8G --time=00:20:00 \
+  "$FLOW_PYTHON" course_moon_midpoint_secondary.py fit --primary "$midpoint_work" --work "$secondary_work"
+# Run after the primary midpoint confirmation produces result.json.
+python course_moon_midpoint_secondary.py audit --primary "$midpoint_work" --work "$secondary_work"
 ```
 
 ### Held-out digit features
@@ -263,6 +302,24 @@ python course_radius_transfer.py fashion --archive-root "$image_archive" \
   --budget-receipt results/overnight/fashion/radius_transfer.json \
   --work "$image_archive/fashion_radius_replay" \
   --output "$image_archive/fashion_radius_replay/result.json"
+```
+
+The Fashion-MNIST coverage study first adds a soft class-frequency penalty to mixed-Euler endpoint training. The validation fallback worsens radius error against both time-matched controls on the held-out reserve. The solver-aligned follow-up uses the actual midpoint endpoint, hard class counts with straight-through gradients, and the training classifier's predictions on 2,048 separate real images as its frequency target. It tunes the coverage coefficient on disjoint official training images. Both audits use two frozen classifiers and share the official-test inputs within each cohort. [Soft-frequency sweep](results/overnight/fashion/mass_radius.json) · [Midpoint hard-count sweep](results/overnight/fashion/midpoint_mass.json)
+
+For the selected midpoint setting, reserve radius error is .262 against .562 for matched global and .243 for matched radius-only. Measured against the reserve's true class frequencies, the two CNN class TV changes from midpoint radius-only are −.00714 [−.01582, .00153] and +.00357 [−.00434, .01378]. The held-out joint criterion fails. At the same weights and number of updates, changing from mixed Euler to midpoint training reduces radius error from .507 to .262 and raises raw-pixel projection error. [Paired score matrices and intervals](results/overnight/fashion/midpoint_mass.json)
+
+```bash
+bash replay_image_study.sh fashion
+image_archive=reproduction/overnight/image_study_cpu2
+fashion_soft="$image_archive/fashion_mass_radius_replay"
+fashion_midpoint="$image_archive/fashion_midpoint_mass_replay"
+export MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python fashion_mass_radius.py --threads 1 --archive-root "$image_archive" \
+  --budget-receipt results/overnight/fashion/mass_radius.json \
+  --work "$fashion_soft" --output "$fashion_soft/result.json"
+python fashion_midpoint_mass.py --threads 1 --archive-root "$image_archive" \
+  --classifier-work "$fashion_soft" --budget-receipt results/overnight/fashion/midpoint_mass.json \
+  --work "$fashion_midpoint" --output "$fashion_midpoint/result.json"
 ```
 
 ```bash
