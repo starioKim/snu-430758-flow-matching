@@ -12,8 +12,8 @@ The figures rebuild directly from archived results. The main synthetic compariso
 | Table 1 · OT scores and path geometry | [Twenty-seed coupling audit](results/overnight/fresh20/coupling.json), `scores` and `same_start_endpoint_rmse_to_rk4` under each confirmation target. [Trajectory audit](results/overnight/course_trajectory_audit.json), `trajectory_geometry_by_prefix.256.normal_chord_rmse`. [Fit and replay commands](results/overnight/fresh20/README.md) and `python course_trajectory_audit.py --threads 2`. |
 | Figure 1 · CPU time match | [Thin moons](results/overnight/course_cost_moons_002.json) and [thin ring](results/overnight/course_cost_ring8_002.json). Run `python plot_course_results.py cost-matched`. |
 | Figure 2 · The same two velocities at different weights | [Weight sweep](results/overnight/moon_solver_weights.json) and [fine reference](results/overnight/moon_flow_reference.json). Run `python plot_course_results.py rollout-reference`. |
-| Table 2 · Held-out moon rollout controls | [Factorial fit scores and timing](results/overnight/moon_rollout_factorial.json), [fine reference](results/overnight/moon_flow_reference.json), and [velocity-only controls](results/overnight/moon_flow_reference_velocity.json). [Replay from exact checkpoints](#moon-reference-replay). |
-| Section 6 · Fashion-MNIST coverage | [Soft-loss validation](results/overnight/fashion/mass_radius.json), `selection`. [Midpoint reserve audit](results/overnight/fashion/midpoint_mass.json), `reserve.scores` and `reserve.paired_contrasts` at `midpoint_2`. [Replay commands](#fashion-mnist-coverage-replay). |
+| Section 5 · Width along the arcs | [Conditional width audit](results/overnight/moon_local_width.json). [Replay from evaluated endpoints](#moon-reference-replay). |
+| Table 2 · Moon width and angular mass | [Factorial fit scores and timing](results/overnight/moon_rollout_factorial.json), [fine reference](results/overnight/moon_flow_reference.json), and [velocity-only controls](results/overnight/moon_flow_reference_velocity.json). [Replay from exact checkpoints](#moon-reference-replay). |
 
 `cd paper && tectonic overnight_report.tex` builds the report. Run `python plot_lecture_recipe.py` from the repository root to draw the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
 
@@ -228,7 +228,13 @@ python course_moon_solver_weights.py --reference-work "$moon_replay/width_eval" 
 python course_moon_reference_velocity.py report --work "$moon_replay/velocity" \
   --velocity-reference "$moon_replay/velocity_eval/reference.json" \
   --factorial-reference "$moon_replay/width_eval/reference.json" --out "$moon_replay/velocity_comparison.json"
+python course_moon_local_width.py --reference-work "$moon_replay/width_eval" \
+  --velocity-work "$moon_replay/velocity_eval" --audit-pack "$moon_audit" \
+  --reference-receipt "$moon_replay/width_eval/reference.json" \
+  --velocity-receipt "$moon_replay/velocity_comparison.json" --out "$moon_replay/local_width.json"
 ```
+
+The [conditional width audit](results/overnight/moon_local_width.json) reuses the checked endpoints. It assigns generated and real points to four bins per nearest arc. Within each of those eight bins it compares the normalized unsigned distance distributions and weights the errors by real bin frequencies. Angular TV separately accounts for occupancy. The receipt stores pointwise paired intervals for each bin, all bin counts, and per-seed/cloud scores for the combined measure.
 
 To refit the velocity-only controls, use the audited factorial inputs extracted above. Each shard uses two separate timing fits to target 27.75 seconds before fitting the audit seeds. The archived long fits use 17,300 or 17,400 updates and average 27.80 seconds. Their [paired scores](results/overnight/moon_flow_reference_velocity.json) compare both equal-update and matched-time controls with endpoint training at two calls and under fine RK4.
 
@@ -367,7 +373,7 @@ python course_radius_transfer.py fashion --archive-root "$image_archive" \
 
 The Fashion-MNIST coverage study first adds a soft class-frequency penalty to mixed-Euler endpoint training. The validation fallback worsens radius error against both time-matched controls on the held-out reserve. The solver-aligned follow-up uses the actual midpoint endpoint, hard class counts with straight-through gradients, and the training classifier's predictions on 2,048 separate real images as its frequency target. It tunes the coverage coefficient on disjoint official training images. Both audits use two frozen classifiers and share the official-test inputs within each cohort. [Soft-frequency sweep](results/overnight/fashion/mass_radius.json) · [Midpoint hard-count sweep](results/overnight/fashion/midpoint_mass.json)
 
-For the selected midpoint setting, reserve radius error is .262 against .562 for matched global and .243 for matched radius-only. Measured against the reserve's true class frequencies, the two CNN class TV changes from midpoint radius-only are −.00714 [−.01582, .00153] and +.00357 [−.00434, .01378]. The held-out joint criterion fails. At the same weights and number of updates, changing from mixed Euler to midpoint training reduces radius error from .507 to .262 and raises raw-pixel projection error. [Paired score matrices and intervals](results/overnight/fashion/midpoint_mass.json)
+For the selected midpoint setting, radius to training anchors in 32D PCA on the 784-image reserve has error .262 against .562 for matched global and .243 for matched radius-only. Measured against the reserve's true class frequencies, the two CNN class TV changes from midpoint radius-only are −.00714 [−.01582, .00153] and +.00357 [−.00434, .01378]. The held-out joint criterion fails. At the same weights and number of updates, changing from mixed Euler to midpoint training reduces radius error from .507 to .262 and raises raw-pixel projection error. [Paired score matrices and intervals](results/overnight/fashion/midpoint_mass.json)
 
 ```bash
 bash replay_image_study.sh fashion
