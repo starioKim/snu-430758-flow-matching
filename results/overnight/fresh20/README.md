@@ -2,7 +2,7 @@
 
 Thin moons and the thin eight-mode ring use 20 new model seeds for each of the three coupling groups. Both use 16 new audit clouds of 2,048 points. The four fixed sampling settings were two-call Euler, four-call Euler, four-call midpoint and 512-call RK4. Bootstrapping pairs the same fit seeds and audit clouds across methods.
 
-At four calls on thin moons, changing only the OT-16 integrator from Euler to midpoint changes SW2 by −.00439 [−.00680, −.00191] and normalized support error by +.534 [.446, .614]. Both errors rise on the thin ring. At 512 calls, the OT-16 minus OT-64 SW2 gap is .00062 [−.00006, .00137] on thin moons and .00580 [.00120, .01145] on the thin ring. The two-call Euler fractions of the full OT-64 gain recovered by OT-16 are 92.35% and 94.29%, respectively. The [train-only support audit](../surrogate_support/README.md) repeats the local comparison with a support estimated from separate training points.
+At four calls on thin moons, changing only the OT-16 integrator from Euler to midpoint changes SW2 by −.00439 [−.00680, −.00191] and normalized support error by +.534 [.446, .614]. Both errors rise on the thin ring. At 512 calls, the OT-16 minus OT-64 SW2 gap is .00062 [−.00006, .00137] on thin moons and .00580 [.00120, .01145] on the thin ring. The two-call Euler fractions of the full OT-64 gain recovered by OT-16 are 92.35% and 94.29%, respectively. The [train-only support audit](https://github.com/starioKim/snu-430758-flow-matching/tree/research-archive/results/overnight/surrogate_support) repeats the local comparison with a support estimated from separate training points.
 
 Run from the repository root after regenerating the discovery fit and sampler archives documented in the main README.
 
