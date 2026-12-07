@@ -1,65 +1,57 @@
-\section{When solver error improves sample width}
+\section{Why does a two-call solver get the width right?}
 
-On thin moons, replacing four-call Euler with midpoint on the same OT-16 field lowered $\mathrm{SW}_2$ by .0044 ($[.0019,.0068]$) and raised width error by .534 ($[.446,.614]$). We test whether training on the sampled endpoints can turn such a numerical shift into an advantage.
+On thin moons, changing a fixed OT-16 field from four-call Euler to four-call midpoint reduces $\mathrm{SW}_2$ by .0044 [ .0019, .0068 ] and increases width error by .534 [ .446, .614 ]. Here we test whether training on the actual sampled endpoints can make the solver's shift useful.
 
-\paragraph{Change only the two-call update.}
-Euler with two steps and midpoint with one step query the same velocities, $v_0=v(0,x)$ and $v_m=v(1/2,x+v_0/2)$. Both return $x+\alpha v_0+(1-\alpha)v_m$, with $\alpha=1/2$ for Euler and $\alpha=0$ for midpoint. We cross the rules at OT-16 and 6,500 updates. The objective is $L_{\rm vel}+\lambda(2P+.04W+cC)$, with velocity MSE $L_{\rm vel}$ and coverage weight $c\in\{0,.25\}$. The multiplier $\lambda$ is zero for 800 updates and rises linearly to one over the next 600.
+\paragraph{Controlled comparison.}
+Two Euler steps and one midpoint step query the same two velocities, $v_0=v(0,x)$ and $v_m=v(1/2,x+v_0/2)$. Their update is $x+\alpha v_0+(1-\alpha)v_m$, with $\alpha=1/2$ for Euler and $0$ for midpoint. We train using each rule, then evaluate each field using both rules and fine RK4. The comparison uses the same nine fit seeds, OT-16 draws, and 16 test clouds.
 
-For $P$ we average squared gaps between sorted projections of 128 generated and 128 real points along 32 random directions per update, divided by total target variance. For $W$ we take $W_1$ between unsigned distances to nodes on 32 quadratic patches fitted on training data, divided by the training RMS distance to those nodes. The coverage term $C$ is defined in Section~\ref{sec:coverage-time}.
+Velocity mean squared error fits the flow along the training paths. We add a projection loss $2P$ to match the overall endpoint distribution and a width loss $.04W$ to match distances to the target shape. $P$ is the mean squared gap between sorted projections (128 examples, 32 directions), divided by total target variance. $W$ compares unsigned distances to a bank of nodes on training-fitted quadratic patches, scaled by the RMS training distance to that bank. Their common multiplier rises from zero to one over 600 updates after 800 velocity-only updates. Each fit uses 6,500 updates.
 
-At coverage weight zero, midpoint training raises width error by 2.762 ($[2.632,2.912]$) under Euler evaluation and lowers it by 5.382 ($[5.050,5.793]$) under midpoint evaluation. The interaction, midpoint minus Euler evaluation of that training contrast, is $-8.144$ ($[-8.599,-7.754]$). These are paired contrasts on nine fit seeds and 16 clouds.
+\paragraph{What changes under fine integration?}
+Changing the training rule from Euler to midpoint raises width error under Euler evaluation by 2.762 and lowers it under midpoint by 5.382. Their difference is $-8.144$ with a pointwise paired 95\% interval of $[-8.599,-7.754]$. A 256-step RK4 reference uses the same field and starts. Halving its step count gives mean endpoint RMS differences below $1.4\times10^{-6}$ across the arms in Table~\ref{tab:fixed-solver}.
 
-\paragraph{Integrate the same fields and starts.}
-For each fitted field we use 256 RK4 steps (1,024 calls) on the same starts. The 128- and 256-step endpoints differ by a mean RMS of at most $1.4\times10^{-6}$ across arms. A float64 recheck on 256 starts per field gives mean RMS at most $6.5\times10^{-7}$. Sampling with the training rule lowers width error relative to each field's own RK4 result. The paired reductions are .965 ($[.825,1.102]$) for Euler and 2.910 ($[2.685,3.162]$) for midpoint. On midpoint-trained fields, midpoint has higher two-call endpoint RMS than Euler by .0523 ($[.0448,.0605]$). Using four midpoint calls drops RMS from .1615 to .0268 and raises width error from .448 to 3.372.
+On the midpoint-trained field, increasing the midpoint budget from two to four calls moves the endpoints much closer to RK4 (RMS .1615 to .0268). Width error rises from .448 to 3.372. At two calls the width error is also lower within angular bins on each arc, averaged with the target's bin weights. This rules out redistribution between bins as the sole explanation for the width gain.
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=\linewidth]{figures/course_moon_solver_weights.pdf}
-  \caption{Blending two fixed velocities for each width-only training rule. Dotted lines show the fine RK4 width errors. The right plot measures distance to each field's RK4 endpoints from matched starts. Bars give pointwise paired-bootstrap 95\% intervals.}
+  \caption{Varying the weight $\alpha$ on the same two velocities. At zero the update is midpoint, and at .5 it is Euler. Dotted lines are each field's fine RK4 width error. Bars show pointwise paired-bootstrap 95\% intervals across seeds and clouds.}
   \label{fig:solver-weights}
 \end{figure}
 
-Let $b$ be a sorted RK4 distance minus the corresponding sorted real distance, and $d$ the change from RK4 to two calls, both in units of $\sigma$. The change in width error is the average of $|b+d|-|b|$. For matched midpoint, the linear term $\mathrm{sign}(b)d$ averages $-3.070$, with a nonnegative remainder of $+.160$ from quantiles crossing the target. For matched Euler the terms are $-1.068$ and $+.103$. On the $\alpha$ grid, width error is lowest at the training weight, while endpoint RMS is lowest at .375 for both training rules (Figure~\ref{fig:solver-weights}).
-
-\paragraph{Width along the arcs.}
-On the same clouds, each point is assigned to one of four angular bins on its nearest arc. We compare width distributions within bins and weight by the real cloud's bin masses. Two calls reduce this error from each field's RK4 value by .870 ($[.734,1.002]$) for Euler and 2.916 ($[2.680,3.180]$) for midpoint. Relative to matched-time velocity regression, the conditional errors fall by 2.659 and 2.863 at two calls and rise by 1.191 and 3.161 under RK4.
+The numerical shift accounts for the gain. For each sorted width quantile, let $b$ be the RK4 gap to the real quantile and $d$ the change from RK4 to two calls. The width change is $|b+d|-|b|$. On the midpoint-trained field, the linear term $\mathrm{sign}(b)d$ averages $-3.070$ and crossings past the target add .160, for a net decrease of 2.910.
 
 \clearpage
-\section{Width and coverage at matched training time}
-\label{sec:coverage-time}
+\section{What the endpoint losses contribute}
 
 \begin{table}[h]
-  \centering
-  \small
+  \centering\small
   \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{lrrrrrrrr}
+  \begin{tabular}{lrrrrrrr}
     \toprule
-    & & & \multicolumn{3}{c}{Marginal width $W_1/\sigma$} & \multicolumn{3}{c}{Angular TV} \\
-    \cmidrule(lr){4-6}\cmidrule(lr){7-9}
-    Training rollout & Cov. & Fit (s) & Euler & Midpt. & RK4 & Euler & Midpt. & RK4 \\
+    & & \multicolumn{3}{c}{Width $W_1/\sigma$} & \multicolumn{3}{c}{Angular TV} \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+    Training objective and rule & Fit (s) & Euler & Midpoint & RK4 & Euler & Midpoint & RK4 \\
     \midrule
-    Euler & 0 & 27.9 & .487 & 5.830 & 1.452 & .0475 & .0564 & .0498 \\
-    Midpoint & 0 & 27.6 & 3.249 & .448 & 3.358 & .0620 & .0495 & .0622 \\
-    Euler & .25 & 37.4 & .544 & 5.282 & 1.622 & .0405 & .0489 & .0458 \\
-    Midpoint & .25 & 37.2 & 3.299 & .479 & 3.414 & .0540 & .0412 & .0545 \\
-    Euler, longer fit & 0 & 38.1 & .385 & 6.717 & .847 & .0449 & .0491 & .0470 \\
-    Midpoint, longer fit & 0 & 37.8 & 3.072 & .352 & 2.682 & .0544 & .0453 & .0581 \\
-    \midrule
-    Velocity, 6,500 updates & -- & 10.4 & 3.580 & 4.197 & 1.241 & .0545 & .0380 & .0392 \\
-    Velocity, matched time & -- & 27.8 & 3.326 & 3.365 & .242 & .0512 & .0366 & .0374 \\
+    Velocity + projection, Euler & 23.3 & 3.192 & 5.573 & 2.208 & .0391 & .0513 & .0551 \\
+    Velocity + projection, midpoint & 23.0 & 4.293 & 3.148 & 2.568 & .0528 & .0370 & .0448 \\
+    Add width, Euler & 27.9 & .487 & 5.830 & 1.452 & .0475 & .0564 & .0498 \\
+    Add width, midpoint & 27.6 & 3.249 & .448 & 3.358 & .0620 & .0495 & .0622 \\
+    Velocity only, same updates & 10.4 & 3.580 & 4.197 & 1.241 & .0545 & .0380 & .0392 \\
+    Velocity only, matched time & 27.8 & 3.326 & 3.365 & .242 & .0512 & .0366 & .0374 \\
     \bottomrule
   \end{tabular}
-  \caption{Nine paired fits and 16 thin-moon clouds. Euler and midpoint use two calls and RK4 uses 1,024. Angular TV compares mass in four bins per arc. Cov. is the coverage weight. A6000 fit times include CPU assignment. The longer width-only fits use 8,700--8,800 updates.}
+  \caption{Smaller width means the distribution of distances to the target shape is closer to that of real points. Angular TV compares mass in four equal bins per arc. Euler and midpoint are two-call evaluations, and RK4 uses 1,024 calls. The last row matches the time of the two rows that add width (within .6\%). Each row uses nine seeds and 16 thin-moon clouds.}
   \label{tab:fixed-solver}
 \end{table}
 
-\paragraph{Width, projection error, and angular mass.}
-The velocity-only controls share seeds and OT-16 assignments through 6,500 updates. At matched time (within .6\%), Euler and midpoint endpoint training lower two-call width error by 2.839 ($[2.781,2.899]$) and 2.917 ($[2.818,3.016]$) with their own rules. Under RK4 the errors rise by 1.210 ($[1.051,1.369]$) and 3.116 ($[2.878,3.381]$). The width reversals also occur at equal updates. The corresponding matched-time $\mathrm{SW}_2$ reductions are .0191 and .0137 at two calls, with increases of .0122 and .0194 under RK4. All four 95\% intervals exclude zero.
+With equal updates and the projection loss held fixed, adding the width loss lowers width error at the matched two-call rule by 2.704 for Euler and 2.701 for midpoint. At fine RK4, the width loss reduces error by .756 for Euler and raises it by .790 for midpoint. The projection-only fits already show a train--evaluation interaction, but adding width strengthens it by $-4.617$ [$-5.035$, $-4.264$].
 
-At four bins per arc, two-call TV changes by $-.0038$ ($[-.0126,.0055]$) for Euler and .0129 ($[.0058,.0202]$) for midpoint (Table~\ref{tab:fixed-solver}). At eight bins per arc, the increases are .0259 ($[.0173,.0348]$) for Euler and .0292 ($[.0217,.0368]$) for midpoint.
+Against velocity regression at matched time, both projection and width gains at two calls reverse under RK4. An added coverage penalty trades width for angular mass at matched time. The supplement reports the angular-bin sensitivity and the coverage control.
 
-\paragraph{Contribution of the width loss.}
-With $P$ and the 6,500 updates fixed, the train--evaluation interaction is $-3.526$ ($[-3.722,-3.324]$) at $W$ weight zero. Adding $W$ shifts it by $-4.617$ ($[-5.035,-4.264]$). Matched two-call width improves by 2.704 for Euler and 2.701 for midpoint. Under RK4 the width error falls by .756 for Euler and rises by .790 for midpoint.
+\paragraph{A check on held-out images.}
+On Fashion-MNIST we use 32 PCA coordinates and measure distances to training images in that space. Adding a radius penalty to the midpoint fit reduces width error by .364 at two calls and by .094 under fine RK4 (five paired fits, equal updates). Here the gain shrinks under RK4 and remains positive.
 
-\paragraph{Trading width for coverage.}
-$C$ penalizes branch frequencies and conditional arclength CDFs on training-only chains. We reuse the validation margins of at most .10 absolute width change and at least .003 angular TV gain at four bins per arc. At equal updates with aligned solvers, adding .25 coverage clears both. At eight bins the Euler gain lower bound is .0026. Against longer width-only fits within 2\% of its time, .25 adds .159 width ($[.140,.177]$) for Euler and .127 ($[.106,.147]$) for midpoint. Four-bin TV falls by .0045 ($[.0009,.0083]$) and .0041 ($[.0015,.0071]$). Both width costs exceed .10 and neither angular lower bound reaches .003.
+\section{Conclusion}
+
+Training on the chosen coarse update can improve the width of generated samples even when the solver moves endpoints farther from the continuous flow. Thin moons show a strong reversal. On held-out Fashion-MNIST the width gain survives fine integration, showing that the balance between learned-flow fidelity and coarse correction depends on the task.

@@ -19,67 +19,65 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment and compare optimal transport in groups of 16 and 64 at matched compute. At four calls on a ring, smaller groups lower projection error and raise width error. On thin moons, matching the training and sampling rules lowers two-call width error. Fine RK4 shows that the two-call update partly cancels a width discrepancy of the learned flow.
+We reproduce Lecture 11's optimal transport experiment and ask how learned flows preserve width with two velocity evaluations. On thin moons, matching training and sampling solvers improves width. Fine integration and a loss ablation show how much of that gain comes from the coarse update.
 \end{abstract}
 
-\section{Introduction}
+\section{Question and hypothesis}
 
-Flow matching learns velocities from noise to data \citep{lipman2023}. OT-$g$ solves optimal transport assignments within groups of $g$ points. Larger groups should produce straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We test why matching the training and sampling rules helps at two calls. Against velocity regression, a width gain from a better learned flow should persist under fine RK4. A gain from a corrective two-call update should shrink or reverse.
+Flow matching learns velocities from noise to data \citep{lipman2023}. Optimal transport in groups of $g$ points (OT-$g$) can straighten paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We test what governs width error after learning. If endpoint training improves the flow, its width gain over velocity regression should survive fine RK4 integration. If the two-call update corrects a discrepancy of the flow, the gain should shrink or reverse.
 
-\section{Lecture reproduction}
+\section{Reconstructing Lecture 11}
 
-We reconstruct Lecture 11 Figure 2 \citep{chun2026}. NumPy's default generator at seed 11 draws 64 standard Gaussian points, then uniform semicircle angles, fair branch labels, and Gaussian noise of standard deviation .025 for the target. We center the target and scale it by 1.6. A transform fitted on Gaussian markers predicts both clouds to .34 and .56 pixels RMS per coordinate.
+We use NumPy seed 11 for 64 Gaussian starts and 64 two-moon endpoints with noise .025 before target centering and scaling by 1.6. The point positions in Figure~\ref{fig:lecture} match the two clouds read from the slide within .34 and .56 pixels RMS per coordinate \citep{chun2026}.
 
-The independent, OT-16, and OT-64 mean squared costs are 4.8076, .9934, and .7484, matching all printed costs after rounding. Below .03, only $n=49,52$ reproduce the slide's 27, 12, and 3 counts on grids $t=j/n$, $1\le j<n$. The 13th-longest qualifying OT-16 interval exceeds $1/73$, ruling out $n\ge73$. OT-64 already has four pairs at $t=1$. Exact continuous counts are 35, 15, and 5. The slide leaves the grid rule unspecified.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.95\linewidth]{figures/lecture_recipe.pdf}
+  \caption{Lecture 11 reconstruction. Costs 4.8076, .9934, and .7484 round to the printed values. Pairings agree with 62, 60, and 64 of 64 strokes read from the slide.}
+  \label{fig:lecture}
+\end{figure}
 
-Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairing cost (paired 95\% interval 87.85--88.42\%). The slide's recovery fraction is at the 98.8th percentile. At $n=49$, the mean counts are 30.51, 12.75, and 2.67.
+Testing interior times $j/n$ at distance .03 matches the printed near-meeting counts of 27, 12, and 3 for $n=49$ and $52$. The slide leaves the grid unspecified. The continuous-time counts are 35, 15, and 5.
 
-\noindent\begin{minipage}{\linewidth}
-\section{Global quality and local geometry}
-\input{geometry_rank_reversal}
-\end{minipage}
+Across 500 independent draws, OT-16 recovers 88.14\% of OT-64's cost reduction (paired 95\% interval 87.85--88.42\%). The slide's draw is at the 98.8th percentile of the recovery fraction. At $n=49$, the mean near-meeting counts are 30.51, 12.75, and 2.67.
+
 \clearpage
+\section{From pairing to few-step samples}
 
-\section{Few-step fits and their trajectories}
-
-\paragraph{Audit protocol.}
-We report two moons and an eight-mode ring at noise width .02. We train three width-128 SiLU layers with 6,500 Adam updates and batches of 256. The thin-target confirmation uses 20 new seeds per group and 16 new test clouds of 2,048 points. We measure sliced Wasserstein $\mathrm{SW}_2$ over 128 projections and width error $W_1/\sigma$ between distributions of distances to the noiseless support. Pointwise 95\% intervals resample paired seeds and clouds.
+We compare independent pairing, OT-16, and OT-64 on thin moons and a ring of eight clusters. Both have Gaussian noise scale $\sigma=.02$. Each field uses three width-128 SiLU layers, 6,500 Adam updates, and batches of 256. We use 20 paired fit seeds and 16 test clouds of 2,048 points each. Sliced Wasserstein ($\mathrm{SW}_2$) compares distributions along 128 projections. Width $W_1/\sigma$ compares distributions of distances to the noiseless target shape. Lower values of either metric mean a closer match.
 
 \begin{table}[h]
-  \centering
-  \small
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{llrrrrrr}
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llrrrr}
     \toprule
-    & & \multicolumn{3}{c}{$\mathrm{SW}_2$ at stated calls} & \multicolumn{2}{c}{Four-call Euler} & \\
-    \cmidrule(lr){3-5}\cmidrule(lr){6-7}
-    Target & Pairing & Euler 2 & Euler 4 & RK4 512 & Width & Endpoint RMS & RK4 path RMS \\
+    Target & Pairing & $\mathrm{SW}_2$, 2 calls & $\mathrm{SW}_2$, 4 calls & Width, 4 calls & Path RMS \\
     \midrule
-    Thin moons & Independent & .3594 & .1743 & .0560 & 7.292 & .2746 & .1753 \\
-               & OT-16       & .0670 & .0448 & .0377 & 1.611 & .0678 & .0347 \\
-               & OT-64       & .0428 & .0383 & .0371 & 1.231 & .0446 & .0185 \\
+    Moons & Independent & .359 & .174 [.170,.176] & 7.29 [7.19,7.39] & .175 \\
+          & OT-16 & .067 & .045 [.041,.050] & 1.61 [1.52,1.70] & .035 \\
+          & OT-64 & .043 & .038 [.034,.044] & 1.23 [1.17,1.29] & .018 \\
     \midrule
-    Thin ring  & Independent & .4098 & .1527 & .1232 & 13.530 & .2310 & .0383 \\
-               & OT-16       & .1056 & .0912 & .0953 & 3.597 & .0835 & .0344 \\
-               & OT-64       & .0872 & .0862 & .0895 & 2.002 & .0595 & .0250 \\
+    Ring & Independent & .410 & .153 [.151,.155] & 13.53 [13.38,13.67] & .038 \\
+         & OT-16 & .106 & .091 [.083,.099] & 3.60 [2.53,4.86] & .034 \\
+         & OT-64 & .087 & .086 [.078,.094] & 2.00 [1.65,2.43] & .025 \\
     \bottomrule
   \end{tabular}
-  \caption{Endpoint RMS compares the Euler and RK4 endpoints from the same start in each field. Path RMS measures perpendicular deviation of RK4 trajectories from their start-to-end lines, at uniform times on the first 256 shared starts per cloud.}
+  \caption{Equal-update fits sampled by Euler. Brackets give pointwise paired-bootstrap 95\% intervals. Path RMS is perpendicular deviation from the start-to-end line along refined RK4 trajectories.}
   \label{tab:coupling-gaps}
 \end{table}
 
-\paragraph{What changes along the trajectory?}
-OT-16 recovers 92.4\% of OT-64's two-call improvement over independent pairing on thin moons, and its remaining $\mathrm{SW}_2$ is 57\% higher. At four calls OT-64 reduces endpoint error on both targets. The paired cut in path RMS is .0161 ($[.0153,.0169]$) on moons and .0095 ($[.0045,.0137]$) on the ring. The speed-invariant length excess $1-\|x_1-x_0\|/L$, where $L$ is total path length, falls from .0205 to .0077 on moons and from .0532 to .0191 on the ring. This ordering holds across 64, 128 and 256 shared starts per cloud and after refining the RK4 grid.
+At two calls, OT-16 recovers 92.4\% of the projection-score improvement on moons. With four calls on the ring, the projection scores of OT-16 and OT-64 lie near the .094 mean from 256 independent real-cloud pairs of the same size. For OT-16 minus OT-64 the width gap is 1.60 [0.54, 3.06], while the projection gap is .0049 [$-.0013$, .0136]. The intervals use a Bonferroni adjustment for 95\% family-wise confidence across two metrics and two targets.
 
-\paragraph{What can OT-16 recover at matched training time?}
-Using separate timing fits, we give OT-16 9,300 updates on moons and 8,500 on the ring to match 6,500 OT-64 updates. On ten new paired fits per target, mean process CPU times agree within 1\%. At two Euler calls, OT-64 has lower errors on both targets (Figure~\ref{fig:matched-cost}). At four calls on moons, OT-16 raises $\mathrm{SW}_2$ by .0040 ($[.0019,.0059]$), and the width difference is $-.053$ ($[-.132,.023]$). On the ring, OT-16 lowers $\mathrm{SW}_2$ by .0030 ($[.0012,.0053]$) and raises width error by .332 ($[.048,.526]$). The moon width interval extends outside $\pm.021$, the median width discrepancy between independent real clouds of 2,048 points, used here as a retrospective reference.
+Ring width also varies strongly across fits. The middle 95\% of means over all four-seed subsets of the 20 archived OT-16 fits ranges from 2.10 to 6.10, with evaluation clouds held fixed. Thus a small-seed rerun can give a much smaller mean than 3.60. This check isolates seed selection within our cohort.
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=\linewidth]{figures/course_cost_matched.pdf}
-  \caption{OT-16 minus OT-64 error at matched CPU training time for two and four Euler calls. Negative values favor OT-16. The 95\% intervals use 10 paired fits and 12 audit clouds per target.}
+  \caption{OT-16 minus OT-64 error at matched CPU training time (mean times within 1\%). Negative values favor OT-16. Pointwise 95\% intervals use 10 paired fits and 12 audit clouds per target.}
   \label{fig:matched-cost}
 \end{figure}
+
+At matched training time, the four-call ring comparison favors OT-16 in projection and OT-64 in width (Figure~\ref{fig:matched-cost}). This motivates the main test below: the width produced by a coarse solver can respond differently from its projection score.
 
 \clearpage
 \input{overnight_findings}
