@@ -47,7 +47,7 @@ The numerical shift accounts for the gain. For each sorted width quantile, let $
 
 With equal updates and the projection loss held fixed, adding the width loss lowers width error at the matched two-call rule by 2.704 for Euler and 2.701 for midpoint. At fine RK4, the width loss reduces error by .756 for Euler and raises it by .790 for midpoint. The projection-only fits already show a train--evaluation interaction, but adding width strengthens it by $-4.617$ [$-5.035$, $-4.264$].
 
-Against velocity regression at matched time, both projection and width gains at two calls reverse under RK4. An added coverage penalty trades width for angular mass at matched time. The supplement reports the angular-bin sensitivity and the coverage control.
+Against velocity regression at matched time, the projection and width gains at two calls reverse under RK4. Adding a coverage penalty lowers four-bin angular TV but exceeds the .10 width margin at matched time. The supplement reports the coverage control and bin sensitivity.
 
 \paragraph{A check on held-out images.}
 On Fashion-MNIST we use 32 PCA coordinates and measure distances to training images in that space. Adding a radius penalty to the midpoint fit reduces width error by .364 at two calls and by .094 under fine RK4 (five paired fits, equal updates). Here the gain shrinks under RK4 and remains positive.

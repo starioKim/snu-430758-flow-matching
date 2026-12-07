@@ -12,6 +12,8 @@
 
 The two metrics for each of the two synthetic targets form the four-comparison family in the adjusted Table 1 analysis. Other paired intervals are pointwise. The real-cloud reference uses two independent 2,048-point samples per pair and the same directions as model evaluation. The four-seed sensitivity holds the 16 evaluation clouds fixed and enumerates all 4,845 subsets. Of these, 27.9% of the OT-16 ring means are at or below 2.34. This quantifies seed sensitivity under our setup. The independent evaluation's seed IDs and evaluation clouds were unavailable for a matched comparison.
 
+At equal updates, both coverage-penalized arms clear the original four-bin thresholds. At matched time, Euler and midpoint pay width costs of .159 [.140, .177] and .127 [.106, .147]. Their four-bin TV improvements are .0045 [.0009, .0083] and .0041 [.0015, .0071]. Both width costs exceed .10 and both angular lower bounds fall short of .003. With eight angular bins, the equal-update Euler angular lower bound falls to .0026. [Coverage controls](results/overnight/moon_rollout_factorial.json) · [Bin sensitivity](results/overnight/moon_angular_resolution.json)
+
 ## CPU evidence and report figures
 
 Run the [quick start](README.md#cpu-quick-start) first. The following commands regenerate the additional evidence files:
