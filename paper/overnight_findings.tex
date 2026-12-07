@@ -3,7 +3,9 @@
 On thin moons, replacing four-call Euler with midpoint on the same OT-16 field lowered $\mathrm{SW}_2$ by .0044 ($[.0019,.0068]$) and raised width error by .534 ($[.446,.614]$). We test whether training on the sampled endpoints can turn such a numerical shift into an advantage.
 
 \paragraph{Change only the two-call update.}
-Euler with two steps and midpoint with one step query the same velocities, $v_0=v(0,x)$ and $v_m=v(1/2,x+v_0/2)$. Both return $x+\alpha v_0+(1-\alpha)v_m$, with $\alpha=1/2$ for Euler and $\alpha=0$ for midpoint. We cross the rules at OT-16 and 6,500 updates. We add the same squared discrepancies over 32 sorted projections of 128 points and a width loss of weight .04 to velocity regression. The width loss uses distances to a bank of nodes sampled from 32 quadratic patches fitted on training data.
+Euler with two steps and midpoint with one step query the same velocities, $v_0=v(0,x)$ and $v_m=v(1/2,x+v_0/2)$. Both return $x+\alpha v_0+(1-\alpha)v_m$, with $\alpha=1/2$ for Euler and $\alpha=0$ for midpoint. We cross the rules at OT-16 and 6,500 updates. The objective is $L_{\rm vel}+\lambda(2P+.04W+cC)$, with velocity MSE $L_{\rm vel}$ and coverage weight $c\in\{0,.25\}$. The multiplier $\lambda$ is zero for 800 updates and rises linearly to one over the next 600.
+
+For $P$ we average squared gaps between sorted projections of 128 generated and 128 real points along 32 random directions per update, divided by total target variance. For $W$ we take $W_1$ between unsigned distances to nodes on 32 quadratic patches fitted on training data, divided by the training RMS distance to those nodes. The coverage term $C$ is defined in Section~\ref{sec:coverage-time}.
 
 At coverage weight zero, midpoint training raises width error by 2.762 ($[2.632,2.912]$) under Euler evaluation and lowers it by 5.382 ($[5.050,5.793]$) under midpoint evaluation. The interaction, midpoint minus Euler evaluation of that training contrast, is $-8.144$ ($[-8.599,-7.754]$). These are paired contrasts on nine fit seeds and 16 clouds.
 
@@ -20,10 +22,11 @@ For each fitted field we use 256 RK4 steps (1,024 calls) on the same starts. The
 Let $b$ be a sorted RK4 distance minus the corresponding sorted real distance, and $d$ the change from RK4 to two calls, both in units of $\sigma$. The change in width error is the average of $|b+d|-|b|$. For matched midpoint, the linear term $\mathrm{sign}(b)d$ averages $-3.070$, with a nonnegative remainder of $+.160$ from quantiles crossing the target. For matched Euler the terms are $-1.068$ and $+.103$. On the $\alpha$ grid, width error is lowest at the training weight, while endpoint RMS is lowest at .375 for both training rules (Figure~\ref{fig:solver-weights}).
 
 \paragraph{Width along the arcs.}
-On the same clouds, we assign each point to an angular bin on its nearest arc, with four bins per arc. We compare width distributions within bins and weight by the real cloud's bin masses. Two calls reduce this width error from each field's RK4 value by .870 ($[.734,1.002]$) for Euler and 2.916 ($[2.680,3.180]$) for midpoint.
+On the same clouds, each point is assigned to one of four angular bins on its nearest arc. We compare width distributions within bins and weight by the real cloud's bin masses. Two calls reduce this error from each field's RK4 value by .870 ($[.734,1.002]$) for Euler and 2.916 ($[2.680,3.180]$) for midpoint. Relative to matched-time velocity regression, the conditional errors fall by 2.659 and 2.863 at two calls and rise by 1.191 and 3.161 under RK4.
 
 \clearpage
 \section{Width and coverage at matched training time}
+\label{sec:coverage-time}
 
 \begin{table}[h]
   \centering
@@ -51,11 +54,13 @@ On the same clouds, we assign each point to an angular bin on its nearest arc, w
   \label{tab:fixed-solver}
 \end{table}
 
-\paragraph{Width and angular mass with two calls.}
-The velocity-only controls share the same seeds and OT-16 assignments through 6,500 updates. At matched time (within .6\%), Euler and midpoint endpoint training lower width error by 2.839 ($[2.781,2.899]$) and 2.917 ($[2.818,3.016]$) with their own two-call rules (Table~\ref{tab:fixed-solver}). Under RK4 they raise it by 1.210 ($[1.051,1.369]$) and 3.116 ($[2.878,3.381]$). The same reversals occur at equal updates. At two calls, midpoint endpoint training raises angular TV by .0129 ($[.0058,.0202]$). The Euler TV difference is $-.0038$ ($[-.0126,.0055]$).
+\paragraph{Width, projection error, and angular mass.}
+The velocity-only controls share seeds and OT-16 assignments through 6,500 updates. At matched time (within .6\%), Euler and midpoint endpoint training lower two-call width error by 2.839 ($[2.781,2.899]$) and 2.917 ($[2.818,3.016]$) with their own rules. Under RK4 the errors rise by 1.210 ($[1.051,1.369]$) and 3.116 ($[2.878,3.381]$). The width reversals also occur at equal updates. The corresponding matched-time $\mathrm{SW}_2$ reductions are .0191 and .0137 at two calls, with increases of .0122 and .0194 under RK4. All four 95\% intervals exclude zero.
+
+At four bins per arc, two-call TV changes by $-.0038$ ($[-.0126,.0055]$) for Euler and .0129 ($[.0058,.0202]$) for midpoint (Table~\ref{tab:fixed-solver}). At eight bins per arc, the increases are .0259 ($[.0173,.0348]$) for Euler and .0292 ($[.0217,.0368]$) for midpoint.
 
 \paragraph{Trading width for coverage.}
-Coverage penalizes branch frequencies and conditional arclength CDFs on training-only chains. At 6,500 updates with aligned solvers, adding .25 coverage clears the .10 width cap and .003 minimum angular TV gain. Against longer width-only fits within 2\% of its time, .25 adds .159 width ($[.140,.177]$) for Euler and .127 ($[.106,.147]$) for midpoint. The angular TV reductions are .0045 ($[.0009,.0083]$) and .0041 ($[.0015,.0071]$). Both width costs exceed .10 and neither angular lower bound reaches .003.
+$C$ penalizes branch frequencies and conditional arclength CDFs on training-only chains. We reuse the validation margins of at most .10 absolute width change and at least .003 angular TV gain at four bins per arc. At equal updates with aligned solvers, adding .25 coverage clears both. At eight bins the Euler gain lower bound is .0026. Against longer width-only fits within 2\% of its time, .25 adds .159 width ($[.140,.177]$) for Euler and .127 ($[.106,.147]$) for midpoint. Four-bin TV falls by .0045 ($[.0009,.0083]$) and .0041 ($[.0015,.0071]$). Both width costs exceed .10 and neither angular lower bound reaches .003.
 
 \paragraph{Conclusion.}
 Larger OT groups reduce trajectory deviation. On thin moons, training for two-call sampling lets the coarse solver cancel some of the learned flow's width discrepancy. Width and angular mass can respond differently to the same training change.

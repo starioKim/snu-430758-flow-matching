@@ -13,7 +13,7 @@ The figures rebuild directly from archived results. The main synthetic compariso
 | Figure 1 · CPU time match | [Thin moons](results/overnight/course_cost_moons_002.json) and [thin ring](results/overnight/course_cost_ring8_002.json). Run `python plot_course_results.py cost-matched`. |
 | Figure 2 · The same two velocities at different weights | [Weight sweep](results/overnight/moon_solver_weights.json) and [fine reference](results/overnight/moon_flow_reference.json). Run `python plot_course_results.py rollout-reference`. |
 | Section 5 · Width along the arcs | [Conditional width audit](results/overnight/moon_local_width.json). [Replay from evaluated endpoints](#moon-reference-replay). |
-| Table 2 · Moon width and angular mass | [Factorial fit scores and timing](results/overnight/moon_rollout_factorial.json), [fine reference](results/overnight/moon_flow_reference.json), and [velocity-only controls](results/overnight/moon_flow_reference_velocity.json). [Replay from exact checkpoints](#moon-reference-replay). |
+| Section 6 · Projection, width, and angular mass | [Factorial fit scores and timing](results/overnight/moon_rollout_factorial.json), [fine reference](results/overnight/moon_flow_reference.json), [matched-time contrasts](results/overnight/moon_flow_reference_velocity.json), and [angular bin sensitivity](results/overnight/moon_angular_resolution.json). [Replay from exact checkpoints](#moon-reference-replay). |
 
 `cd paper && tectonic overnight_report.tex` builds the report. Run `python plot_lecture_recipe.py` from the repository root to draw the [reconstructed pairings](paper/figures/lecture_recipe.pdf). The [figure digitization archive](results/overnight/lecture_figure/README.md) documents how to recreate the coordinates from Lecture 11.
 
@@ -186,7 +186,7 @@ python course_moon_midpoint_secondary.py audit --primary "$midpoint_work" --work
 
 #### Moon rollout factorial replay
 
-With the [training-only support bank](results/overnight/surrogate_support/README.md), compare Euler and midpoint training at two calls, with fixed width weight and coverage either zero or `.25`. Both solvers evaluate every fitted field. At zero coverage, the primary comparison subtracts the midpoint-minus-Euler training effect under Euler evaluation from the same effect under midpoint evaluation. The held-out width interaction is −8.144 [−8.599, −7.754], favoring solver alignment on average. Adding `.25` coverage clears the `.10` width cap and `.003` minimum angular TV gain at equal updates with aligned solvers. Both criteria fail against longer width-only fits at comparable wall time. [Paired results](results/overnight/moon_rollout_factorial.json) · [Fixed-loss contrasts](paper/figures/course_moon_fixed_loss.pdf)
+With the [training-only support bank](results/overnight/surrogate_support/README.md), compare Euler and midpoint training at two calls, with fixed width weight and coverage either zero or `.25`. Both solvers evaluate every fitted field. At zero coverage, the primary comparison subtracts the midpoint-minus-Euler training effect under Euler evaluation from the same effect under midpoint evaluation. The held-out width interaction is −8.144 [−8.599, −7.754], favoring solver alignment on average. With four angular bins per arc, adding `.25` coverage clears the `.10` absolute width-change margin and `.003` minimum angular TV gain at equal updates with aligned solvers. Both criteria fail against longer width-only fits at comparable wall time. The margins carry over from the earlier midpoint validation rule. [Paired results](results/overnight/moon_rollout_factorial.json) · [Midpoint validation rule](results/overnight/moon_midpoint_secondary.json) · [Fixed-loss contrasts](paper/figures/course_moon_fixed_loss.pdf)
 
 ```bash
 mkdir -p reproduction/overnight
@@ -232,9 +232,15 @@ python course_moon_local_width.py --reference-work "$moon_replay/width_eval" \
   --velocity-work "$moon_replay/velocity_eval" --audit-pack "$moon_audit" \
   --reference-receipt "$moon_replay/width_eval/reference.json" \
   --velocity-receipt "$moon_replay/velocity_comparison.json" --out "$moon_replay/local_width.json"
+python course_moon_angular_resolution.py --reference-work "$moon_replay/width_eval" \
+  --velocity-work "$moon_replay/velocity_eval" --audit-pack "$moon_audit" \
+  --reference-receipt "$moon_replay/width_eval/reference.json" \
+  --velocity-receipt "$moon_replay/velocity_comparison.json" --out "$moon_replay/angular_resolution.json"
 ```
 
 The [conditional width audit](results/overnight/moon_local_width.json) reuses the checked endpoints. It assigns generated and real points to four bins per nearest arc. Within each of those eight bins it compares the normalized unsigned distance distributions and weights the errors by real bin frequencies. Angular TV separately accounts for occupancy. The receipt stores pointwise paired intervals for each bin, all bin counts, and per-seed/cloud scores for the combined measure.
+
+The [angular resolution audit](results/overnight/moon_angular_resolution.json) recomputes two-call occupancy TV with 2, 4, 8, and 16 bins per arc on the same endpoints. Each four-bin score and contrast reproduces its original receipt. With eight bins, matched-time Euler and midpoint endpoint training raise angular TV by .0259 and .0292, respectively. At eight bins, applying the original .003 floor to the equal-update Euler coverage contrast falls short with a lower bound of .0026. The receipt includes paired intervals and score matrices at all four resolutions.
 
 To refit the velocity-only controls, use the audited factorial inputs extracted above. Each shard uses two separate timing fits to target 27.75 seconds before fitting the audit seeds. The archived long fits use 17,300 or 17,400 updates and average 27.80 seconds. Their [paired scores](results/overnight/moon_flow_reference_velocity.json) compare both equal-update and matched-time controls with endpoint training at two calls and under fine RK4.
 

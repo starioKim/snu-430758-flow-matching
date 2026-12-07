@@ -16,12 +16,12 @@
 \maketitle
 
 \begin{abstract}
-We reproduce Lecture 11's pairing experiment and compare OT-16 with OT-64 at matched compute. At four calls on a ring, OT-16 lowers projection error and increases width error. On thin moons, matching the training and sampling rules lowers two-call width error. Fine RK4 reveals that the two-call update partly cancels a width discrepancy of the learned flow.
+We reproduce Lecture 11's pairing experiment and compare optimal transport in groups of 16 and 64 at matched compute. At four calls on a ring, smaller groups lower projection error and raise width error. On thin moons, matching the training and sampling rules lowers two-call width error. Fine RK4 shows that the two-call update partly cancels a width discrepancy of the learned flow.
 \end{abstract}
 
 \section{Introduction}
 
-Flow matching regresses velocities along paths from noise to data \citep{lipman2023}. We expect larger minibatch optimal transport (OT) groups to produce straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We also test why matching the training and sampling rules helps at two calls. Against velocity regression, a width gain from a better learned flow should persist under fine RK4. A gain from a corrective two-call update should shrink or reverse.
+Flow matching learns velocities from noise to data \citep{lipman2023}. OT-$g$ solves optimal transport assignments within groups of $g$ points. Larger groups should produce straighter paths at higher training cost \citep{pooladian2023,tong2024,boite2026}. We test why matching the training and sampling rules helps at two calls. Against velocity regression, a width gain from a better learned flow should persist under fine RK4. A gain from a corrective two-call update should shrink or reverse.
 
 \section{Lecture reproduction}
 
@@ -40,7 +40,7 @@ Across 500 new draws, OT-16 recovers 88.14\% of OT-64's reduction in mean pairin
 \section{Few-step fits and their trajectories}
 
 \paragraph{Audit protocol.}
-We report two moons and an eight-mode ring at noise width .02. We train three width-128 SiLU layers with 6,500 Adam updates and batches of 256. OT-$g$ solves the assignment within each group of $g$ points. The thin-target confirmation uses 20 new seeds per group and 16 new test clouds of 2,048 points. We measure sliced Wasserstein $\mathrm{SW}_2$ over 128 projections and width error $W_1/\sigma$ between distributions of distances to the noiseless support. Pointwise 95\% intervals resample paired seeds and clouds.
+We report two moons and an eight-mode ring at noise width .02. We train three width-128 SiLU layers with 6,500 Adam updates and batches of 256. The thin-target confirmation uses 20 new seeds per group and 16 new test clouds of 2,048 points. We measure sliced Wasserstein $\mathrm{SW}_2$ over 128 projections and width error $W_1/\sigma$ between distributions of distances to the noiseless support. Pointwise 95\% intervals resample paired seeds and clouds.
 
 \begin{table}[h]
   \centering
