@@ -44,13 +44,12 @@ On the same clouds, each point is assigned to one of four angular bins on its ne
     Midpoint & .25 & 37.2 & 3.299 & .479 & 3.414 & .0540 & .0412 & .0545 \\
     Euler, longer fit & 0 & 38.1 & .385 & 6.717 & .847 & .0449 & .0491 & .0470 \\
     Midpoint, longer fit & 0 & 37.8 & 3.072 & .352 & 2.682 & .0544 & .0453 & .0581 \\
-    Mixed Euler & 0 & 29.5 & .623 & 1.534 & .949 & .0512 & .0686 & .0532 \\
     \midrule
     Velocity, 6,500 updates & -- & 10.4 & 3.580 & 4.197 & 1.241 & .0545 & .0380 & .0392 \\
     Velocity, matched time & -- & 27.8 & 3.326 & 3.365 & .242 & .0512 & .0366 & .0374 \\
     \bottomrule
   \end{tabular}
-  \caption{Nine paired fits and 16 thin-moon clouds. Euler and midpoint use two calls and RK4 uses 1,024. Angular TV compares mass in four bins per arc. Cov. is the coverage weight. Fit times are A6000 wall times including CPU assignment. The longer fits use 8,700--8,800 updates. Mixed Euler cycles through one, two, and four training calls.}
+  \caption{Nine paired fits and 16 thin-moon clouds. Euler and midpoint use two calls and RK4 uses 1,024. Angular TV compares mass in four bins per arc. Cov. is the coverage weight. A6000 fit times include CPU assignment. The longer width-only fits use 8,700--8,800 updates.}
   \label{tab:fixed-solver}
 \end{table}
 
@@ -59,8 +58,8 @@ The velocity-only controls share seeds and OT-16 assignments through 6,500 updat
 
 At four bins per arc, two-call TV changes by $-.0038$ ($[-.0126,.0055]$) for Euler and .0129 ($[.0058,.0202]$) for midpoint (Table~\ref{tab:fixed-solver}). At eight bins per arc, the increases are .0259 ($[.0173,.0348]$) for Euler and .0292 ($[.0217,.0368]$) for midpoint.
 
+\paragraph{Contribution of the width loss.}
+With $P$ and the 6,500 updates fixed, the train--evaluation interaction is $-3.526$ ($[-3.722,-3.324]$) at $W$ weight zero. Adding $W$ shifts it by $-4.617$ ($[-5.035,-4.264]$). Matched two-call width improves by 2.704 for Euler and 2.701 for midpoint. Under RK4 the width error falls by .756 for Euler and rises by .790 for midpoint.
+
 \paragraph{Trading width for coverage.}
 $C$ penalizes branch frequencies and conditional arclength CDFs on training-only chains. We reuse the validation margins of at most .10 absolute width change and at least .003 angular TV gain at four bins per arc. At equal updates with aligned solvers, adding .25 coverage clears both. At eight bins the Euler gain lower bound is .0026. Against longer width-only fits within 2\% of its time, .25 adds .159 width ($[.140,.177]$) for Euler and .127 ($[.106,.147]$) for midpoint. Four-bin TV falls by .0045 ($[.0009,.0083]$) and .0041 ($[.0015,.0071]$). Both width costs exceed .10 and neither angular lower bound reaches .003.
-
-\paragraph{Conclusion.}
-Larger OT groups reduce trajectory deviation. On thin moons, training for two-call sampling lets the coarse solver cancel some of the learned flow's width discrepancy. Width and angular mass can respond differently to the same training change.
