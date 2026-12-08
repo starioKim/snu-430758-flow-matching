@@ -58,7 +58,14 @@ def main():
                 "familywise_ci95": np.quantile(resampled(differences, weights), [.00625, .99375]).tolist(),
             }
     ring_rows = cohort["regimes"]["ring8_002"]["scores"]["support_w1_sigma"]["euler_4"]["per_seed_and_cloud"]
-    ring_seed_means = np.asarray(ring_rows["16"]).mean(axis=1)
+    width16, width64 = (np.asarray(ring_rows[group]) for group in ("16", "64"))
+    ring_seed_means = width16.mean(axis=1)
+    ring_seed_means64 = width64.mean(axis=1)
+    paired = width16 - width64
+    rng = np.random.default_rng(source["bootstrap_seed"])
+    sampled_seeds = rng.integers(paired.shape[0], size=(source["bootstrap_draws"], paired.shape[0]))
+    sampled_clouds = rng.integers(paired.shape[1], size=(source["bootstrap_draws"], paired.shape[1]))
+    sampled_medians = np.median(paired[sampled_seeds[:, :, None], sampled_clouds[:, None, :]].mean(axis=2), axis=1)
     four_seed_means = np.array([np.mean(ring_seed_means[list(indices)])
                                 for indices in combinations(range(len(ring_seed_means)), 4)])
 
@@ -78,7 +85,15 @@ def main():
         "four_seed_ring_width": {"source": "OT-16 four-call Euler, all 16 frozen target clouds",
                                  "seed_means": ring_seed_means.tolist(), "subsets": len(four_seed_means),
                                  "central_95pct_of_subsets": np.quantile(four_seed_means, [.025, .975]).tolist(),
-                                 "fraction_at_or_below_2_34": float(np.mean(four_seed_means <= 2.34))},
+                                 "median_of_subsets": float(np.median(four_seed_means))},
+        "ring_seed_robustness": {"ot16_seed_means": ring_seed_means.tolist(),
+                                 "ot64_seed_means": ring_seed_means64.tolist(),
+                                 "seed_ids": info["ring8_002"]["training_seeds"],
+                                 "median_ot16": float(np.median(ring_seed_means)),
+                                 "median_ot64": float(np.median(ring_seed_means64)),
+                                 "median_paired_gap": float(np.median(paired.mean(axis=1))),
+                                 "pointwise_ci95_median_gap": np.quantile(sampled_medians, [.025, .975]).tolist(),
+                                 "positive_paired_seed_gaps": int(np.count_nonzero(paired.mean(axis=1) > 0))},
         "four_call_midpoint_minus_euler_sw2": fixed["regimes"]["moons_002"]["sw2"]["right_minus_left"],
         "midpoint_trained_two_call_midpoint_minus_euler_rms": summarize(rms_change, weights),
     })

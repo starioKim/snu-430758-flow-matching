@@ -53,7 +53,7 @@ We compare independent pairing, OT-16, and OT-64 on thin moons and a ring of eig
     \toprule
     Target & Pairing & $\mathrm{SW}_2$, 2 calls & $\mathrm{SW}_2$, 4 calls & Width, 4 calls & Path RMS \\
     \midrule
-    Moons & Independent & .359 & .174 [.170,.176] & 7.29 [7.19,7.39] & .175 \\
+    Moons & Independent & .359 & .174 [.170,.178] & 7.29 [7.19,7.39] & .175 \\
           & OT-16 & .067 & .045 [.041,.050] & 1.61 [1.52,1.70] & .035 \\
           & OT-64 & .043 & .038 [.034,.044] & 1.23 [1.17,1.29] & .018 \\
     \midrule
@@ -68,16 +68,16 @@ We compare independent pairing, OT-16, and OT-64 on thin moons and a ring of eig
 
 At two calls, OT-16 recovers 92.4\% of the projection-score improvement on moons. With four calls on the ring, the projection scores of OT-16 and OT-64 lie near the .094 mean from 256 independent real-cloud pairs of the same size. For OT-16 minus OT-64 the width gap is 1.60 [0.54, 3.06], while the projection gap is .0049 [$-.0013$, .0136]. The intervals use a Bonferroni adjustment for 95\% family-wise confidence across two metrics and two targets.
 
-Ring width also varies strongly across fits. The middle 95\% of means over all four-seed subsets of the 20 archived OT-16 fits ranges from 2.10 to 6.10, with evaluation clouds held fixed. Thus a small-seed rerun can give a much smaller mean than 3.60. This check isolates seed selection within our cohort.
+Four OT-16 seeds have width errors above 7; the remaining 16 are between 1.99 and 2.84. OT-64 has a smaller upper tail (Figure~\ref{fig:ring-seeds}). Medians are 2.23 and 1.59, and the median paired gap is .64 [.53, .94]. The ordering holds in 19 of the 20 seed pairs. With the test clouds held fixed, the middle 95\% of OT-16 four-seed means spans 2.10 to 6.10.
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=\linewidth]{figures/course_cost_matched.pdf}
-  \caption{OT-16 minus OT-64 error at matched CPU training time (mean times within 1\%). Negative values favor OT-16. Pointwise 95\% intervals use 10 paired fits and 12 audit clouds per target.}
-  \label{fig:matched-cost}
+  \includegraphics[width=\linewidth]{figures/course_ring_seeds.pdf}
+  \caption{Four-call Euler width on the ring. Each pair shares a seed and all 16 target clouds. Large OT-16 errors contribute to the mean difference, while the paired median gap remains positive.}
+  \label{fig:ring-seeds}
 \end{figure}
 
-At matched training time, the four-call ring comparison favors OT-16 in projection and OT-64 in width (Figure~\ref{fig:matched-cost}). This motivates the main test below: the width produced by a coarse solver can respond differently from its projection score.
+The metrics also disagree when only the solver changes. For a fixed OT-16 moon field at four calls, switching from Euler to midpoint lowers $\mathrm{SW}_2$ by .0044 [.0019, .0068] and raises width error by .534 [.446, .614]. We next test whether training on the sampled endpoints can make this shift useful.
 
 \clearpage
 \input{overnight_findings}

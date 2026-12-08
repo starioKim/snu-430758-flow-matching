@@ -25,6 +25,23 @@ def save(fig, filename):
     plt.close(fig)
 
 
+def ring_seed_figure():
+    record = read_config(RESULTS / "course_report_checks.json")["ring_seed_robustness"]
+    ot16 = np.asarray(record["ot16_seed_means"])
+    ot64 = np.asarray(record["ot64_seed_means"])
+    order = np.argsort(ot16, kind="stable")
+    rows = np.arange(1, len(order) + 1)
+    fig, ax = plt.subplots(figsize=(5.55, 1.58), layout="constrained")
+    ax.vlines(rows, ot64[order], ot16[order], color="#b4b4b4", linewidth=0.7, zorder=1)
+    ax.scatter(rows, ot16[order], color=BLUE, s=13, label="OT-16", zorder=3)
+    ax.scatter(rows, ot64[order], color=ORANGE, marker="s", s=13, label="OT-64", zorder=3)
+    ax.set(xlim=(0.4, len(rows) + .6), ylim=(1, 10.9), xticks=(1, 5, 10, 15, 20),
+           xlabel="Paired seeds, sorted by OT-16 width error", ylabel=r"Width error $W_1/\sigma$")
+    ax.legend(loc="upper left", frameon=False, ncol=2)
+    ax.spines[["right", "top"]].set_visible(False)
+    save(fig, "course_ring_seeds.pdf")
+
+
 def solver_figure():
     report = read_config(RESULTS / "fresh20/fixed_solver.json")["regimes"]
     regimes = (("moons_002", "Thin moons", BLUE, "o"), ("ring8_002", "Thin ring", ORANGE, "s"))
@@ -193,7 +210,7 @@ def tolerance_figure():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    figures = {"solver": solver_figure, "covariance": covariance_figure, "tolerance": tolerance_figure,
+    figures = {"ring-seeds": ring_seed_figure, "solver": solver_figure, "covariance": covariance_figure, "tolerance": tolerance_figure,
                "cost-matched": cost_matched_figure, "a6000": lambda: cost_matched_figure(include_a6000=True),
                "rollout-factorial": rollout_factorial_figure, "rollout-reference": rollout_reference_figure}
     parser.add_argument("figure", choices=figures)

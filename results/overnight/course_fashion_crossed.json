@@ -1,0 +1,5179 @@
+{
+  "scope": "Equal updates; fixed PCA and official Fashion-MNIST test reserve; five paired seeds.",
+  "source_sha256": "f47362cf63995f6a96fb4b04e43f1ada6b54fbb474e06b4e7e74f0ee973a7d70",
+  "eval_pack_sha256": "13523b218c6b4e8a3d16c46af844a409fe897bd2c0c5f9476f93c03722dd47a9",
+  "projection_setup": {
+    "pixel_direction_seed": 13542217,
+    "directions": 128,
+    "decode": "inverse PCA and clip to [0, 1], reference real pixels"
+  },
+  "protocol": {
+    "audit_seeds": [
+      3331,
+      3343,
+      3347,
+      3359,
+      3361
+    ],
+    "recipe": {
+      "width": 128,
+      "depth": 3,
+      "batch": 256,
+      "jitter": 0.04,
+      "warmup": 800,
+      "ramp": 600,
+      "budgets": [
+        1,
+        2,
+        4
+      ],
+      "endpoints": 128,
+      "training_projections": 32
+    },
+    "bootstrap": {
+      "seed": 2828753,
+      "draws": 10000,
+      "scope": "Pointwise crossed paired seed/cloud."
+    },
+    "reserve_scope": "Pre-existing 4x196 official reserve, protected from validation; original 3x1024 cohort secondary."
+  },
+  "fits": {
+    "global": [
+      {
+        "fit_seconds": 17.751723940949887,
+        "coupling_indices_sha256": "21e6f19f8311a7aa13207075eb3a02734459a87a478e7d801ea4682544127fe7",
+        "warmup_parameters_sha256": "caa5e10527ea014325c5a23b738b7068c986f071a869558666e7b0b00cdd55f9",
+        "radius_calls": 0,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3331,
+          "radius": 0.0,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/global/seed3331.pt",
+        "checkpoint_sha256": "015783bd31470d938f1d9bc3b071bfc2d7c51ef7fa2b771c4b41d26833b1fe44"
+      },
+      {
+        "fit_seconds": 17.13608592993114,
+        "coupling_indices_sha256": "9743ce2d7708009722bac5638e4eb1ea3eeaf9c77a30fda6ea5fdfa57e9c812a",
+        "warmup_parameters_sha256": "f6275b3cb1f1c03e29430c3f2aae7ac82c123a144222fb0fcc42dc8f26ddf37d",
+        "radius_calls": 0,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3343,
+          "radius": 0.0,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/global/seed3343.pt",
+        "checkpoint_sha256": "bcb3de6367acd851505d04740f947bcee72c5c1260175ccd0421ed647a3fa7af"
+      },
+      {
+        "fit_seconds": 17.08694461302366,
+        "coupling_indices_sha256": "344b4772bab71e8305a9c3fecef4cab8eb71963ba09e1d1a689c26049ced3f67",
+        "warmup_parameters_sha256": "68f31c750682fd99088c2af1a3c964a064a44ed7286b0d12aa231d864281d3d6",
+        "radius_calls": 0,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3347,
+          "radius": 0.0,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/global/seed3347.pt",
+        "checkpoint_sha256": "eeef97598e3b7406fc13795aff9b30921294ebfaec7333d829215276db5cc156"
+      },
+      {
+        "fit_seconds": 16.993535100016743,
+        "coupling_indices_sha256": "e99d39595079f02c18f6ec998d9d447dd8ad223f81be8aafefbf4ce221c752ee",
+        "warmup_parameters_sha256": "c059c5eecb34d19f1faeb59ed7dcba9dfb2182728c1d095adcf41a8594226e9d",
+        "radius_calls": 0,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3359,
+          "radius": 0.0,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/global/seed3359.pt",
+        "checkpoint_sha256": "51e36b197a2fd279b151bd9b66e007dcff1d319d971aeafd4228b86b12515ec9"
+      },
+      {
+        "fit_seconds": 17.035443636938,
+        "coupling_indices_sha256": "cb3b963faa8fee3fe31118f69b5625895c999469836fb82b206fcde206ee45a0",
+        "warmup_parameters_sha256": "e1ef8fc460e8afbcd4017ccf1fddbbc0b1a23359a338863994ee035b1474d6e0",
+        "radius_calls": 0,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3361,
+          "radius": 0.0,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/global/seed3361.pt",
+        "checkpoint_sha256": "12bce32b735be0f7350547fb2f426da40d0dc533f7a80d536d17c223d111a733"
+      }
+    ],
+    "radius_only": [
+      {
+        "fit_seconds": 21.739467815030366,
+        "coupling_indices_sha256": "21e6f19f8311a7aa13207075eb3a02734459a87a478e7d801ea4682544127fe7",
+        "warmup_parameters_sha256": "caa5e10527ea014325c5a23b738b7068c986f071a869558666e7b0b00cdd55f9",
+        "radius_calls": 5700,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3331,
+          "radius": 0.08,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/radius_only/seed3331.pt",
+        "checkpoint_sha256": "d7517d3397cad04502bc1f83da86e1f816f5b334bb1c727e3c7d0f3bcfd6f6d8"
+      },
+      {
+        "fit_seconds": 21.135033093043603,
+        "coupling_indices_sha256": "9743ce2d7708009722bac5638e4eb1ea3eeaf9c77a30fda6ea5fdfa57e9c812a",
+        "warmup_parameters_sha256": "f6275b3cb1f1c03e29430c3f2aae7ac82c123a144222fb0fcc42dc8f26ddf37d",
+        "radius_calls": 5700,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3343,
+          "radius": 0.08,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/radius_only/seed3343.pt",
+        "checkpoint_sha256": "b70c12d6910792e9b11cf918d7d29d075bdaae486d595475a30d89b5d8cbde28"
+      },
+      {
+        "fit_seconds": 20.937399476999417,
+        "coupling_indices_sha256": "344b4772bab71e8305a9c3fecef4cab8eb71963ba09e1d1a689c26049ced3f67",
+        "warmup_parameters_sha256": "68f31c750682fd99088c2af1a3c964a064a44ed7286b0d12aa231d864281d3d6",
+        "radius_calls": 5700,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3347,
+          "radius": 0.08,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/radius_only/seed3347.pt",
+        "checkpoint_sha256": "b3bc1857b8903b6b1db4809b708eaf8657f016e287a2a8aa0d08f2655af2920a"
+      },
+      {
+        "fit_seconds": 20.8804378840141,
+        "coupling_indices_sha256": "e99d39595079f02c18f6ec998d9d447dd8ad223f81be8aafefbf4ce221c752ee",
+        "warmup_parameters_sha256": "c059c5eecb34d19f1faeb59ed7dcba9dfb2182728c1d095adcf41a8594226e9d",
+        "radius_calls": 5700,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3359,
+          "radius": 0.08,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/radius_only/seed3359.pt",
+        "checkpoint_sha256": "6334944b97939bf32a7e3f431152d9229706aacbb7e3668ca52f9fc623104c85"
+      },
+      {
+        "fit_seconds": 20.884191725985147,
+        "coupling_indices_sha256": "cb3b963faa8fee3fe31118f69b5625895c999469836fb82b206fcde206ee45a0",
+        "warmup_parameters_sha256": "e1ef8fc460e8afbcd4017ccf1fddbbc0b1a23359a338863994ee035b1474d6e0",
+        "radius_calls": 5700,
+        "mass_calls": 0,
+        "identity": {
+          "seed": 3361,
+          "radius": 0.08,
+          "mass": 0.0,
+          "updates": 6500,
+          "training_solver": "midpoint",
+          "preprocessing": {
+            "split_indices": {
+              "fit": {
+                "count": 49904,
+                "sha256": "367ff61e95e190bb3b90db79699186273c51dd73c27700df8caf1cad8dca22a6"
+              },
+              "anchors": {
+                "count": 2048,
+                "sha256": "812b1d6a9cad4db3e5355ed083ff0780623556923f3cd3d57754c7b17f77dce8"
+              },
+              "calibration": {
+                "count": 2048,
+                "sha256": "cf19700d9522dd16ccb4025cbed7c7fb64e8d5170d8a8a3d716a6e36643bfacc"
+              },
+              "selection": {
+                "count": 6000,
+                "sha256": "bd628938d39572cafca6b79083fb8d3697d94b73464e1c950f463d7d73f31f50"
+              }
+            },
+            "selection_cloud_indices_sha256": "aff3a4bcb4650c16a10692da914b74760d9f121d0d9568c72e7837695794c9f0",
+            "selection_starts_sha256": "8a2917c7fbb9d6617e1384978c17f7c9e83f7a4985170948da0d565f2b00a1f8",
+            "partition_verified": true,
+            "pca_components_sha256": "905dd8607c57e71b9758df511cf7b9f9e40b8bc452a57a2157115fa7a331363d",
+            "pca_mean_sha256": "142c80de018fd165c903e7a2e3dac624eeb49ca2d2b0dad540792fa84a3fe229",
+            "pca_coordinate_scale": 1.3269503116607666,
+            "pca_fit_coordinate_variance": 0.999999463558197,
+            "pca_explained_variance": 0.8261548280715942,
+            "radius_calibration_rms": 1.9005011320114136,
+            "training_radius_pool_sha256": "dd3c8967e4e363651a2a19adde4268f2b83dcc232c668c932d73fc01eece7acc",
+            "earlier_selection_cloud_indices_sha256": "ba8f5770bbe84e5083c14e9ff25623ef48902d075c69efbc4c9c57019aa31a6a"
+          },
+          "classifier_sha256": "b8b922f44d3cf7378ab80fb9defe2565f10e5f9cdbaa1e2bc8962bb926e4f018",
+          "calibration_class_target": [
+            0.1044921875,
+            0.0947265625,
+            0.1064453125,
+            0.1044921875,
+            0.10400390625,
+            0.1005859375,
+            0.0859375,
+            0.10546875,
+            0.1005859375,
+            0.09326171875
+          ],
+          "torch": "2.10.0+cu128"
+        },
+        "checkpoint": "weights/audit/radius_only/seed3361.pt",
+        "checkpoint_sha256": "80e55dea7f40326fa5b29bbf54a16a0f0ffa5b68c305ae820c4eb6def535bc81"
+      }
+    ],
+    "euler_projection": [
+      {
+        "fit_seconds": 19.550903104944155,
+        "coupling_indices_sha256": "21e6f19f8311a7aa13207075eb3a02734459a87a478e7d801ea4682544127fe7",
+        "warmup_parameters_sha256": "caa5e10527ea014325c5a23b738b7068c986f071a869558666e7b0b00cdd55f9",
+        "identity": {
+          "seed": 3331,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_projection/seed3331.pt",
+        "checkpoint_sha256": "2429f39a17fb937ad8daa59262008c23bdd96babd88d40be7cff3527ad100601"
+      },
+      {
+        "fit_seconds": 19.704008161090314,
+        "coupling_indices_sha256": "9743ce2d7708009722bac5638e4eb1ea3eeaf9c77a30fda6ea5fdfa57e9c812a",
+        "warmup_parameters_sha256": "f6275b3cb1f1c03e29430c3f2aae7ac82c123a144222fb0fcc42dc8f26ddf37d",
+        "identity": {
+          "seed": 3343,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_projection/seed3343.pt",
+        "checkpoint_sha256": "13a6de6add0020a117230e979efc842c6eafab2bae6d6ef14b8966b250d73b31"
+      },
+      {
+        "fit_seconds": 19.559169065905735,
+        "coupling_indices_sha256": "344b4772bab71e8305a9c3fecef4cab8eb71963ba09e1d1a689c26049ced3f67",
+        "warmup_parameters_sha256": "68f31c750682fd99088c2af1a3c964a064a44ed7286b0d12aa231d864281d3d6",
+        "identity": {
+          "seed": 3347,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_projection/seed3347.pt",
+        "checkpoint_sha256": "fbd75a6686f6842ccc104b76fbcd8569f6c2eca68e040d26407c8ed978ea76ec"
+      },
+      {
+        "fit_seconds": 19.64064972405322,
+        "coupling_indices_sha256": "e99d39595079f02c18f6ec998d9d447dd8ad223f81be8aafefbf4ce221c752ee",
+        "warmup_parameters_sha256": "c059c5eecb34d19f1faeb59ed7dcba9dfb2182728c1d095adcf41a8594226e9d",
+        "identity": {
+          "seed": 3359,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_projection/seed3359.pt",
+        "checkpoint_sha256": "45f8fb87e9972bd4b576185eda79db624e929dead41721c5aa8ff9ffb930f823"
+      },
+      {
+        "fit_seconds": 19.435674452921376,
+        "coupling_indices_sha256": "cb3b963faa8fee3fe31118f69b5625895c999469836fb82b206fcde206ee45a0",
+        "warmup_parameters_sha256": "e1ef8fc460e8afbcd4017ccf1fddbbc0b1a23359a338863994ee035b1474d6e0",
+        "identity": {
+          "seed": 3361,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_projection/seed3361.pt",
+        "checkpoint_sha256": "e819d98bcf737a153eaf52c5cb25805d82c39cf8a49153fcb79625507b64c470"
+      }
+    ],
+    "euler_radius": [
+      {
+        "fit_seconds": 22.134980835020542,
+        "coupling_indices_sha256": "21e6f19f8311a7aa13207075eb3a02734459a87a478e7d801ea4682544127fe7",
+        "warmup_parameters_sha256": "caa5e10527ea014325c5a23b738b7068c986f071a869558666e7b0b00cdd55f9",
+        "identity": {
+          "seed": 3331,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.08,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_radius/seed3331.pt",
+        "checkpoint_sha256": "412a0f47ff17d4ae4c217ea7d82f73d11fe5afb1eb268b5fb51cb091f42d9716"
+      },
+      {
+        "fit_seconds": 21.639639809029177,
+        "coupling_indices_sha256": "9743ce2d7708009722bac5638e4eb1ea3eeaf9c77a30fda6ea5fdfa57e9c812a",
+        "warmup_parameters_sha256": "f6275b3cb1f1c03e29430c3f2aae7ac82c123a144222fb0fcc42dc8f26ddf37d",
+        "identity": {
+          "seed": 3343,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.08,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_radius/seed3343.pt",
+        "checkpoint_sha256": "049a9f7bfb1e62546204593138733e10942dd4b5ad39f857850f6c626abecb78"
+      },
+      {
+        "fit_seconds": 23.43812331184745,
+        "coupling_indices_sha256": "344b4772bab71e8305a9c3fecef4cab8eb71963ba09e1d1a689c26049ced3f67",
+        "warmup_parameters_sha256": "68f31c750682fd99088c2af1a3c964a064a44ed7286b0d12aa231d864281d3d6",
+        "identity": {
+          "seed": 3347,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.08,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_radius/seed3347.pt",
+        "checkpoint_sha256": "ea375d22edd969d806676506920dd1ded87346695b411ce4ae7b51b317c0eeb0"
+      },
+      {
+        "fit_seconds": 21.972240485949442,
+        "coupling_indices_sha256": "e99d39595079f02c18f6ec998d9d447dd8ad223f81be8aafefbf4ce221c752ee",
+        "warmup_parameters_sha256": "c059c5eecb34d19f1faeb59ed7dcba9dfb2182728c1d095adcf41a8594226e9d",
+        "identity": {
+          "seed": 3359,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.08,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_radius/seed3359.pt",
+        "checkpoint_sha256": "747a4f3687540e577211e0b53e0078a8ac5a4334a60fc5017757a36376bba23b"
+      },
+      {
+        "fit_seconds": 21.684441935038194,
+        "coupling_indices_sha256": "cb3b963faa8fee3fe31118f69b5625895c999469836fb82b206fcde206ee45a0",
+        "warmup_parameters_sha256": "e1ef8fc460e8afbcd4017ccf1fddbbc0b1a23359a338863994ee035b1474d6e0",
+        "identity": {
+          "seed": 3361,
+          "updates": 6500,
+          "training_solver": "euler",
+          "radius": 0.08,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/euler_radius/seed3361.pt",
+        "checkpoint_sha256": "04cc25b6770b78f91c9fdcb7ece2c2f2ad9cd822ec4a34f7bc98bf90c27e3841"
+      }
+    ],
+    "velocity": [
+      {
+        "fit_seconds": 11.686899733962491,
+        "coupling_indices_sha256": "21e6f19f8311a7aa13207075eb3a02734459a87a478e7d801ea4682544127fe7",
+        "warmup_parameters_sha256": "caa5e10527ea014325c5a23b738b7068c986f071a869558666e7b0b00cdd55f9",
+        "identity": {
+          "seed": 3331,
+          "updates": 6500,
+          "training_solver": "velocity",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/velocity/seed3331.pt",
+        "checkpoint_sha256": "fcaeb68641916ae008919c1b6cf8036a926d9e845f917a93cb8297433651e8d2"
+      },
+      {
+        "fit_seconds": 11.005752304103225,
+        "coupling_indices_sha256": "9743ce2d7708009722bac5638e4eb1ea3eeaf9c77a30fda6ea5fdfa57e9c812a",
+        "warmup_parameters_sha256": "f6275b3cb1f1c03e29430c3f2aae7ac82c123a144222fb0fcc42dc8f26ddf37d",
+        "identity": {
+          "seed": 3343,
+          "updates": 6500,
+          "training_solver": "velocity",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/velocity/seed3343.pt",
+        "checkpoint_sha256": "97eb4b4e369bda6d926a0f327197beafb57d9e231a91598866f42de673c8d71c"
+      },
+      {
+        "fit_seconds": 12.628106658812612,
+        "coupling_indices_sha256": "344b4772bab71e8305a9c3fecef4cab8eb71963ba09e1d1a689c26049ced3f67",
+        "warmup_parameters_sha256": "68f31c750682fd99088c2af1a3c964a064a44ed7286b0d12aa231d864281d3d6",
+        "identity": {
+          "seed": 3347,
+          "updates": 6500,
+          "training_solver": "velocity",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/velocity/seed3347.pt",
+        "checkpoint_sha256": "7f5cc527d2be8672a37ace35c11c3540d29ea6d23891d3509ebef91fee2c966e"
+      },
+      {
+        "fit_seconds": 11.14458358916454,
+        "coupling_indices_sha256": "e99d39595079f02c18f6ec998d9d447dd8ad223f81be8aafefbf4ce221c752ee",
+        "warmup_parameters_sha256": "c059c5eecb34d19f1faeb59ed7dcba9dfb2182728c1d095adcf41a8594226e9d",
+        "identity": {
+          "seed": 3359,
+          "updates": 6500,
+          "training_solver": "velocity",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/velocity/seed3359.pt",
+        "checkpoint_sha256": "1b589377c2783a2236f11e33b3afcdaae555a7db35803a6f820f0712aab0cef8"
+      },
+      {
+        "fit_seconds": 11.275626613060012,
+        "coupling_indices_sha256": "cb3b963faa8fee3fe31118f69b5625895c999469836fb82b206fcde206ee45a0",
+        "warmup_parameters_sha256": "e1ef8fc460e8afbcd4017ccf1fddbbc0b1a23359a338863994ee035b1474d6e0",
+        "identity": {
+          "seed": 3361,
+          "updates": 6500,
+          "training_solver": "velocity",
+          "radius": 0.0,
+          "training_pack_sha256": "154233e958afb3c91b4713029047ec4788a130df1c127bd84646ac8d04827ace"
+        },
+        "checkpoint": "weights/audit/velocity/seed3361.pt",
+        "checkpoint_sha256": "180ee231bf474de5c93d1747e606b4203477137fd9119a2e7c5aa5949fe3cec3"
+      }
+    ]
+  },
+  "scores": {
+    "global": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": 0.2277713617878021,
+          "ci95": [
+            0.21644836584422744,
+            0.23914086461278555
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.21545777030590563,
+              0.2125579060569341,
+              0.236632076889824,
+              0.23792652557720884
+            ],
+            [
+              0.21699031932368437,
+              0.21317628645807335,
+              0.23823192064947585,
+              0.2450519024523944
+            ],
+            [
+              0.21748944869620324,
+              0.212426644913039,
+              0.23121107851241174,
+              0.23549923284309182
+            ],
+            [
+              0.21974347932905158,
+              0.2222943657968903,
+              0.2396670159895815,
+              0.24376093861214282
+            ],
+            [
+              0.21739119749138625,
+              0.21910716949002482,
+              0.24314278042104934,
+              0.23766917594766881
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.31809285283088684,
+          "ci95": [
+            0.26213117241859435,
+            0.38834886401891705
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.4205472767353058,
+              0.29762721061706543,
+              0.25425615906715393,
+              0.3322681784629822
+            ],
+            [
+              0.4046654999256134,
+              0.3124135732650757,
+              0.24690623581409454,
+              0.31001153588294983
+            ],
+            [
+              0.42683589458465576,
+              0.3097836375236511,
+              0.2469346970319748,
+              0.3056216835975647
+            ],
+            [
+              0.42018380761146545,
+              0.2706718444824219,
+              0.22993983328342438,
+              0.2850513160228729
+            ],
+            [
+              0.4172395169734955,
+              0.31104153394699097,
+              0.24911534786224365,
+              0.31074219942092896
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.09005786386139535,
+          "ci95": [
+            0.08599877400293686,
+            0.09355193686239557
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.08858858688461001,
+              0.08324838686099603,
+              0.09429227269377073,
+              0.0919312264561021
+            ],
+            [
+              0.08938257012939456,
+              0.0839973651377567,
+              0.09436336380060466,
+              0.09323090299313261
+            ],
+            [
+              0.08946429088689661,
+              0.0832437608388579,
+              0.09297320062997434,
+              0.09160011258147
+            ],
+            [
+              0.08959506962521613,
+              0.08564871197319351,
+              0.09386992560174512,
+              0.09344827682847004
+            ],
+            [
+              0.0896001996999959,
+              0.08423973421089818,
+              0.09591614755023532,
+              0.0925231718445864
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": 0.153866573885493,
+          "ci95": [
+            0.14551575892378266,
+            0.16209037876397825
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.14410597189074392,
+              0.1626898628007172,
+              0.15953440344441455,
+              0.14777259230659512
+            ],
+            [
+              0.1418532585415054,
+              0.15647553868557054,
+              0.1644346870762564,
+              0.1536663358810206
+            ],
+            [
+              0.1455015193462841,
+              0.15946131557211377,
+              0.15925135965935505,
+              0.14670518427436405
+            ],
+            [
+              0.14419459984865632,
+              0.16570079130398707,
+              0.16191700233674192,
+              0.14738326797062365
+            ],
+            [
+              0.14261451983516754,
+              0.1638944926658089,
+              0.1646985127057606,
+              0.14547626156417318
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.6191442012786865,
+          "ci95": [
+            0.5627220328152179,
+            0.6845780491828919
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.7242526412010193,
+              0.6151880025863647,
+              0.5766755938529968,
+              0.6121208071708679
+            ],
+            [
+              0.7037124633789062,
+              0.6049286723136902,
+              0.5323585867881775,
+              0.5594561696052551
+            ],
+            [
+              0.669269323348999,
+              0.5980159044265747,
+              0.504875659942627,
+              0.5783351063728333
+            ],
+            [
+              0.7284620404243469,
+              0.61536705493927,
+              0.5513800978660583,
+              0.5968302488327026
+            ],
+            [
+              0.7318999767303467,
+              0.6599597334861755,
+              0.5905230641365051,
+              0.6292728781700134
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06742684166435052,
+          "ci95": [
+            0.06485136371026867,
+            0.07109892885072877
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.06570438181491496,
+              0.06419585697564571,
+              0.07276057609003003,
+              0.06659729759188396
+            ],
+            [
+              0.0655670535143831,
+              0.06358494030224987,
+              0.07292485159052028,
+              0.06742592322552186
+            ],
+            [
+              0.06598183944826663,
+              0.06371513498853286,
+              0.07220673193668864,
+              0.06674335453133526
+            ],
+            [
+              0.06546700536916417,
+              0.06492227881836285,
+              0.07212541197534345,
+              0.06700178760073382
+            ],
+            [
+              0.06620359615582203,
+              0.064953820706405,
+              0.0740067433805279,
+              0.06644824727067813
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": 0.15327179066780297,
+          "ci95": [
+            0.14619280094782794,
+            0.1615142808619085
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.14461808076630642,
+              0.16507769583820187,
+              0.14963327701052034,
+              0.15184494072173443
+            ],
+            [
+              0.14139558609239694,
+              0.15941044724325537,
+              0.1526360118168375,
+              0.15769766458323067
+            ],
+            [
+              0.14464604661975136,
+              0.16676828250481207,
+              0.14950302374080013,
+              0.14933689955805243
+            ],
+            [
+              0.1460697975982711,
+              0.17227913896114735,
+              0.15179737406147856,
+              0.15019667411439125
+            ],
+            [
+              0.14398296663781882,
+              0.1631428757751191,
+              0.15633586695498997,
+              0.1490631627569434
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.39681702852249146,
+          "ci95": [
+            0.34564473927021033,
+            0.4569973510876298
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.48282212018966675,
+              0.40004962682724,
+              0.33419668674468994,
+              0.38237372040748596
+            ],
+            [
+              0.48953551054000854,
+              0.41524097323417664,
+              0.33771568536758423,
+              0.3505559265613556
+            ],
+            [
+              0.48443377017974854,
+              0.41949450969696045,
+              0.3374135196208954,
+              0.36519140005111694
+            ],
+            [
+              0.501984179019928,
+              0.3944511413574219,
+              0.32872146368026733,
+              0.35866740345954895
+            ],
+            [
+              0.4705013632774353,
+              0.4013245105743408,
+              0.3292297124862671,
+              0.35243716835975647
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06581610660924378,
+          "ci95": [
+            0.06381012287755894,
+            0.06853203484100706
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.06396484784482463,
+              0.06417799267839079,
+              0.06989591026378407,
+              0.06580102406697637
+            ],
+            [
+              0.06397366332214062,
+              0.06270778415770151,
+              0.06958772528959345,
+              0.06613384285817192
+            ],
+            [
+              0.06422373005748222,
+              0.0634069554591818,
+              0.06941849026734151,
+              0.06479586286433765
+            ],
+            [
+              0.0647403319984427,
+              0.0648680649333505,
+              0.06928614907050039,
+              0.06614755710908514
+            ],
+            [
+              0.06392732905662024,
+              0.06290719306689196,
+              0.07109214366516121,
+              0.06526553415489683
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": 0.153271790105313,
+          "ci95": [
+            0.14619280146313562,
+            0.16151426815777972
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.144618079928711,
+              0.16507767898602352,
+              0.14963328616731236,
+              0.15184493697844723
+            ],
+            [
+              0.14139559612518154,
+              0.1594104507408663,
+              0.1526360139435886,
+              0.15769766993353201
+            ],
+            [
+              0.1446460468131406,
+              0.166768264796134,
+              0.14950302133189017,
+              0.14933689365947694
+            ],
+            [
+              0.14606978776401053,
+              0.17227911368551066,
+              0.15179738110921853,
+              0.1501966759807986
+            ],
+            [
+              0.14398297664990672,
+              0.16314287888615775,
+              0.1563358820402308,
+              0.14906316658612218
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.39681702852249146,
+          "ci95": [
+            0.3456447541713715,
+            0.45699737221002584
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.48282212018966675,
+              0.40004962682724,
+              0.3341967463493347,
+              0.3823736906051636
+            ],
+            [
+              0.4895355701446533,
+              0.41524094343185425,
+              0.3377157747745514,
+              0.350555956363678
+            ],
+            [
+              0.48443377017974854,
+              0.41949453949928284,
+              0.337413489818573,
+              0.36519140005111694
+            ],
+            [
+              0.501984179019928,
+              0.3944511413574219,
+              0.32872140407562256,
+              0.35866740345954895
+            ],
+            [
+              0.47050145268440247,
+              0.4013245701789856,
+              0.3292297422885895,
+              0.3524370789527893
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06581610654098102,
+          "ci95": [
+            0.06381012309483537,
+            0.06853203767594254
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.06396485184298487,
+              0.06417798910906539,
+              0.06989591356431135,
+              0.06580102578585098
+            ],
+            [
+              0.06397366701377151,
+              0.06270778630985716,
+              0.06958772702365704,
+              0.06613384332620259
+            ],
+            [
+              0.06422373052664347,
+              0.06340695207558691,
+              0.06941848775680079,
+              0.06479585608404313
+            ],
+            [
+              0.06474033107503942,
+              0.06486806077381985,
+              0.06928614819503925,
+              0.06614755654588193
+            ],
+            [
+              0.06392732968653247,
+              0.062907192875151,
+              0.07109215080917197,
+              0.06526553044020926
+            ]
+          ]
+        }
+      }
+    },
+    "radius_only": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": 0.21835197988506944,
+          "ci95": [
+            0.20500517797131898,
+            0.23162772573359625
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.20281526013263249,
+              0.20311342731122314,
+              0.22935195940230857,
+              0.23030840806207617
+            ],
+            [
+              0.20619718902645784,
+              0.20272185767624537,
+              0.23170908232997706,
+              0.2382783152431395
+            ],
+            [
+              0.2049804614644485,
+              0.20083217014238247,
+              0.22489828436723552,
+              0.22951918122354925
+            ],
+            [
+              0.20619048198248324,
+              0.21146004027479187,
+              0.2300540891535744,
+              0.232450812095883
+            ],
+            [
+              0.20442150012350405,
+              0.21021681426235103,
+              0.23528160155520841,
+              0.2322386618719166
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.23231837153434753,
+          "ci95": [
+            0.18769050091505052,
+            0.2917758233845234
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.32936474680900574,
+              0.21754872798919678,
+              0.1908174753189087,
+              0.226058691740036
+            ],
+            [
+              0.30918678641319275,
+              0.23317602276802063,
+              0.17997561395168304,
+              0.21084442734718323
+            ],
+            [
+              0.31988194584846497,
+              0.22694182395935059,
+              0.16190853714942932,
+              0.1995377242565155
+            ],
+            [
+              0.30981746315956116,
+              0.19236068427562714,
+              0.1645834743976593,
+              0.19278426468372345
+            ],
+            [
+              0.32881173491477966,
+              0.24047595262527466,
+              0.18703651428222656,
+              0.22525489330291748
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.08765913487204657,
+          "ci95": [
+            0.083502080298113,
+            0.0915103255029481
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.08577695867491364,
+              0.08078371914757589,
+              0.09250074996816918,
+              0.08985673937436384
+            ],
+            [
+              0.08692910304194067,
+              0.08121435048798661,
+              0.09241101881701679,
+              0.09138776450206676
+            ],
+            [
+              0.08651021209806058,
+              0.08053938036328016,
+              0.09140893425535802,
+              0.08994048147433928
+            ],
+            [
+              0.0863807705514703,
+              0.08261504877233601,
+              0.09132833626446756,
+              0.0905701117687508
+            ],
+            [
+              0.0866660420127738,
+              0.08183170699212576,
+              0.09372378899016581,
+              0.09080747988376986
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": 0.15511049197007193,
+          "ci95": [
+            0.1450865927256829,
+            0.1639163634088523
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.14101893990258998,
+              0.15781054649587445,
+              0.16517887134205006,
+              0.15590003663489155
+            ],
+            [
+              0.1418464836392886,
+              0.15062410591111428,
+              0.1677110534744788,
+              0.15972653930049382
+            ],
+            [
+              0.14205016943017118,
+              0.15504209899622967,
+              0.16315922874403135,
+              0.15513144724043032
+            ],
+            [
+              0.1405587697463018,
+              0.16244063707861764,
+              0.16790443019606047,
+              0.1538968685127136
+            ],
+            [
+              0.13989739926412842,
+              0.15954832961246704,
+              0.1695238706695741,
+              0.1532400132099317
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.2553024888038635,
+          "ci95": [
+            0.21420702189207078,
+            0.305384511500597
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.3352317810058594,
+              0.26780274510383606,
+              0.22356320917606354,
+              0.21783143281936646
+            ],
+            [
+              0.3214534819126129,
+              0.2721925973892212,
+              0.22807803750038147,
+              0.1899532973766327
+            ],
+            [
+              0.28715595602989197,
+              0.2539959251880646,
+              0.18147790431976318,
+              0.20506753027439117
+            ],
+            [
+              0.33514404296875,
+              0.24335487186908722,
+              0.22158774733543396,
+              0.21637098491191864
+            ],
+            [
+              0.34651434421539307,
+              0.2898658514022827,
+              0.2364080399274826,
+              0.23299965262413025
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06848396507851316,
+          "ci95": [
+            0.06529974806028414,
+            0.07225527173064132
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.0662519903361191,
+              0.06435068914106697,
+              0.07439762010275688,
+              0.06896062371643713
+            ],
+            [
+              0.06680552325188732,
+              0.06342658150555705,
+              0.07378468116240842,
+              0.0697029378792875
+            ],
+            [
+              0.0663705109809682,
+              0.0640741408844725,
+              0.07348003093985703,
+              0.06919272114552055
+            ],
+            [
+              0.06576705564498239,
+              0.06519066998307815,
+              0.07329031090525744,
+              0.06875968973798008
+            ],
+            [
+              0.06668442271468601,
+              0.06507978246284829,
+              0.07518807171384131,
+              0.06892124736125087
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": 0.15131762789005138,
+          "ci95": [
+            0.14349533246132973,
+            0.16094648093306654
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.14114433682971594,
+              0.16666123390280219,
+              0.14806866738369787,
+              0.14948727237711915
+            ],
+            [
+              0.1425954352228738,
+              0.15676507351126484,
+              0.15191082764502556,
+              0.15044389877739453
+            ],
+            [
+              0.1407052139220085,
+              0.1662798771009917,
+              0.14908673979509196,
+              0.14690281040197223
+            ],
+            [
+              0.14123904809755455,
+              0.17264266545023424,
+              0.15045662376733843,
+              0.14658447759876025
+            ],
+            [
+              0.140950175544147,
+              0.16442015140943006,
+              0.15316073438149108,
+              0.1468472946821139
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.3024356961250305,
+          "ci95": [
+            0.25334903895854954,
+            0.3542536199092865
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.37787556648254395,
+              0.317556232213974,
+              0.24851678311824799,
+              0.264344185590744
+            ],
+            [
+              0.38534367084503174,
+              0.3431156575679779,
+              0.2538902461528778,
+              0.25215718150138855
+            ],
+            [
+              0.3803456723690033,
+              0.33634108304977417,
+              0.26091834902763367,
+              0.2624112367630005
+            ],
+            [
+              0.3817260265350342,
+              0.3035455346107483,
+              0.25413328409194946,
+              0.2617399990558624
+            ],
+            [
+              0.36391687393188477,
+              0.3156318664550781,
+              0.24432958662509918,
+              0.24087539315223694
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06468043403604949,
+          "ci95": [
+            0.06263900152487786,
+            0.06750563656161124
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.062359851319445804,
+              0.06352572744976287,
+              0.06899077413779449,
+              0.06465206554678024
+            ],
+            [
+              0.06334019717677909,
+              0.06123709452854565,
+              0.06880762746469801,
+              0.06461221859465867
+            ],
+            [
+              0.06241016332735072,
+              0.06260172491668219,
+              0.06885316536477135,
+              0.06391341859490969
+            ],
+            [
+              0.06278906687648678,
+              0.06387545694905583,
+              0.06822122098539736,
+              0.06434126349062322
+            ],
+            [
+              0.06256766793972449,
+              0.0621538665093173,
+              0.0697848522283651,
+              0.06457125731984116
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": 0.15131763003104398,
+          "ci95": [
+            0.1434953284885836,
+            0.16094648413725102
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.14114432125232332,
+              0.16666122157120028,
+              0.14806866557429899,
+              0.1494872758872006
+            ],
+            [
+              0.142595444730235,
+              0.15676509234483815,
+              0.1519108339869339,
+              0.1504438922071959
+            ],
+            [
+              0.14070520748777093,
+              0.16627988569188143,
+              0.1490867435515945,
+              0.14690282544713185
+            ],
+            [
+              0.14123903224833526,
+              0.17264269028017168,
+              0.15045661582421863,
+              0.14658447008596134
+            ],
+            [
+              0.1409501773964747,
+              0.1644201908268057,
+              0.1531607263100723,
+              0.1468472879162353
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.3024356961250305,
+          "ci95": [
+            0.2533490151166916,
+            0.3542536497116089
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.3778754770755768,
+              0.317556232213974,
+              0.24851682782173157,
+              0.26434415578842163
+            ],
+            [
+              0.38534367084503174,
+              0.34311574697494507,
+              0.25389012694358826,
+              0.25215721130371094
+            ],
+            [
+              0.3803456425666809,
+              0.3363412022590637,
+              0.26091834902763367,
+              0.2624112069606781
+            ],
+            [
+              0.38172605633735657,
+              0.30354562401771545,
+              0.25413331389427185,
+              0.2617399990558624
+            ],
+            [
+              0.36391693353652954,
+              0.3156318664550781,
+              0.24432958662509918,
+              0.24087534844875336
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06468043456239306,
+          "ci95": [
+            0.06263900187804089,
+            0.06750563574608062
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.06235985084060049,
+              0.06352572897407978,
+              0.068990772314858,
+              0.06465206828116678
+            ],
+            [
+              0.06334020016880207,
+              0.061237097057912165,
+              0.06880762629423315,
+              0.06461221435005989
+            ],
+            [
+              0.062410163163792574,
+              0.06260172684255999,
+              0.06885316567064764,
+              0.06391342038838745
+            ],
+            [
+              0.06278906832135264,
+              0.06387546065419178,
+              0.06822121735767052,
+              0.06434126462066911
+            ],
+            [
+              0.06256766775671366,
+              0.062153871376458995,
+              0.06978485116384887,
+              0.06457125564985547
+            ]
+          ]
+        }
+      }
+    },
+    "euler_projection": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": 0.16707540440503635,
+          "ci95": [
+            0.1594405960800751,
+            0.17324882538226602
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.15494864254054266,
+              0.16579601318736445,
+              0.17099788841803473,
+              0.17151064001650995
+            ],
+            [
+              0.15368857576733358,
+              0.16101596520541178,
+              0.1741447346562496,
+              0.17925638377988715
+            ],
+            [
+              0.15694067187870728,
+              0.1637315695120235,
+              0.1689125296472426,
+              0.17209940226738635
+            ],
+            [
+              0.15630728174073796,
+              0.17266137337642412,
+              0.17209272150415997,
+              0.17372156454041798
+            ],
+            [
+              0.15518840941130108,
+              0.1709730858740317,
+              0.1780052583829707,
+              0.16951537639398945
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.3362300992012024,
+          "ci95": [
+            0.27838874798268076,
+            0.4038474187254906
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.42579829692840576,
+              0.3382079601287842,
+              0.26669853925704956,
+              0.3403114080429077
+            ],
+            [
+              0.42754483222961426,
+              0.33341100811958313,
+              0.2540228068828583,
+              0.311588317155838
+            ],
+            [
+              0.4249601662158966,
+              0.33876699209213257,
+              0.27998045086860657,
+              0.3196215033531189
+            ],
+            [
+              0.4387458562850952,
+              0.28915420174598694,
+              0.2330024540424347,
+              0.3067300617694855
+            ],
+            [
+              0.4390912353992462,
+              0.35501986742019653,
+              0.26612943410873413,
+              0.3358164429664612
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.07284974610351277,
+          "ci95": [
+            0.06971701585581301,
+            0.07606559642625349
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.07064318856788739,
+              0.06807811793731845,
+              0.07746785849704256,
+              0.07355027189624071
+            ],
+            [
+              0.071104488135476,
+              0.06765632084259203,
+              0.0773162865755878,
+              0.0750394049942581
+            ],
+            [
+              0.07208207954305355,
+              0.06831026316919579,
+              0.0766971534670447,
+              0.07407357811888472
+            ],
+            [
+              0.07109623839459438,
+              0.06951884977544293,
+              0.07608487030212038,
+              0.0743655424462134
+            ],
+            [
+              0.07160567299356282,
+              0.0690490381818405,
+              0.07896118754226253,
+              0.07429451068963688
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": 0.18244659803571295,
+          "ci95": [
+            0.1715835600827363,
+            0.19352047101673608
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.17011757313855025,
+              0.1866280703257635,
+              0.18091336102343866,
+              0.16348346887033002
+            ],
+            [
+              0.17662051872231338,
+              0.18922342706089912,
+              0.19022676060241778,
+              0.17150755898926515
+            ],
+            [
+              0.17767159503696567,
+              0.19481751385858076,
+              0.18797579342933735,
+              0.17167818008308416
+            ],
+            [
+              0.17996354957906074,
+              0.20740625265695337,
+              0.19118343116901462,
+              0.17100841406282222
+            ],
+            [
+              0.1807791418389606,
+              0.20460254578972856,
+              0.18917611481912303,
+              0.16394868965765
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.6967223286628723,
+          "ci95": [
+            0.643225957453251,
+            0.7602964341640472
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.7648302912712097,
+              0.6583656668663025,
+              0.6385848522186279,
+              0.6467795372009277
+            ],
+            [
+              0.7635014057159424,
+              0.672761082649231,
+              0.6245294809341431,
+              0.6124348044395447
+            ],
+            [
+              0.7265602946281433,
+              0.6872826218605042,
+              0.6105389595031738,
+              0.6401239633560181
+            ],
+            [
+              0.8118290901184082,
+              0.7091006636619568,
+              0.656569242477417,
+              0.6813204884529114
+            ],
+            [
+              0.8301090598106384,
+              0.7690768837928772,
+              0.7014740705490112,
+              0.7286727428436279
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06012372560725404,
+          "ci95": [
+            0.05805230054055975,
+            0.06369093648353
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.057815721413926185,
+              0.05834637748487685,
+              0.06560641000167437,
+              0.05798490485675071
+            ],
+            [
+              0.05807517077195472,
+              0.056445304261997314,
+              0.06514066666368984,
+              0.05876670826669493
+            ],
+            [
+              0.05854350278496819,
+              0.05759224056209794,
+              0.06560738274684734,
+              0.05877700885570906
+            ],
+            [
+              0.05837920140733959,
+              0.05990906832039961,
+              0.06485141268963672,
+              0.05853588944464836
+            ],
+            [
+              0.05899611318599997,
+              0.05984511623377456,
+              0.06598065231770989,
+              0.057275659874384495
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": 0.1622563298385063,
+          "ci95": [
+            0.15109321777300472,
+            0.17789926927880934
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.16204256266175168,
+              0.18458716438986514,
+              0.15109249734164718,
+              0.14899667446459103
+            ],
+            [
+              0.1583681278767314,
+              0.1792736210804968,
+              0.155952861659035,
+              0.15066854736837454
+            ],
+            [
+              0.16074490103246442,
+              0.1843160512290619,
+              0.15360102005915383,
+              0.14871111075501248
+            ],
+            [
+              0.16047408350298673,
+              0.19333203357718778,
+              0.15348777309436235,
+              0.14858630585893953
+            ],
+            [
+              0.1637775323979938,
+              0.18493173909961044,
+              0.15623869637360646,
+              0.14594329294725314
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.41969600319862366,
+          "ci95": [
+            0.36595312256366014,
+            0.47464093863964085
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.5005632638931274,
+              0.4293522834777832,
+              0.36369776725769043,
+              0.3870318531990051
+            ],
+            [
+              0.49695712327957153,
+              0.4434239864349365,
+              0.3716329336166382,
+              0.3393723666667938
+            ],
+            [
+              0.49071455001831055,
+              0.4647439122200012,
+              0.3822912871837616,
+              0.3696199953556061
+            ],
+            [
+              0.5159935355186462,
+              0.4340534508228302,
+              0.35447290539741516,
+              0.35781043767929077
+            ],
+            [
+              0.499569833278656,
+              0.4559243619441986,
+              0.3623354434967041,
+              0.3743583559989929
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.05915408753257715,
+          "ci95": [
+            0.057418747162437965,
+            0.061865177831541135
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.05719158041082266,
+              0.05931096951994432,
+              0.0630773823453803,
+              0.057394431338676326
+            ],
+            [
+              0.057476906011451535,
+              0.05716400663173536,
+              0.06296650640103918,
+              0.057635414688147014
+            ],
+            [
+              0.05775753253059324,
+              0.05810427734213917,
+              0.06319453531737557,
+              0.05724354125408556
+            ],
+            [
+              0.05785255545438337,
+              0.06010064807151143,
+              0.06256663740586108,
+              0.057334480527674064
+            ],
+            [
+              0.057862398275967376,
+              0.05811037408989042,
+              0.06398624290929424,
+              0.05675133012557063
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": 0.16225633344283258,
+          "ci95": [
+            0.1510932246121951,
+            0.1778992624311082
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.16204258583879688,
+              0.18458717971615676,
+              0.15109248911703504,
+              0.14899666656377022
+            ],
+            [
+              0.1583681405263595,
+              0.17927366153592397,
+              0.1559528620863363,
+              0.1506685448316485
+            ],
+            [
+              0.16074490673142164,
+              0.18431602707463632,
+              0.1536010297249917,
+              0.14871110164274554
+            ],
+            [
+              0.16047407040834427,
+              0.19333203756041603,
+              0.15348777482870937,
+              0.14858630048869714
+            ],
+            [
+              0.16377753379971124,
+              0.18493174323534858,
+              0.15623870953713037,
+              0.1459433036084721
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.41969600319862366,
+          "ci95": [
+            0.36595309805125,
+            0.47464090883731846
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.5005632638931274,
+              0.42935219407081604,
+              0.36369770765304565,
+              0.3870319128036499
+            ],
+            [
+              0.4969571530818939,
+              0.44342413544654846,
+              0.3716329336166382,
+              0.33937227725982666
+            ],
+            [
+              0.49071449041366577,
+              0.46474382281303406,
+              0.38229119777679443,
+              0.36962002515792847
+            ],
+            [
+              0.5159934163093567,
+              0.434053510427475,
+              0.35447296500205994,
+              0.35781043767929077
+            ],
+            [
+              0.499569833278656,
+              0.4559243619441986,
+              0.3623355031013489,
+              0.3743584156036377
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.05915408733227077,
+          "ci95": [
+            0.0574187473550666,
+            0.06186517776692625
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.05719158343851423,
+              0.05931097071096179,
+              0.06307738531090705,
+              0.057394431229363024
+            ],
+            [
+              0.05747690543819681,
+              0.057164008961272765,
+              0.06296650713931355,
+              0.05763541559741595
+            ],
+            [
+              0.05775753277316893,
+              0.05810427442864688,
+              0.06319453372006613,
+              0.057243539575525776
+            ],
+            [
+              0.05785255509002384,
+              0.06010064580838512,
+              0.06256663586879291,
+              0.057334479796368874
+            ],
+            [
+              0.05786239962631702,
+              0.058110372135070004,
+              0.06398624053936683,
+              0.05675132945773794
+            ]
+          ]
+        }
+      }
+    },
+    "euler_radius": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": 0.16816991140239712,
+          "ci95": [
+            0.15810742522665086,
+            0.17730538705646545
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.15297121061673788,
+              0.16493751283855418,
+              0.17590567284829375,
+              0.17599467996418144
+            ],
+            [
+              0.15279504041548997,
+              0.15691491664180238,
+              0.17967832844670026,
+              0.18225279089889074
+            ],
+            [
+              0.15341747368547254,
+              0.1605283268414972,
+              0.17320323241377453,
+              0.17644507362945103
+            ],
+            [
+              0.1537970427811071,
+              0.1717669279188776,
+              0.17643163225647285,
+              0.1777684269935131
+            ],
+            [
+              0.15359617754354637,
+              0.1705443156697257,
+              0.18151791482919563,
+              0.17293153081465876
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.17433463037014008,
+          "ci95": [
+            0.13151326315477493,
+            0.22663838937878608
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.24812297523021698,
+              0.18108639121055603,
+              0.12099822610616684,
+              0.16842429339885712
+            ],
+            [
+              0.25834596157073975,
+              0.17627812922000885,
+              0.13920916616916656,
+              0.13867762684822083
+            ],
+            [
+              0.23944588005542755,
+              0.18205562233924866,
+              0.13993193209171295,
+              0.1409325748682022
+            ],
+            [
+              0.2596365511417389,
+              0.1322108507156372,
+              0.10163965076208115,
+              0.1299881786108017
+            ],
+            [
+              0.2528291344642639,
+              0.19690708816051483,
+              0.1182253435254097,
+              0.16174738109111786
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.07304478268379083,
+          "ci95": [
+            0.06954827268572764,
+            0.07655318557011681
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.07068502074685341,
+              0.06794919622116459,
+              0.0781518270071244,
+              0.07435602205930356
+            ],
+            [
+              0.0711334817610692,
+              0.06702921721003022,
+              0.07799617419470195,
+              0.07544263371104731
+            ],
+            [
+              0.07173125731181038,
+              0.0679843286714726,
+              0.07731772854245926,
+              0.0747910323737298
+            ],
+            [
+              0.07089405127783452,
+              0.06940766826850966,
+              0.07682976185190339,
+              0.07491969869673107
+            ],
+            [
+              0.07148407130976225,
+              0.06897661125686146,
+              0.0792674464265434,
+              0.07454842477690406
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": 0.18819021538680453,
+          "ci95": [
+            0.1784111944336869,
+            0.1985187745155239
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.17879362127233528,
+              0.19388439264554275,
+              0.1898036348717787,
+              0.17123176917788976
+            ],
+            [
+              0.1825028868974321,
+              0.191670995555872,
+              0.1972335075574492,
+              0.17949939710511686
+            ],
+            [
+              0.18075203395871892,
+              0.19690745333081594,
+              0.19237060870260386,
+              0.17930555925242472
+            ],
+            [
+              0.18214322344468706,
+              0.21219235401324338,
+              0.19816523485956594,
+              0.1789509723323873
+            ],
+            [
+              0.1828728045466305,
+              0.20851205058682876,
+              0.19625345553049114,
+              0.17075835209427662
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.6472160220146179,
+          "ci95": [
+            0.5922652913630009,
+            0.7106507050245999
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.7252395153045654,
+              0.6205936670303345,
+              0.6062962412834167,
+              0.6005037426948547
+            ],
+            [
+              0.7172688245773315,
+              0.6307764053344727,
+              0.5817476511001587,
+              0.5573127269744873
+            ],
+            [
+              0.6675163507461548,
+              0.6310518980026245,
+              0.5444643497467041,
+              0.5703102946281433
+            ],
+            [
+              0.7518325448036194,
+              0.6667876243591309,
+              0.6107087135314941,
+              0.6124610900878906
+            ],
+            [
+              0.7768623232841492,
+              0.7268768548965454,
+              0.6697102189064026,
+              0.6759997606277466
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.05976715513554337,
+          "ci95": [
+            0.05753103883263251,
+            0.06363944217587118
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.05755001367400044,
+              0.05822135278281088,
+              0.06538465736640911,
+              0.05742837959524381
+            ],
+            [
+              0.057879266805197546,
+              0.05567747896976472,
+              0.06532166882731698,
+              0.05791312942848558
+            ],
+            [
+              0.05766082153414322,
+              0.05720669260171581,
+              0.06567859752909115,
+              0.05808120709028123
+            ],
+            [
+              0.05751577239795059,
+              0.059900073592981135,
+              0.06535993695238293,
+              0.05768993115460733
+            ],
+            [
+              0.05845165258059114,
+              0.05952442040038229,
+              0.06612944399393728,
+              0.05676860543357437
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": 0.1603835607069856,
+          "ci95": [
+            0.15005065830777087,
+            0.17533779512251552
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.1603665723734867,
+              0.18576163108307833,
+              0.14968495814723579,
+              0.147715236065147
+            ],
+            [
+              0.1577438527359926,
+              0.17210806860416283,
+              0.15448063116409946,
+              0.14776214696929513
+            ],
+            [
+              0.15844905369423776,
+              0.18092180862156015,
+              0.15268969470076718,
+              0.149325301098211
+            ],
+            [
+              0.1568418688898576,
+              0.19137453038333146,
+              0.15271588648305431,
+              0.1492790305075291
+            ],
+            [
+              0.1608463316882077,
+              0.18059230874424453,
+              0.15338769636582633,
+              0.14562460582038636
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.31196269392967224,
+          "ci95": [
+            0.2587004154920578,
+            0.36686183810234074
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.3879392445087433,
+              0.3232642114162445,
+              0.25582101941108704,
+              0.2757005989551544
+            ],
+            [
+              0.37831830978393555,
+              0.3486540615558624,
+              0.2574573755264282,
+              0.2205500304698944
+            ],
+            [
+              0.38091588020324707,
+              0.3647954761981964,
+              0.2748661935329437,
+              0.2627435028553009
+            ],
+            [
+              0.40850144624710083,
+              0.32676446437835693,
+              0.2601993680000305,
+              0.2536681890487671
+            ],
+            [
+              0.385944664478302,
+              0.3443897068500519,
+              0.2565061151981354,
+              0.2722536325454712
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.059130590219325416,
+          "ci95": [
+            0.05741124335329667,
+            0.061808697700519694
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.05759433838466161,
+              0.05956672761366633,
+              0.06309933991048358,
+              0.057708654182716645
+            ],
+            [
+              0.057817185921868366,
+              0.05600222540154706,
+              0.06293756150681898,
+              0.05717816184893476
+            ],
+            [
+              0.05760032577692974,
+              0.05786335547543476,
+              0.06321515903119275,
+              0.05750214567418422
+            ],
+            [
+              0.057628308410592737,
+              0.06026054274198509,
+              0.06279709618468801,
+              0.05739634602908641
+            ],
+            [
+              0.05817433020324605,
+              0.05759775835067856,
+              0.06361951688638319,
+              0.05705272485140966
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": 0.16038356303169232,
+          "ci95": [
+            0.15005065195497086,
+            0.17533780789754236
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.16036658910474255,
+              0.18576165289844343,
+              0.1496849560660501,
+              0.14771523261624037
+            ],
+            [
+              0.15774385439422298,
+              0.172108085797089,
+              0.15448063295911674,
+              0.14776214642304925
+            ],
+            [
+              0.15844904391033415,
+              0.1809218282242715,
+              0.15268969777779354,
+              0.14932530268670627
+            ],
+            [
+              0.1568418446277576,
+              0.19137456539850628,
+              0.15271589546665648,
+              0.14927903076081434
+            ],
+            [
+              0.16084633314751265,
+              0.18059229805090607,
+              0.15338768723626853,
+              0.14562458308736442
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.311962753534317,
+          "ci95": [
+            0.25870047956705094,
+            0.3668618470430374
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.38793930411338806,
+              0.3232642710208893,
+              0.2558210790157318,
+              0.2757005989551544
+            ],
+            [
+              0.37831825017929077,
+              0.34865403175354004,
+              0.2574573755264282,
+              0.2205500453710556
+            ],
+            [
+              0.38091588020324707,
+              0.3647954761981964,
+              0.2748662233352661,
+              0.2627435028553009
+            ],
+            [
+              0.40850144624710083,
+              0.3267645835876465,
+              0.26019933819770813,
+              0.2536681592464447
+            ],
+            [
+              0.3859446346759796,
+              0.34438976645469666,
+              0.25650620460510254,
+              0.2722538709640503
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.059130590358539056,
+          "ci95": [
+            0.05741124303789642,
+            0.061808698050083835
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.057594335009969404,
+              0.059566727725902116,
+              0.06309934003131226,
+              0.0577086552801564
+            ],
+            [
+              0.05781718693674189,
+              0.05600222644590001,
+              0.06293756289735916,
+              0.05717816188845729
+            ],
+            [
+              0.05760032565645153,
+              0.05786335762090411,
+              0.06321516135683342,
+              0.05750214722920042
+            ],
+            [
+              0.05762831026430955,
+              0.060260546338307,
+              0.06279709545843706,
+              0.0573963440799859
+            ],
+            [
+              0.05817433040827979,
+              0.057597755065102785,
+              0.06361951295701773,
+              0.05705272452015345
+            ]
+          ]
+        }
+      }
+    },
+    "velocity": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": 0.2473652329998576,
+          "ci95": [
+            0.2306372386967332,
+            0.263628157148939
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.22983457326880843,
+              0.22558932408960086,
+              0.26530982414027593,
+              0.2614807581515471
+            ],
+            [
+              0.23073440569739445,
+              0.22278616315628522,
+              0.26210590977336795,
+              0.26401236065253614
+            ],
+            [
+              0.23159844411102834,
+              0.22400570125161534,
+              0.25822072358704196,
+              0.2573251593510713
+            ],
+            [
+              0.23499018240611533,
+              0.23166288667505286,
+              0.2645969206381435,
+              0.26480599417584394
+            ],
+            [
+              0.24080760664260473,
+              0.2430695638667798,
+              0.2734692779774534,
+              0.2608988803845858
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.26485109329223633,
+          "ci95": [
+            0.22288099378347398,
+            0.3300542183220387
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.35867932438850403,
+              0.23978182673454285,
+              0.22101105749607086,
+              0.2642987370491028
+            ],
+            [
+              0.35181525349617004,
+              0.2480539232492447,
+              0.20963451266288757,
+              0.23177999258041382
+            ],
+            [
+              0.3612149953842163,
+              0.242312490940094,
+              0.2050381302833557,
+              0.23235449194908142
+            ],
+            [
+              0.36979129910469055,
+              0.22946509718894958,
+              0.2103361040353775,
+              0.23719806969165802
+            ],
+            [
+              0.36269721388816833,
+              0.23901444673538208,
+              0.23442129790782928,
+              0.24812382459640503
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.09501727780211303,
+          "ci95": [
+            0.09009807884237317,
+            0.09952354535571548
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.09291812895308642,
+              0.08687133359732281,
+              0.10103073494264007,
+              0.09770860360499004
+            ],
+            [
+              0.09303821416412145,
+              0.08662561630538258,
+              0.0998329385760423,
+              0.0978726535478214
+            ],
+            [
+              0.09342232761101307,
+              0.08671104925470682,
+              0.0991193826297457,
+              0.0971758509659764
+            ],
+            [
+              0.09374815142980995,
+              0.0887172631146679,
+              0.09982955046817753,
+              0.09879667172293893
+            ],
+            [
+              0.09526605452787938,
+              0.09023606847902364,
+              0.10281154824286083,
+              0.09861341390405357
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": 0.17568539300448366,
+          "ci95": [
+            0.16481213905544748,
+            0.19006780755783964
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.16066943271802586,
+              0.16901942942299342,
+              0.19521152713388332,
+              0.17244644550025812
+            ],
+            [
+              0.16038988852497646,
+              0.16418024965060254,
+              0.19607433442215683,
+              0.1775156923065988
+            ],
+            [
+              0.1606215164752551,
+              0.1688986547390799,
+              0.19452265080963485,
+              0.17432231877236531
+            ],
+            [
+              0.16241104961738775,
+              0.17387034111063046,
+              0.19695827887025255,
+              0.17426475806105776
+            ],
+            [
+              0.16562699698438277,
+              0.18105749663206389,
+              0.19851950900729204,
+              0.16712728933077592
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.5822305679321289,
+          "ci95": [
+            0.5259579986333847,
+            0.6516762797534466
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.6843550801277161,
+              0.5841689705848694,
+              0.5558028817176819,
+              0.5460406541824341
+            ],
+            [
+              0.6673263907432556,
+              0.5476944446563721,
+              0.48573037981987,
+              0.5112344622612
+            ],
+            [
+              0.6284126043319702,
+              0.5528681874275208,
+              0.4803212881088257,
+              0.5152275562286377
+            ],
+            [
+              0.6970628499984741,
+              0.5929053425788879,
+              0.5336813926696777,
+              0.5647532939910889
+            ],
+            [
+              0.7176933884620667,
+              0.6069546937942505,
+              0.5679467916488647,
+              0.6044313311576843
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.07164396898664754,
+          "ci95": [
+            0.06752835631045331,
+            0.07653880123261911
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.06907672687667221,
+              0.06533562842051556,
+              0.07885882509107728,
+              0.07134196164596866
+            ],
+            [
+              0.06856795584252011,
+              0.06537381196340811,
+              0.078508400511652,
+              0.07233561622830695
+            ],
+            [
+              0.0698471325369752,
+              0.0659297667340544,
+              0.07861371367698232,
+              0.07300117990027369
+            ],
+            [
+              0.06910272543090577,
+              0.06659882940204286,
+              0.07791534108954358,
+              0.07227478762363468
+            ],
+            [
+              0.07059931218435764,
+              0.06865984420504154,
+              0.07969629240760606,
+              0.07124152796141225
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": 0.15632195314905267,
+          "ci95": [
+            0.14828114920416147,
+            0.16301895388304816
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.14444174742687482,
+              0.1604844931580332,
+              0.15990680653214467,
+              0.1569540796411429
+            ],
+            [
+              0.14207336605626725,
+              0.1574339494777369,
+              0.16502364570536496,
+              0.16217183115209235
+            ],
+            [
+              0.14366403159518362,
+              0.1589736230672185,
+              0.1629654765062114,
+              0.1543640622361827
+            ],
+            [
+              0.14452826599337312,
+              0.16607375890365517,
+              0.16198064367034784,
+              0.1539743248941542
+            ],
+            [
+              0.1475686306451726,
+              0.16620170469943804,
+              0.16728246093789473,
+              0.15037216068256445
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.37399905920028687,
+          "ci95": [
+            0.32270604968070987,
+            0.4342019492015242
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.44948434829711914,
+              0.3719225525856018,
+              0.3109726011753082,
+              0.34609276056289673
+            ],
+            [
+              0.47484728693962097,
+              0.3956760764122009,
+              0.3036947548389435,
+              0.3278154730796814
+            ],
+            [
+              0.47201842069625854,
+              0.3908560574054718,
+              0.32370537519454956,
+              0.33451369404792786
+            ],
+            [
+              0.47018963098526,
+              0.373650461435318,
+              0.30342888832092285,
+              0.3528541922569275
+            ],
+            [
+              0.45405513048171997,
+              0.3831023871898651,
+              0.30415648221969604,
+              0.33694443106651306
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06668285895620815,
+          "ci95": [
+            0.0635289773251489,
+            0.07048485655630972
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.06403795953349607,
+              0.06282505734140348,
+              0.07232660731338553,
+              0.06723516059255498
+            ],
+            [
+              0.06376046306432853,
+              0.06225515553094268,
+              0.0721454800460896,
+              0.06742598650427054
+            ],
+            [
+              0.06468269495769273,
+              0.06234894972493417,
+              0.07253517955131626,
+              0.06680400701217214
+            ],
+            [
+              0.06454896012985903,
+              0.06390645657139847,
+              0.07138839062556725,
+              0.06773364900152166
+            ],
+            [
+              0.06412203005458236,
+              0.06357735000100632,
+              0.07343743822200707,
+              0.06656020334563378
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": 0.1563219567735425,
+          "ci95": [
+            0.1482811526390921,
+            0.16301896163684282
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.14444174056141834,
+              0.16048450631027947,
+              0.15990679592140972,
+              0.1569540957835821
+            ],
+            [
+              0.14207336581160193,
+              0.15743394024153956,
+              0.1650236394368078,
+              0.16217183712062364
+            ],
+            [
+              0.14366405503954616,
+              0.15897362045393032,
+              0.16296547523081087,
+              0.15436407132452748
+            ],
+            [
+              0.14452826868301716,
+              0.16607378173254222,
+              0.16198063467234614,
+              0.15397432679556777
+            ],
+            [
+              0.14756864380981552,
+              0.1662016925419757,
+              0.16728247156075154,
+              0.15037217243875692
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.37399905920028687,
+          "ci95": [
+            0.32270604968070987,
+            0.43420195166021575
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.44948437809944153,
+              0.37192264199256897,
+              0.31097257137298584,
+              0.3460928201675415
+            ],
+            [
+              0.47484728693962097,
+              0.3956760764122009,
+              0.30369463562965393,
+              0.32781553268432617
+            ],
+            [
+              0.47201842069625854,
+              0.390855997800827,
+              0.32370543479919434,
+              0.3345136046409607
+            ],
+            [
+              0.47018963098526,
+              0.37365052103996277,
+              0.30342885851860046,
+              0.35285425186157227
+            ],
+            [
+              0.4540550708770752,
+              0.3831023871898651,
+              0.3041565716266632,
+              0.3369443416595459
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.06668285942623821,
+          "ci95": [
+            0.06352897830401336,
+            0.07048485655190438
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.06403795707556567,
+              0.06282505761739413,
+              0.07232660691166065,
+              0.067235163252449
+            ],
+            [
+              0.06376046251634111,
+              0.062255152880572096,
+              0.07214547856034392,
+              0.06742599051925986
+            ],
+            [
+              0.06468269446758872,
+              0.062348946102204504,
+              0.07253518108731127,
+              0.0668040107980896
+            ],
+            [
+              0.06454896545220577,
+              0.06390645940045352,
+              0.07138838832600544,
+              0.0677336468631169
+            ],
+            [
+              0.06412203385568438,
+              0.06357735020156385,
+              0.07343743849424285,
+              0.06656020414271085
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "paired_contrasts": {
+    "euler_radius_minus_euler_projection": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": 0.0010945069973608197,
+          "ci95": [
+            -0.0020487958066802317,
+            0.00422534911897413
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0019774319238047844,
+              -0.0008585003488102705,
+              0.004907784430259021,
+              0.004484039947671492
+            ],
+            [
+              -0.0008935353518436107,
+              -0.004101048563609405,
+              0.005533593790450653,
+              0.0029964071190035912
+            ],
+            [
+              -0.003523198193234739,
+              -0.003203242670526296,
+              0.004290702766531929,
+              0.004345671362064679
+            ],
+            [
+              -0.0025102389596308727,
+              -0.0008944454575465222,
+              0.00433891075231288,
+              0.004046862453095129
+            ],
+            [
+              -0.001592231867754701,
+              -0.00042877020430601154,
+              0.003512656446224921,
+              0.0034161544206693095
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.16189545392990112,
+          "ci95": [
+            -0.1778161942958832,
+            -0.14320070477202537
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.17767532169818878,
+              -0.15712156891822815,
+              -0.14570030570030212,
+              -0.1718871146440506
+            ],
+            [
+              -0.1691988706588745,
+              -0.15713287889957428,
+              -0.11481364071369171,
+              -0.1729106903076172
+            ],
+            [
+              -0.18551428616046906,
+              -0.1567113697528839,
+              -0.14004851877689362,
+              -0.1786889284849167
+            ],
+            [
+              -0.17910930514335632,
+              -0.15694335103034973,
+              -0.13136279582977295,
+              -0.17674188315868378
+            ],
+            [
+              -0.1862621009349823,
+              -0.1581127792596817,
+              -0.14790409803390503,
+              -0.17406906187534332
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.0001950365802780442,
+          "ci95": [
+            -0.000196870368232913,
+            0.0005947580937883723
+          ],
+          "by_seed_and_cloud": [
+            [
+              4.183217896602809e-05,
+              -0.0001289217161538625,
+              0.0006839685100818449,
+              0.0008057501630628489
+            ],
+            [
+              2.8993625593207173e-05,
+              -0.0006271036325618123,
+              0.0006798876191141529,
+              0.0004032287167892168
+            ],
+            [
+              -0.000350822231243178,
+              -0.00032593449772319594,
+              0.0006205750754145617,
+              0.0007174542548450819
+            ],
+            [
+              -0.00020218711675985823,
+              -0.00011118150693326112,
+              0.0007448915497830083,
+              0.0005541562505176623
+            ],
+            [
+              -0.00012160168380057068,
+              -7.242692497903824e-05,
+              0.00030625888428087444,
+              0.00025391408726717357
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": 0.005743617351091593,
+          "ci95": [
+            0.003701595587009339,
+            0.007496179095045468
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.00867604813378503,
+              0.00725632231977924,
+              0.008890273848340041,
+              0.007748300307559741
+            ],
+            [
+              0.005882368175118724,
+              0.0024475684949728793,
+              0.007006746955031423,
+              0.007991838115851718
+            ],
+            [
+              0.003080438921753248,
+              0.0020899394722351805,
+              0.004394815273266517,
+              0.007627379169340559
+            ],
+            [
+              0.0021796738656263137,
+              0.004786101356290012,
+              0.006981803690551319,
+              0.007942558269565081
+            ],
+            [
+              0.002093662707669891,
+              0.0039095047971001995,
+              0.007077340711368119,
+              0.006809662436626618
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.04950622096657753,
+          "ci95": [
+            -0.0591926395893097,
+            -0.04019289247691633
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.03959077596664429,
+              -0.03777199983596802,
+              -0.03228861093521118,
+              -0.046275794506073
+            ],
+            [
+              -0.04623258113861084,
+              -0.0419846773147583,
+              -0.042781829833984375,
+              -0.05512207746505737
+            ],
+            [
+              -0.059043943881988525,
+              -0.05623072385787964,
+              -0.06607460975646973,
+              -0.06981366872787476
+            ],
+            [
+              -0.05999654531478882,
+              -0.04231303930282593,
+              -0.04586052894592285,
+              -0.06885939836502075
+            ],
+            [
+              -0.05324673652648926,
+              -0.04220002889633179,
+              -0.03176385164260864,
+              -0.05267298221588135
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.0003565704717106554,
+          "ci95": [
+            -0.0006641859167208698,
+            2.3672980732719157e-06
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.00026570773992574265,
+              -0.00012502470206596922,
+              -0.00022175263526526268,
+              -0.0005565252615069016
+            ],
+            [
+              -0.0001959039667571716,
+              -0.000767825292232592,
+              0.00018100216362713917,
+              -0.0008535788382093498
+            ],
+            [
+              -0.0008826812508249751,
+              -0.00038554796038212796,
+              7.121478224381139e-05,
+              -0.0006958017654278281
+            ],
+            [
+              -0.0008634290093890024,
+              -8.994727418477899e-06,
+              0.00050852426274621,
+              -0.0008459582900410337
+            ],
+            [
+              -0.0005444606054088308,
+              -0.0003206958333922677,
+              0.00014879167622738887,
+              -0.0005070544408101244
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": -0.0018727691315207143,
+          "ci95": [
+            -0.003365379921410808,
+            -0.0007026566848626221
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0016759902882649835,
+              0.0011744666932131942,
+              -0.001407539194411389,
+              -0.0012814383994440293
+            ],
+            [
+              -0.000624275140738817,
+              -0.007165552476333964,
+              -0.001472230494935528,
+              -0.002906400399079412
+            ],
+            [
+              -0.0022958473382266587,
+              -0.003394242607501735,
+              -0.0009113253583866443,
+              0.0006141903431985118
+            ],
+            [
+              -0.0036322146131291255,
+              -0.001957503193856319,
+              -0.0007718866113080314,
+              0.0006927246485895766
+            ],
+            [
+              -0.0029312007097861137,
+              -0.004339430355365909,
+              -0.00285100000778013,
+              -0.000318687126866779
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.10773329436779022,
+          "ci95": [
+            -0.11275020703673362,
+            -0.10357001125812532
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.11262401938438416,
+              -0.1060880720615387,
+              -0.1078767478466034,
+              -0.11133125424385071
+            ],
+            [
+              -0.11863881349563599,
+              -0.0947699248790741,
+              -0.11417555809020996,
+              -0.11882233619689941
+            ],
+            [
+              -0.10979866981506348,
+              -0.09994843602180481,
+              -0.10742509365081787,
+              -0.10687649250030518
+            ],
+            [
+              -0.10749208927154541,
+              -0.10728898644447327,
+              -0.09427353739738464,
+              -0.10414224863052368
+            ],
+            [
+              -0.113625168800354,
+              -0.11153465509414673,
+              -0.10582932829856873,
+              -0.10210472345352173
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -2.3497313251716333e-05,
+          "ci95": [
+            -0.0003366943694125952,
+            0.00019280588617543934
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.00040275797383895057,
+              0.0002557580937220111,
+              2.1957565103286614e-05,
+              0.0003142228440403197
+            ],
+            [
+              0.0003402799104168311,
+              -0.0011617812301882996,
+              -2.8944894220200856e-05,
+              -0.0004572528392122535
+            ],
+            [
+              -0.00015720675366350662,
+              -0.00024092186670440774,
+              2.062371381718331e-05,
+              0.0002586044200986598
+            ],
+            [
+              -0.00022424704379063465,
+              0.0001598946704736634,
+              0.00023045877882693633,
+              6.186550141234343e-05
+            ],
+            [
+              0.0003119319272786719,
+              -0.0005126157392118594,
+              -0.00036672602291104583,
+              0.00030139472583902427
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": -0.0018727704111402635,
+          "ci95": [
+            -0.0033653815867014064,
+            -0.000702654968693628
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0016759967340543303,
+              0.0011744731822866672,
+              -0.0014075330509849548,
+              -0.0012814339475298586
+            ],
+            [
+              -0.0006242861321365256,
+              -0.007165575738834973,
+              -0.0014722291272195598,
+              -0.0029063984085992423
+            ],
+            [
+              -0.0022958628210874854,
+              -0.0033941988503648213,
+              -0.0009113319471981685,
+              0.0006142010439607326
+            ],
+            [
+              -0.0036322257805866676,
+              -0.0019574721619097513,
+              -0.0007718793620528908,
+              0.0006927302721171924
+            ],
+            [
+              -0.0029312006521985956,
+              -0.004339445184442514,
+              -0.002851022300861844,
+              -0.00031872052110767934
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.10773327201604843,
+          "ci95": [
+            -0.11275019563734533,
+            -0.1035699874162674
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.11262395977973938,
+              -0.10608792304992676,
+              -0.10787662863731384,
+              -0.11133131384849548
+            ],
+            [
+              -0.11863890290260315,
+              -0.09477010369300842,
+              -0.11417555809020996,
+              -0.11882223188877106
+            ],
+            [
+              -0.1097986102104187,
+              -0.09994834661483765,
+              -0.10742497444152832,
+              -0.10687652230262756
+            ],
+            [
+              -0.10749197006225586,
+              -0.10728892683982849,
+              -0.0942736268043518,
+              -0.10414227843284607
+            ],
+            [
+              -0.11362519860267639,
+              -0.11153459548950195,
+              -0.10582929849624634,
+              -0.1021045446395874
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -2.3496973731707004e-05,
+          "ci95": [
+            -0.0003366951671408602,
+            0.00019280556375487687
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.00040275157145517465,
+              0.00025575701494032904,
+              2.195472040521229e-05,
+              0.0003142240507933783
+            ],
+            [
+              0.000340281498545085,
+              -0.0011617825153727585,
+              -2.894424195439005e-05,
+              -0.00045725370895866035
+            ],
+            [
+              -0.00015720711671739912,
+              -0.00024091680774276925,
+              2.062763676728696e-05,
+              0.00025860765367464317
+            ],
+            [
+              -0.000224244825714294,
+              0.0001599005299218817,
+              0.00023045958964415525,
+              6.186428361702745e-05
+            ],
+            [
+              0.0003119307819627673,
+              -0.0005126170699672195,
+              -0.00036672758234909675,
+              0.00030139506241550623
+            ]
+          ]
+        }
+      }
+    },
+    "radius_only_minus_global": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": -0.00941938190273266,
+          "ci95": [
+            -0.011682520055593112,
+            -0.007210159593921187
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.012642510173273142,
+              -0.009444478745710944,
+              -0.0072801174875154195,
+              -0.007618117515132666
+            ],
+            [
+              -0.010793130297226533,
+              -0.010454428781827979,
+              -0.0065228383194987916,
+              -0.006773587209254889
+            ],
+            [
+              -0.012508987231754726,
+              -0.011594474770656532,
+              -0.006312794145176215,
+              -0.00598005161954257
+            ],
+            [
+              -0.01355299734656834,
+              -0.010834325522098426,
+              -0.009612926836007119,
+              -0.011310126516259816
+            ],
+            [
+              -0.0129696973678822,
+              -0.008890355227673785,
+              -0.007861178865840923,
+              -0.0054305140757522075
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.0857744812965393,
+          "ci95": [
+            -0.0992203013971448,
+            -0.07158508449792862
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.09118252992630005,
+              -0.08007848262786865,
+              -0.06343868374824524,
+              -0.10620948672294617
+            ],
+            [
+              -0.09547871351242065,
+              -0.07923755049705505,
+              -0.0669306218624115,
+              -0.0991671085357666
+            ],
+            [
+              -0.1069539487361908,
+              -0.08284181356430054,
+              -0.08502615988254547,
+              -0.1060839593410492
+            ],
+            [
+              -0.1103663444519043,
+              -0.07831116020679474,
+              -0.06535635888576508,
+              -0.09226705133914948
+            ],
+            [
+              -0.08842778205871582,
+              -0.07056558132171631,
+              -0.06207883358001709,
+              -0.08548730611801147
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.0023987289893487784,
+          "ci95": [
+            -0.0028295764384431276,
+            -0.0019571083356030652
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.002811628209696368,
+              -0.002464667713420146,
+              -0.0017915227256015548,
+              -0.002074487081738269
+            ],
+            [
+              -0.002453467087453892,
+              -0.0027830146497700853,
+              -0.0019523449835878726,
+              -0.0018431384910658488
+            ],
+            [
+              -0.002954078788836037,
+              -0.002704380475577736,
+              -0.0015642663746163188,
+              -0.0016596311071307157
+            ],
+            [
+              -0.0032142990737458327,
+              -0.003033663200857503,
+              -0.002541589337277564,
+              -0.0028781650597192454
+            ],
+            [
+              -0.0029341576872221053,
+              -0.002408027218772424,
+              -0.00219235856006951,
+              -0.0017156919608165427
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": 0.001243918084578946,
+          "ci95": [
+            -0.0036788763548677842,
+            0.0061803635929874095
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0030870319881539376,
+              -0.004879316304842757,
+              0.005644467897635508,
+              0.00812744432829643
+            ],
+            [
+              -6.774902216816203e-06,
+              -0.005851432774456267,
+              0.0032763663982224023,
+              0.00606020341947322
+            ],
+            [
+              -0.003451349916112928,
+              -0.004419216575884094,
+              0.003907869084676302,
+              0.008426262966066272
+            ],
+            [
+              -0.0036358301023545203,
+              -0.0032601542253694327,
+              0.00598742785931855,
+              0.0065136005420899645
+            ],
+            [
+              -0.002717120571039122,
+              -0.004346163053341873,
+              0.004825357963813504,
+              0.007763751645758515
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.363841712474823,
+          "ci95": [
+            -0.38554221391677856,
+            -0.3386446947976947
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.3890208601951599,
+              -0.3473852574825287,
+              -0.3531123995780945,
+              -0.39428937435150146
+            ],
+            [
+              -0.38225898146629333,
+              -0.332736074924469,
+              -0.304280549287796,
+              -0.36950287222862244
+            ],
+            [
+              -0.38211336731910706,
+              -0.34401997923851013,
+              -0.32339775562286377,
+              -0.37326759099960327
+            ],
+            [
+              -0.3933179974555969,
+              -0.372012197971344,
+              -0.3297923505306244,
+              -0.3804592490196228
+            ],
+            [
+              -0.3853856325149536,
+              -0.3700938820838928,
+              -0.35411500930786133,
+              -0.3962732255458832
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": 0.0010571234141626342,
+          "ci95": [
+            0.00032390260536567517,
+            0.001864332543649002
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.0005476085212041404,
+              0.00015483216542125366,
+              0.0016370440127268515,
+              0.0023633261245531723
+            ],
+            [
+              0.0012384697375042164,
+              -0.00015835879669282016,
+              0.0008598295718881405,
+              0.0022770146537656327
+            ],
+            [
+              0.0003886715327015705,
+              0.0003590058959396375,
+              0.0012732990031683877,
+              0.0024493666141852943
+            ],
+            [
+              0.0003000502758182255,
+              0.00026839116471530367,
+              0.0011648989299139906,
+              0.0017579021372462617
+            ],
+            [
+              0.0004808265588639865,
+              0.00012596175644329077,
+              0.001181328333313414,
+              0.002473000090572733
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": -0.0019541627777515656,
+          "ci95": [
+            -0.0034719971941837824,
+            -0.00041316541715941737
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.003473743936590473,
+              0.0015835380646003205,
+              -0.0015646096268224774,
+              -0.002357668344615288
+            ],
+            [
+              0.0011998491304768544,
+              -0.00264537373199053,
+              -0.0007251841718119434,
+              -0.007253765805836143
+            ],
+            [
+              -0.003940832697742869,
+              -0.0004884054038203633,
+              -0.00041628394570816796,
+              -0.0024340891560802047
+            ],
+            [
+              -0.004830749500716547,
+              0.000363526489086885,
+              -0.0013407502941401306,
+              -0.0036121965156309943
+            ],
+            [
+              -0.003032791093671827,
+              0.0012772756343109593,
+              -0.0031751325734988844,
+              -0.0022158680748294857
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.09438129514455795,
+          "ci95": [
+            -0.10734317891299723,
+            -0.08169564245268705
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.1049465537071228,
+              -0.08249339461326599,
+              -0.08567990362644196,
+              -0.11802953481674194
+            ],
+            [
+              -0.1041918396949768,
+              -0.07212531566619873,
+              -0.08382543921470642,
+              -0.09839874505996704
+            ],
+            [
+              -0.10408809781074524,
+              -0.08315342664718628,
+              -0.07649517059326172,
+              -0.10278016328811646
+            ],
+            [
+              -0.1202581524848938,
+              -0.09090560674667358,
+              -0.07458817958831787,
+              -0.09692740440368652
+            ],
+            [
+              -0.10658448934555054,
+              -0.0856926441192627,
+              -0.08490012586116791,
+              -0.11156177520751953
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.0011356725731942762,
+          "ci95": [
+            -0.0014721454738529924,
+            -0.0008593478407156146
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0016049965253788281,
+              -0.0006522652286279212,
+              -0.0009051361259895807,
+              -0.0011489585201961278
+            ],
+            [
+              -0.0006334661453615276,
+              -0.0014706896291558566,
+              -0.0007800978248954371,
+              -0.001521624263513252
+            ],
+            [
+              -0.0018135667301314995,
+              -0.0008052305424996187,
+              -0.0005653249025701634,
+              -0.0008824442694279622
+            ],
+            [
+              -0.0019512651219559252,
+              -0.0009926079842946661,
+              -0.0010649280851030285,
+              -0.001806293618461921
+            ],
+            [
+              -0.001359661116895755,
+              -0.0007533265575746656,
+              -0.0013072914367961153,
+              -0.0006942768350556711
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": -0.0019541600742690166,
+          "ci95": [
+            -0.0034720061800429733,
+            -0.00041314074453774715
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0034737586763876893,
+              0.0015835425851767615,
+              -0.0015646205930133772,
+              -0.0023576610912466323
+            ],
+            [
+              0.0011998486050534551,
+              -0.0026453583960281413,
+              -0.0007251799566547201,
+              -0.007253777726336119
+            ],
+            [
+              -0.003940839325369677,
+              -0.000488379104252562,
+              -0.0004162777802956541,
+              -0.0024340682123450974
+            ],
+            [
+              -0.004830755515675272,
+              0.0003635765946610192,
+              -0.0013407652849999063,
+              -0.003612205894837267
+            ],
+            [
+              -0.003032799253432028,
+              0.0012773119406479516,
+              -0.003175155730158502,
+              -0.0022158786698868727
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.09438129514455795,
+          "ci95": [
+            -0.10734320286661386,
+            -0.08169574340805413
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.10494664311408997,
+              -0.08249339461326599,
+              -0.08567991852760315,
+              -0.11802953481674194
+            ],
+            [
+              -0.10419189929962158,
+              -0.07212519645690918,
+              -0.08382564783096313,
+              -0.09839874505996704
+            ],
+            [
+              -0.10408812761306763,
+              -0.08315333724021912,
+              -0.07649514079093933,
+              -0.10278019309043884
+            ],
+            [
+              -0.12025812268257141,
+              -0.09090551733970642,
+              -0.07458809018135071,
+              -0.09692740440368652
+            ],
+            [
+              -0.10658451914787292,
+              -0.08569270372390747,
+              -0.0849001556634903,
+              -0.11156173050403595
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.0011356719785879659,
+          "ci95": [
+            -0.0014721450067962337,
+            -0.0008593468535364739
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0016050010023843722,
+              -0.0006522601349856078,
+              -0.0009051412494533451,
+              -0.0011489575046842032
+            ],
+            [
+              -0.0006334668449694408,
+              -0.00147068925194499,
+              -0.0007801007294238882,
+              -0.0015216289761427054
+            ],
+            [
+              -0.0018135673628508972,
+              -0.0008052252330269238,
+              -0.0005653220861531472,
+              -0.0008824356956556867
+            ],
+            [
+              -0.001951262753686775,
+              -0.0009926001196280676,
+              -0.0010649308373687355,
+              -0.0018062919252128246
+            ],
+            [
+              -0.0013596619298188173,
+              -0.0007533214986919987,
+              -0.0013072996453230984,
+              -0.000694274790353791
+            ]
+          ]
+        }
+      }
+    },
+    "euler_radius_minus_velocity": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": -0.07919532159746048,
+          "ci95": [
+            -0.08687765522365413,
+            -0.0689231885222466
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.07686336265207055,
+              -0.06065181125104668,
+              -0.08940415129198218,
+              -0.08548607818736564
+            ],
+            [
+              -0.07793936528190448,
+              -0.06587124651448284,
+              -0.08242758132666769,
+              -0.0817595697536454
+            ],
+            [
+              -0.0781809704255558,
+              -0.06347737441011814,
+              -0.08501749117326743,
+              -0.08088008572162028
+            ],
+            [
+              -0.08119313962500824,
+              -0.05989595875617526,
+              -0.08816528838167065,
+              -0.08703756718233083
+            ],
+            [
+              -0.08721142909905835,
+              -0.07252524819705411,
+              -0.09195136314825778,
+              -0.08796734956992705
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.09051644802093506,
+          "ci95": [
+            -0.10630773231387139,
+            -0.07155954092741013
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.11055634915828705,
+              -0.058695435523986816,
+              -0.10001283138990402,
+              -0.09587444365024567
+            ],
+            [
+              -0.0934692919254303,
+              -0.07177579402923584,
+              -0.07042534649372101,
+              -0.093102365732193
+            ],
+            [
+              -0.12176911532878876,
+              -0.06025686860084534,
+              -0.06510619819164276,
+              -0.09142191708087921
+            ],
+            [
+              -0.11015474796295166,
+              -0.09725424647331238,
+              -0.10869645327329636,
+              -0.10720989108085632
+            ],
+            [
+              -0.10986807942390442,
+              -0.04210735857486725,
+              -0.11619595438241959,
+              -0.08637644350528717
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.021972495118322215,
+          "ci95": [
+            -0.023259959595092007,
+            -0.020295396082388815
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.022233108206233004,
+              -0.01892213737615822,
+              -0.02287890793551567,
+              -0.02335258154568648
+            ],
+            [
+              -0.02190473240305224,
+              -0.019596399095352365,
+              -0.021836764381340343,
+              -0.02243001983677409
+            ],
+            [
+              -0.021691070299202697,
+              -0.018726720583234227,
+              -0.021801654087286446,
+              -0.0223848185922466
+            ],
+            [
+              -0.022854100151975434,
+              -0.01930959484615824,
+              -0.022999788616274136,
+              -0.023876973026207865
+            ],
+            [
+              -0.023781983218117128,
+              -0.021259457222162187,
+              -0.023544101816317428,
+              -0.024064989127149508
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": 0.012504822382320858,
+          "ci95": [
+            0.0003547715382094113,
+            0.025207587923323692
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.018124188554309417,
+              0.02486496322254933,
+              -0.005407892262104613,
+              -0.001214676322368352
+            ],
+            [
+              0.022112998372455644,
+              0.027490745905269454,
+              0.001159173135292374,
+              0.00198370479851806
+            ],
+            [
+              0.02013051748346381,
+              0.02800879859173605,
+              -0.002152042107030988,
+              0.004983240480059409
+            ],
+            [
+              0.019732173827299304,
+              0.03832201290261292,
+              0.0012069559893133908,
+              0.004686214271329536
+            ],
+            [
+              0.017245807562247722,
+              0.02745455395476487,
+              -0.0022660534768008944,
+              0.0036310627635006976
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": 0.06498543918132782,
+          "ci95": [
+            0.04918767191469669,
+            0.08572138398885729
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.040884435176849365,
+              0.03642469644546509,
+              0.05049335956573486,
+              0.054463088512420654
+            ],
+            [
+              0.04994243383407593,
+              0.08308196067810059,
+              0.0960172712802887,
+              0.046078264713287354
+            ],
+            [
+              0.03910374641418457,
+              0.07818371057510376,
+              0.06414306163787842,
+              0.055082738399505615
+            ],
+            [
+              0.054769694805145264,
+              0.07388228178024292,
+              0.0770273208618164,
+              0.04770779609680176
+            ],
+            [
+              0.05916893482208252,
+              0.11992216110229492,
+              0.10176342725753784,
+              0.07156842947006226
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.011876813851104168,
+          "ci95": [
+            -0.013871044001568742,
+            -0.00939764943453427
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.01152671320267177,
+              -0.007114275637704677,
+              -0.013474167724668168,
+              -0.013913582050724856
+            ],
+            [
+              -0.010688689037322563,
+              -0.009696332993643385,
+              -0.013186731684335026,
+              -0.014422486799821367
+            ],
+            [
+              -0.01218631100283199,
+              -0.008723074132338589,
+              -0.012935116147891168,
+              -0.014919972809992459
+            ],
+            [
+              -0.011586953032955184,
+              -0.006698755809061721,
+              -0.01255540413716065,
+              -0.014584856469027352
+            ],
+            [
+              -0.0121476596037665,
+              -0.009135423804659246,
+              -0.013566848413668786,
+              -0.014472922527837884
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": 0.004061607557932894,
+          "ci95": [
+            -0.009711275091803808,
+            0.017636346914695476
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.015924824946611876,
+              0.02527713792504513,
+              -0.010221848384908888,
+              -0.009238843575995914
+            ],
+            [
+              0.015670486679725343,
+              0.014674119126425939,
+              -0.010543014541265494,
+              -0.014409684182797228
+            ],
+            [
+              0.014785022099054135,
+              0.021948185554341665,
+              -0.010275781805444223,
+              -0.00503876113797172
+            ],
+            [
+              0.012313602896484477,
+              0.0253007714796763,
+              -0.009264757187293526,
+              -0.004695294386625082
+            ],
+            [
+              0.013277701043035106,
+              0.014390604044806493,
+              -0.013894764572068397,
+              -0.004747554862178094
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.06203637272119522,
+          "ci95": [
+            -0.08194510877132416,
+            -0.04470940105617045
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.061545103788375854,
+              -0.0486583411693573,
+              -0.05515158176422119,
+              -0.07039216160774231
+            ],
+            [
+              -0.09652897715568542,
+              -0.0470220148563385,
+              -0.04623737931251526,
+              -0.10726544260978699
+            ],
+            [
+              -0.09110254049301147,
+              -0.02606058120727539,
+              -0.048839181661605835,
+              -0.07177019119262695
+            ],
+            [
+              -0.06168818473815918,
+              -0.04688599705696106,
+              -0.043229520320892334,
+              -0.0991860032081604
+            ],
+            [
+              -0.06811046600341797,
+              -0.03871268033981323,
+              -0.04765036702156067,
+              -0.06469079852104187
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.0075522687368827085,
+          "ci95": [
+            -0.009521728806324946,
+            -0.005413776218359314
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.006443621148834462,
+              -0.0032583297277371456,
+              -0.009227267402901945,
+              -0.009526506409838334
+            ],
+            [
+              -0.0059432771424601655,
+              -0.006252930129395616,
+              -0.009207918539270624,
+              -0.010247824655335774
+            ],
+            [
+              -0.007082369180762993,
+              -0.00448559424949941,
+              -0.009320020520123512,
+              -0.009301861337987917
+            ],
+            [
+              -0.006920651719266292,
+              -0.003645913829413379,
+              -0.008591294440879235,
+              -0.010337302972435257
+            ],
+            [
+              -0.005947699851336315,
+              -0.005979591650327763,
+              -0.009817921335623883,
+              -0.009507478494224127
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": 0.004061606258149793,
+          "ci95": [
+            -0.009711278557014506,
+            0.017636340735029486
+          ],
+          "by_seed_and_cloud": [
+            [
+              0.01592484854332421,
+              0.025277146588163962,
+              -0.010221839855359627,
+              -0.009238863167341738
+            ],
+            [
+              0.015670488582621045,
+              0.01467414555554944,
+              -0.010543006477691075,
+              -0.01440969069757439
+            ],
+            [
+              0.014784988870787996,
+              0.021948207770341177,
+              -0.010275777453017332,
+              -0.0050387686378212115
+            ],
+            [
+              0.012313575944740446,
+              0.025300783665964055,
+              -0.009264739205689654,
+              -0.004695296034753438
+            ],
+            [
+              0.01327768933769713,
+              0.01439060550893037,
+              -0.013894784324483017,
+              -0.004747589351392495
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.06203634664416313,
+          "ci95": [
+            -0.08194509916007518,
+            -0.04470938481390476
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.06154507398605347,
+              -0.04865837097167969,
+              -0.05515149235725403,
+              -0.07039222121238708
+            ],
+            [
+              -0.0965290367603302,
+              -0.04702204465866089,
+              -0.04623726010322571,
+              -0.10726548731327057
+            ],
+            [
+              -0.09110254049301147,
+              -0.026060521602630615,
+              -0.04883921146392822,
+              -0.07177010178565979
+            ],
+            [
+              -0.06168818473815918,
+              -0.046885937452316284,
+              -0.043229520320892334,
+              -0.09918609261512756
+            ],
+            [
+              -0.06811043620109558,
+              -0.03871262073516846,
+              -0.04765036702156067,
+              -0.0646904706954956
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.007552269067699143,
+          "ci95": [
+            -0.009521729480955123,
+            -0.0054137744230992706
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0064436220655962675,
+              -0.0032583298914920095,
+              -0.00922726688034839,
+              -0.009526507972292604
+            ],
+            [
+              -0.005943275579599221,
+              -0.006252926434672089,
+              -0.009207915662984761,
+              -0.01024782863080257
+            ],
+            [
+              -0.007082368811137184,
+              -0.004485588481300394,
+              -0.009320019730477858,
+              -0.009301863568889186
+            ],
+            [
+              -0.006920655187896224,
+              -0.0036459130621465177,
+              -0.008591292867568379,
+              -0.010337302783131004
+            ],
+            [
+              -0.005947703447404591,
+              -0.005979595136461069,
+              -0.009817925537225117,
+              -0.009507479622557408
+            ]
+          ]
+        }
+      }
+    },
+    "radius_only_minus_velocity": {
+      "euler_2": {
+        "pca_sw2": {
+          "mean": -0.02901325311478819,
+          "ci95": [
+            -0.033558053644484144,
+            -0.024267802648174127
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.02701931313617595,
+              -0.02247589677837772,
+              -0.03595786473796736,
+              -0.031172350089470918
+            ],
+            [
+              -0.024537216670936612,
+              -0.020064305480039846,
+              -0.030396827443390895,
+              -0.02573404540939664
+            ],
+            [
+              -0.02661798264657983,
+              -0.02317353110923287,
+              -0.03332243921980643,
+              -0.027805978127522057
+            ],
+            [
+              -0.028799700423632085,
+              -0.020202846400260988,
+              -0.0345428314845691,
+              -0.03235518207996094
+            ],
+            [
+              -0.03638610651910068,
+              -0.03285274960442877,
+              -0.03818767642224499,
+              -0.0286602185126692
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.03253272920846939,
+          "ci95": [
+            -0.04335722327232361,
+            -0.02006726637482644
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.02931457757949829,
+              -0.02223309874534607,
+              -0.03019358217716217,
+              -0.03824004530906677
+            ],
+            [
+              -0.042628467082977295,
+              -0.01487790048122406,
+              -0.02965889871120453,
+              -0.02093556523323059
+            ],
+            [
+              -0.04133304953575134,
+              -0.015370666980743408,
+              -0.04312959313392639,
+              -0.03281676769256592
+            ],
+            [
+              -0.059973835945129395,
+              -0.03710441291332245,
+              -0.0457526296377182,
+              -0.04441380500793457
+            ],
+            [
+              -0.03388547897338867,
+              0.0014615058898925781,
+              -0.04738478362560272,
+              -0.02286893129348755
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.007358142930066476,
+          "ci95": [
+            -0.008196088855913403,
+            -0.00643182570707364
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.007141170278172779,
+              -0.006087614449746925,
+              -0.008529984974470897,
+              -0.007851864230626199
+            ],
+            [
+              -0.00610911112218078,
+              -0.005411265817395969,
+              -0.007421919759025508,
+              -0.006484889045754644
+            ],
+            [
+              -0.006912115512952496,
+              -0.00617166889142666,
+              -0.007710448374387682,
+              -0.007235369491637125
+            ],
+            [
+              -0.007367380878339658,
+              -0.006102214342331894,
+              -0.008501214203709972,
+              -0.00822655995418814
+            ],
+            [
+              -0.008600012515105587,
+              -0.008404361486897882,
+              -0.009087759252695018,
+              -0.007805934020283706
+            ]
+          ]
+        }
+      },
+      "midpoint_2": {
+        "pca_sw2": {
+          "mean": -0.020574901034411737,
+          "ci95": [
+            -0.026848916081526883,
+            -0.015459930164753763
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.019650492815435877,
+              -0.011208882927118968,
+              -0.030032655791833257,
+              -0.01654640886536657
+            ],
+            [
+              -0.01854340488568787,
+              -0.013556143739488269,
+              -0.028363280947678038,
+              -0.01778915300610498
+            ],
+            [
+              -0.018571347045083925,
+              -0.013856555742850218,
+              -0.0313634220656035,
+              -0.019190871531934994
+            ],
+            [
+              -0.021852279871085956,
+              -0.011429704032012822,
+              -0.029053848674192084,
+              -0.020367889548344148
+            ],
+            [
+              -0.02572959772025435,
+              -0.021509167019596848,
+              -0.028995638337717927,
+              -0.013887276120844227
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.32692813873291016,
+          "ci95": [
+            -0.35059626251459125,
+            -0.30083973869681363
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.3491232991218567,
+              -0.3163662254810333,
+              -0.33223968744277954,
+              -0.3282092213630676
+            ],
+            [
+              -0.3458729088306427,
+              -0.2755018472671509,
+              -0.2576523423194885,
+              -0.32128116488456726
+            ],
+            [
+              -0.34125664830207825,
+              -0.2988722622394562,
+              -0.2988433837890625,
+              -0.3101600408554077
+            ],
+            [
+              -0.3619188070297241,
+              -0.3495504856109619,
+              -0.3120936453342438,
+              -0.34838229417800903
+            ],
+            [
+              -0.3711790442466736,
+              -0.3170888423919678,
+              -0.33153873682022095,
+              -0.3714316785335541
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.003160003908134384,
+          "ci95": [
+            -0.004219637705029505,
+            -0.0021503249050257426
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0028247365405531105,
+              -0.0009849392794485934,
+              -0.004461204988320394,
+              -0.0023813379295315323
+            ],
+            [
+              -0.001762432590632787,
+              -0.0019472304578510569,
+              -0.00472371934924358,
+              -0.0026326783490194516
+            ],
+            [
+              -0.0034766215560070035,
+              -0.0018556258495819045,
+              -0.005133682737125292,
+              -0.0038084587547531357
+            ],
+            [
+              -0.0033356697859233814,
+              -0.0014081594189647023,
+              -0.004625030184286144,
+              -0.0035150978856546
+            ],
+            [
+              -0.003914889469671626,
+              -0.003580061742193247,
+              -0.004508220693764747,
+              -0.002320280600161387
+            ]
+          ]
+        }
+      },
+      "rk4_512": {
+        "pca_sw2": {
+          "mean": -0.005004325259001283,
+          "ci95": [
+            -0.010914487319704827,
+            0.0012751892658255562
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0032974105971588785,
+              0.006176740744768983,
+              -0.011838139148446808,
+              -0.007466807264023767
+            ],
+            [
+              0.000522069166606548,
+              -0.0006688759664720545,
+              -0.013112818060339398,
+              -0.011727932374697825
+            ],
+            [
+              -0.0029588176731751292,
+              0.0073062540337732185,
+              -0.013878736711119444,
+              -0.0074612518342104805
+            ],
+            [
+              -0.003289217895818569,
+              0.006568906546579073,
+              -0.011524019903009414,
+              -0.0073898472953939365
+            ],
+            [
+              -0.0066184551010256,
+              -0.0017815532900079811,
+              -0.014121726556403646,
+              -0.003524866000450544
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.07156332582235336,
+          "ci95": [
+            -0.08589589893817903,
+            -0.05787252187728882
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0716087818145752,
+              -0.05436632037162781,
+              -0.06245581805706024,
+              -0.08174857497215271
+            ],
+            [
+              -0.08950361609458923,
+              -0.05256041884422302,
+              -0.049804508686065674,
+              -0.07565829157829285
+            ],
+            [
+              -0.09167274832725525,
+              -0.05451497435569763,
+              -0.0627870261669159,
+              -0.07210245728492737
+            ],
+            [
+              -0.08846360445022583,
+              -0.0701049268245697,
+              -0.04929560422897339,
+              -0.09111419320106506
+            ],
+            [
+              -0.0901382565498352,
+              -0.06747052073478699,
+              -0.05982689559459686,
+              -0.09606903791427612
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.002002424920158633,
+          "ci95": [
+            -0.003151096032186014,
+            -0.0007520368815322497
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0016781082140502682,
+              0.0007006701083593914,
+              -0.003335833175591038,
+              -0.0025830950457747387
+            ],
+            [
+              -0.0004202658875494397,
+              -0.0010180610023970277,
+              -0.00333785258139159,
+              -0.0028137679096118667
+            ],
+            [
+              -0.002272531630342009,
+              0.000252775191748017,
+              -0.0036820141865449157,
+              -0.0028905884172624463
+            ],
+            [
+              -0.0017598932533722522,
+              -3.099962234263953e-05,
+              -0.0031671696401698868,
+              -0.0033923855108984463
+            ],
+            [
+              -0.0015543621148578768,
+              -0.001423483491689026,
+              -0.003652585993641974,
+              -0.0019889460257926234
+            ]
+          ]
+        }
+      },
+      "rk4_1024": {
+        "pca_sw2": {
+          "mean": -0.005004326742498531,
+          "ci95": [
+            -0.01091449611302873,
+            0.001275194918504885
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.0032974193090950232,
+              0.006176715260920812,
+              -0.011838130347110731,
+              -0.00746681989638151
+            ],
+            [
+              0.0005220789186330677,
+              -0.0006688478967014078,
+              -0.013112805449873921,
+              -0.01172794491342774
+            ],
+            [
+              -0.0029588475517752233,
+              0.0073062652379511095,
+              -0.013878731679216355,
+              -0.007461245877395634
+            ],
+            [
+              -0.0032892364346819025,
+              0.006568908547629454,
+              -0.01152401884812751,
+              -0.007389856709606429
+            ],
+            [
+              -0.006618466413340823,
+              -0.0017815017151699974,
+              -0.014121745250679246,
+              -0.003524884522521615
+            ]
+          ]
+        },
+        "pca_anchor_radius_w1": {
+          "mean": -0.07156332582235336,
+          "ci95": [
+            -0.08589588627219201,
+            -0.05787251293659211
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.07160890102386475,
+              -0.05436640977859497,
+              -0.06245574355125427,
+              -0.08174866437911987
+            ],
+            [
+              -0.08950361609458923,
+              -0.05256032943725586,
+              -0.049804508686065674,
+              -0.07565832138061523
+            ],
+            [
+              -0.09167277812957764,
+              -0.054514795541763306,
+              -0.06278708577156067,
+              -0.07210239768028259
+            ],
+            [
+              -0.08846357464790344,
+              -0.07010489702224731,
+              -0.04929554462432861,
+              -0.09111425280570984
+            ],
+            [
+              -0.09013813734054565,
+              -0.06747052073478699,
+              -0.059826985001564026,
+              -0.09606899321079254
+            ]
+          ]
+        },
+        "pixel_sw2": {
+          "mean": -0.002002424863845155,
+          "ci95": [
+            -0.003151098173765748,
+            -0.0007520350380930344
+          ],
+          "by_seed_and_cloud": [
+            [
+              -0.001678106234965178,
+              0.0007006713566856532,
+              -0.003335834596802645,
+              -0.0025830949712822293
+            ],
+            [
+              -0.0004202623475390438,
+              -0.0010180558226599301,
+              -0.0033378522661107746,
+              -0.0028137761691999774
+            ],
+            [
+              -0.0022725313037961423,
+              0.0002527807403554863,
+              -0.003682015416663631,
+              -0.0028905904097021595
+            ],
+            [
+              -0.0017598971308531303,
+              -3.0998746261737264e-05,
+              -0.003167170968334923,
+              -0.0033923822424477973
+            ],
+            [
+              -0.001554366098970722,
+              -0.0014234788251048583,
+              -0.003652587330393975,
+              -0.0019889484928553858
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "rk4_refinement_max_score_shift": 2.384185791015625e-07
+}
