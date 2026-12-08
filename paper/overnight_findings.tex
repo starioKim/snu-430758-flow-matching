@@ -49,4 +49,4 @@ On a held-out Fashion-MNIST split, we fit in 32 PCA coordinates with five paired
 
 \section{Conclusion}
 
-Training on the chosen coarse update can improve the width of generated samples even when the solver moves endpoints farther from the continuous flow. Thin moons show a strong reversal. On held-out Fashion-MNIST the width gain survives fine integration, showing that the balance between learned-flow fidelity and coarse correction depends on the task.
+On thin moons, two midpoint evaluations give samples close to the target width. Following the same velocity field more accurately with RK4 makes the width error larger. The coarse step itself therefore accounts for part of the agreement with the data. On Fashion-MNIST, even with RK4, the endpoint-trained models match the target distances in PCA space more closely than the velocity-only control.

@@ -20,7 +20,7 @@ python -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.load(ope
 python check_report_cpu.py "$inputs"
 ```
 
-The quick checkpoint check covers one archived seed and one cloud. Add `--full` to recompute the two-call and RK4 projection and width scores on all 99 thin-moon checkpoints and all 16 audit clouds from the package. Add `--arm midpoint_projection` to isolate one full arm. The audit accepts small CPU/GPU numerical differences. [Additional CPU replays and training instructions](REPLAY.md)
+The command above checks one training seed on one set of test points. Add `--full` to recompute the two-call and RK4 projection and width scores on all 99 thin-moon checkpoints and all 16 sets of test points. Add `--arm midpoint_projection` to isolate one full arm. The comparison allows for rounding differences between CPU and GPU. [Additional CPU replays and training instructions](REPLAY.md)
 
 ## One command per figure
 
@@ -32,4 +32,4 @@ The quick checkpoint check covers one archived seed and one cloud. Add `--full` 
 
 Build the PDF with `cd paper && tectonic overnight_report.tex`. The submitted build used Tectonic 0.17.0 and Times New Roman, with `SOURCE_DATE_EPOCH=1796237400`.
 
-Earlier reports and exploratory experiments are preserved in the [research archive](https://github.com/starioKim/snu-430758-flow-matching/tree/research-archive).
+Additional experiments are in the [research archive](https://github.com/starioKim/snu-430758-flow-matching/tree/research-archive).
