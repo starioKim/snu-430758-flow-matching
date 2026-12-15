@@ -1348,6 +1348,29 @@
       -0.0019117684336358574
     ]
   },
+  "midpoint_step_comparison": {
+    "arm": "midpoint_width",
+    "rms_ratio_two_over_four": 6.024984910804999,
+    "width_error_ratio_four_over_two": 7.5267330556430965,
+    "seeds_with_lower_rms_and_higher_width_error": 9,
+    "total_seeds": 9,
+    "four_minus_two": {
+      "endpoint_rmse_to_rk4_1024": {
+        "mean": -0.13470522791887854,
+        "ci95": [
+          -0.14459541127372955,
+          -0.12563063960861573
+        ]
+      },
+      "true_width_w1_sigma": {
+        "mean": 2.9235879043991946,
+        "ci95": [
+          2.6275789106995346,
+          3.238350890814382
+        ]
+      }
+    }
+  },
   "midpoint_trained_two_call_midpoint_minus_euler_rms": {
     "mean": 0.05234677862767161,
     "ci95": [

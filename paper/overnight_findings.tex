@@ -1,29 +1,42 @@
-\section{Why does a two-call solver get the width right?}
+\section{How one midpoint step corrects the width}
 
-\paragraph{Controlled comparison.}
-Two Euler steps and one midpoint step query the same two velocities, $v_0=v(0,x)$ and $v_m=v(1/2,x+v_0/2)$. Their update is $x+\alpha v_0+(1-\alpha)v_m$, with $\alpha=1/2$ for Euler and $0$ for midpoint. We train using each rule, then evaluate each field using both rules and fine RK4. The comparison uses the same nine fit seeds, OT-16 draws, and 16 test clouds.
+\paragraph{One full step versus two half steps.}
+Each midpoint step costs two network calls. We integrate from $t=0$ to $1$ either way. Across nine fits of the model in Figure~\ref{fig:steps}, going from two to four calls reduces the root mean square (RMS) distance to the fine solution from .1615 to .0268. Width error rises from .448 to 3.372, a paired increase of 2.924 [2.628, 3.238]. At 16 calls it is still 3.390, close to the fine solution's 3.358. We use 256 steps of fourth-order Runge--Kutta (RK4) as the reference. Halving that step count changes endpoints by less than $1.4\times10^{-6}$ in mean RMS across the paired training conditions.
 
-Velocity mean squared error fits the flow along the training paths. We add a projection loss $2P$ to match the overall endpoint distribution and a width loss $.04W$ to match distances to the target shape. $P$ is the mean squared gap between sorted projections (128 examples, 32 directions), divided by total target variance. $W$ compares unsigned distances to a bank of nodes on training-fitted quadratic patches, scaled by the RMS training distance to that bank. Their common multiplier rises from zero to one over 600 updates after 800 velocity-only updates. Each fit uses 6,500 updates.
+\paragraph{Two calls, two ways to combine them.}
+Two Euler steps and one midpoint step ask the network the same two questions. What is the velocity at the start, and what is it halfway along that first prediction? We can vary the final position simply by changing the weight $\alpha$ on the first answer.
+\[
+  v_0=v(0,x),\qquad v_m=v(1/2,x+v_0/2),\qquad
+  \hat{x}_1=x+\alpha v_0+(1-\alpha)v_m .
+\]
+Midpoint uses the second velocity alone ($\alpha=0$). Euler averages the two ($\alpha=1/2$). We train with each rule on the same OT-16 draws, then vary $\alpha$ at test time using nine paired seeds and 16 test sets.
 
-\paragraph{What changes under fine integration?}
-Changing the training rule from Euler to midpoint raises width error under Euler evaluation by 2.762 and lowers it under midpoint by 5.382. Their difference is $-8.144$ with a pointwise paired 95\% interval of $[-8.599,-7.754]$. A 256-step RK4 reference uses the same field and starts. Halving its step count gives mean endpoint RMS differences below $1.4\times10^{-6}$ across the paired training conditions.
-
-On the midpoint-trained field, increasing the midpoint budget from two to four calls moves the endpoints much closer to RK4 (RMS .1615 to .0268). Width error rises from .448 to 3.372. At two calls the width error is also lower within angular bins on each arc, averaged with the target's bin weights. This rules out redistribution between bins as the sole explanation for the width gain.
+\paragraph{What the model sees during training.}
+All synthetic fits in Sections~3 and 4 use three width-128 SiLU layers, 6,500 Adam updates and batches of 256. Here we also run the chosen two-call sampler during training and score the points it produces. After 800 velocity-only updates we ramp up an extra loss $2P+.04W$ over 600 updates. To capture the overall shape, $P$ measures the mean squared gap between sorted projections (128 samples, 32 directions), divided by total target variance. For thickness, $W$ compares sorted distances to points on quadratic curves fitted to training data, scaled by the RMS training distance to those points.
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=\linewidth]{figures/course_moon_solver_weights.pdf}
-  \caption{Varying the weight $\alpha$ on the same two velocities. At zero the update is midpoint, and at .5 it is Euler. Dotted lines are each field's fine RK4 width error. Bars show pointwise paired-bootstrap 95\% intervals across seeds and clouds.}
+  \caption{Each model gets the width closest to the data at the weight used in training (left). For the midpoint model, that same weight gives the largest distance to RK4 (right). Dotted lines mark RK4 width errors. Bars show pointwise 95\% paired bootstrap intervals over seeds and test sets.}
   \label{fig:solver-weights}
 \end{figure}
 
-The numerical shift accounts for the gain. For each sorted width quantile, let $b$ be the RK4 gap to the real quantile and $d$ the change from RK4 to two calls. The width change is $|b+d|-|b|$. On the midpoint-trained field, the linear term $\mathrm{sign}(b)d$ averages $-3.070$ and crossings past the target add .160, for a net decrease of 2.910.
+If one rule simply worked better on thin arcs, we would expect both curves on the left of Figure~\ref{fig:solver-weights} to favor the same end of the plot. Instead, switching training from Euler to midpoint raises width error by 2.762 under Euler evaluation and lowers it by 5.382 under midpoint. The difference between these effects is $-8.144$ [$-8.599,-7.754$].
+
+\paragraph{Where the error goes.}
+In Figure~\ref{fig:steps}, the median distance to the nearest arc is $.64\sigma$ in the data and $3.18\sigma$ under RK4. One midpoint step brings it to $.59\sigma$, just past the target.
+
+We can repeat this comparison at every rank in the sorted distances. Let $b$ be the RK4 distance minus the real distance and $d$ the shift from RK4 to two calls, both in units of $\sigma$. The error changes by $|b+d|-|b|$. A shift toward the data helps until it overshoots. Across all ranks, seeds and test sets, $\mathrm{sign}(b)d$ averages $-3.070$ and overshoots add back .160. The net reduction is 2.910.
 
 \clearpage
-\section{What the endpoint losses contribute}
+\section{Does the improvement survive a change of solver?}
+
+Against a velocity-only model trained for the same time, the midpoint model wins by 2.917 units of width error at two calls. With fine integration it loses by 3.116 (Table~\ref{tab:fixed-solver}). The apparent winner depends on how we sample from each network.
 
 \begin{table}[h]
   \centering\small
+  \caption{Width error ($W_1/\sigma$) of the model trained with $P$ and $W$ minus the control's error. Negative values favor the full model. Each row compares both models with the indicated two-call solver, then with RK4. Brackets give pointwise 95\% paired intervals over nine seeds and 16 test sets. The velocity-only control averages 27.8 s of training, within .6\% of the full models.}
+  \label{tab:fixed-solver}
   \setlength{\tabcolsep}{5pt}
   \begin{tabular}{llrr}
     \toprule
@@ -36,17 +49,17 @@ The numerical shift accounts for the gain. For each sorted width quantile, let $
      & Midpoint & $-2.917$ [$-3.016,-2.818$] & $3.116$ [$2.878,3.381$] \\
     \bottomrule
   \end{tabular}
-  \caption{Paired differences in width error $W_1/\sigma$. Negative values mean a closer match to the real width distribution. Both fields in each row use the same evaluation rule. Brackets give pointwise 95\% intervals over nine paired seeds and 16 clouds. The velocity-only control averages 27.8 s, within .6\% of the width-penalized fits.}
-  \label{tab:fixed-solver}
 \end{table}
 
-The projection-only fits already favor matched training and evaluation. Adding width strengthens that interaction by 4.617 [4.264, 5.035]. In Table~\ref{tab:fixed-solver}, most of the two-call improvement from the width loss disappears under fine integration. Against velocity regression at matched time, both the projection and width gains reverse under RK4.
+\paragraph{How much does the width loss contribute?}
+Removing $W$ costs about 2.7 units of width error at two calls for either solver. Under RK4 the picture changes. The Euler model still benefits from $W$, while the midpoint model does better without it.
 
-Adding coverage lowers four-bin angular TV but increases width error by more than the allowed .10 $W_1/\sigma$ at matched time. The repository's \href{https://github.com/starioKim/snu-430758-flow-matching/blob/main/REPLAY.md}{REPLAY.md} documents this trade-off and sensitivity to the angular bins.
+\paragraph{Could the model just move points along the arcs?}
+We split each arc into four equal angles and compare widths within each sector, weighting by its share of real points. Midpoint still lowers the error from 3.437 under RK4 to .521 at two calls. A separate loss for coverage brings the fractions of points in each sector closer to the data, but at matched training time the width cost exceeds our tolerance of .10 $W_1/\sigma$ (\href{https://github.com/starioKim/snu-430758-flow-matching/blob/main/REPLAY.md}{\textcolor{codeblue}{REPLAY.md}}).
 
 \paragraph{Does the effect transfer to images?}
-On a held-out Fashion-MNIST split, we fit in 32 PCA coordinates with five paired seeds for Euler, midpoint, and velocity-only controls. Relative to equal-update velocity regression, the width gains drop from .091 to .062 for Euler and from .327 to .072 for midpoint under RK4. Both fits also retain lower $\mathrm{SW}_2$ on decoded pixels. Here fine integration preserves part of the gain. Width still measures distances to training anchors in PCA space.
+On Fashion-MNIST, part of the gain survives. We train in 32 PCA coordinates and evaluate on held-out images. Here width measures distance to the nearest of 2,048 training images used as anchors. Against velocity regression at equal updates, switching to RK4 reduces the width gain from .091 to .062 [.045, .082] for Euler and from .327 to .072 [.058, .086] for midpoint. Both gains persist in all five paired seeds. Both models also retain lower $\mathrm{SW}_2$ on decoded pixels.
 
 \section{Conclusion}
 
-On thin moons, two midpoint evaluations give samples close to the target width. Following the same velocity field more accurately with RK4 makes the width error larger. The coarse step itself therefore accounts for part of the agreement with the data. On Fashion-MNIST, even with RK4, the endpoint-trained models match the target distances in PCA space more closely than the velocity-only control.
+Replacing one full midpoint step with two half steps exposed a bias that the coarse update had hidden. A simple check is to sample the same noise twice, once at the training budget and once near convergence. The width advantage over velocity regression reversed on thin moons and partly survived on Fashion-MNIST.

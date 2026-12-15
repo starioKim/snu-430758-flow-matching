@@ -1,10 +1,10 @@
-# Local Geometry in Few-Step Flow Matching
+# When Two Calls Beat Four in Flow Matching
 
 Shingeon Kim · SNU 430.758 Generative Diffusion Models · Track D
 
 [Four-page report](paper/overnight_report.pdf) · [Result and seed index](REPLAY.md#result-and-seed-index) · [Full replay](REPLAY.md)
 
-This project reconstructs Lecture 11 Figure 2 and asks why an endpoint-trained flow gives accurate widths with only two velocity evaluations. On thin moons, much of the gain comes from the coarse update. On held-out Fashion-MNIST images, part of the width gain persists under fine RK4 for both Euler- and midpoint-trained models.
+Why do two half steps make the moons thicker than one full step? With the same network and starting noise, four velocity calls bring the endpoints much closer to a fine RK4 solution, yet increase width error by a factor of 7.5. The [sample comparison](paper/figures/course_moon_steps.pdf) shows the effect on one test set. The paper connects it to the optimal transport example in Lecture 11 and tests how much of the gain survives fine integration on Fashion-MNIST.
 
 ## CPU quick start
 
@@ -26,9 +26,12 @@ The command above checks one training seed on one set of test points. Add `--ful
 
 | Report figure | Command |
 | --- | --- |
-| 1. Lecture 11 reconstructed pairings | `python plot_lecture_recipe.py` |
-| 2. Paired ring-width scores by seed | `python plot_course_results.py ring-seeds` |
-| 3. Blending two fixed velocities | `python plot_course_results.py rollout-reference` |
+| 1. Same network at two and four calls and fine RK4 | `python plot_moon_steps.py` |
+| 2. Lecture 11 reconstructed pairings | `python plot_lecture_recipe.py` |
+| 3. Paired ring-width scores by seed | `python plot_course_results.py ring-seeds` |
+| 4. Blending two fixed velocities | `python plot_course_results.py rollout-reference` |
+
+Figure 1 runs the first archived midpoint model on CPU and prints each panel’s median distance to the nearest arc. All four commands write PDFs under `paper/figures/`.
 
 Build the PDF with `cd paper && tectonic overnight_report.tex`. The submitted build used Tectonic 0.17.0 and Times New Roman, with `SOURCE_DATE_EPOCH=1796237400`.
 

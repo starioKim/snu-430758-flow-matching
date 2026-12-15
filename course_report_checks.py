@@ -33,6 +33,27 @@ def real_reference(info, points, seed):
             for name, values in zip(METRICS, np.asarray(rows).T, strict=True)}
 
 
+def midpoint_step_comparison(scores, weights):
+    """Compare one and two midpoint steps on the same trained fields and starts."""
+    two = scores["midpoint_2"]
+    four = scores["midpoint_4"]
+    rms = "endpoint_rmse_to_rk4_1024"
+    width = "true_width_w1_sigma"
+    changes = {}
+    for metric in (rms, width):
+        changes[metric] = (np.asarray(four[metric]["by_seed_and_cloud"])
+                           - np.asarray(two[metric]["by_seed_and_cloud"]))
+    reversal = (changes[rms].mean(axis=1) < 0) & (changes[width].mean(axis=1) > 0)
+    return {
+        "arm": "midpoint_width",
+        "rms_ratio_two_over_four": two[rms]["mean"] / four[rms]["mean"],
+        "width_error_ratio_four_over_two": four[width]["mean"] / two[width]["mean"],
+        "seeds_with_lower_rms_and_higher_width_error": int(reversal.sum()),
+        "total_seeds": int(reversal.size),
+        "four_minus_two": {metric: summarize(values, weights) for metric, values in changes.items()},
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=RESULTS / "course_report_checks.json")
@@ -95,6 +116,7 @@ def main():
                                  "pointwise_ci95_median_gap": np.quantile(sampled_medians, [.025, .975]).tolist(),
                                  "positive_paired_seed_gaps": int(np.count_nonzero(paired.mean(axis=1) > 0))},
         "four_call_midpoint_minus_euler_sw2": fixed["regimes"]["moons_002"]["sw2"]["right_minus_left"],
+        "midpoint_step_comparison": midpoint_step_comparison(scores, weights),
         "midpoint_trained_two_call_midpoint_minus_euler_rms": summarize(rms_change, weights),
     })
 
