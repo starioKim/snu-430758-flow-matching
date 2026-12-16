@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from flow import ROOT, read_config, write_json
-from overnight_evaluation import bootstrap_weights, read_setting, select_regimes, summarize, targets_for
+from overnight_evaluation import bootstrap_weights, select_regimes, setting_metrics, summarize, targets_for
 
 
 def compare(root, left_name, right_name, regimes, draws, bootstrap_seed):
@@ -15,7 +15,7 @@ def compare(root, left_name, right_name, regimes, draws, bootstrap_seed):
     for regime in select_regimes(protocol, regimes):
         targets = targets_for(root, regime, "audit")
         left, right = [
-            read_setting(root, regime, name, "audit", targets)["metrics"]
+            setting_metrics(root, regime, name, "audit", targets)
             for name in (left_name, right_name)
         ]
         weights = bootstrap_weights(

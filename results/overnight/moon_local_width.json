@@ -3,7 +3,7 @@
   "conditioning": "Each endpoint is independently assigned to one of four equal angle sectors per arc. Distances are unsigned and include projections onto the arc endpoints. Each sector compares normalized conditional distance distributions and does not penalize occupancy differences. This is a descriptive audit of the fixed clouds.",
   "audit_sha256": "e3464fa944cffdd6763da3aad703110ac4ef8bdb98e9b7d680e1b48322bba951",
   "reference_receipt_sha256": "18b76f2342e2b40d221c2665bef9438266d4fa0faae86c85a7a53df1a4d25599",
-  "velocity_receipt_sha256": "f6ee7e7bb43d7f5ca3683fa96d1d1ba04806dd5d36038473eed372a49b88c59c",
+  "velocity_receipt_sha256": "f9c00d7587e5c8317133ee3669e847f3e7a52a380a67883912c48639ed21fc3f",
   "audit_shape": [
     16,
     2048,

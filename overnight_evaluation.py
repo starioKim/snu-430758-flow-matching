@@ -1,9 +1,7 @@
-"""Prepare paired evaluation clouds and freeze solver choices before audit."""
+"""Prepare shared evaluation clouds and compute paired solver statistics."""
 
 import argparse
-import fnmatch
 import hashlib
-import math
 from pathlib import Path
 
 import numpy as np
@@ -13,11 +11,7 @@ from regimes import regime_configs, ring8_mode_indices, target_distance, target_
 
 
 DEFAULT_ROOT = ROOT / "overnight"
-CALL_BUDGETS = (2, 3, 4, 8)
-METRICS = ("sw2", "support_w1_sigma", "excess_outside_2sigma", "mode_mass_tv")
 SPLITS = ("selection", "audit")
-SUPPORT_ALLOWANCE = 0.25
-SW2_SPREAD_ALLOWANCE = 0.025
 
 
 def write_arrays(path, **arrays):
@@ -105,22 +99,12 @@ def cloud_metrics(samples, target, regime):
     return result
 
 
-def discovered_settings(root, includes):
-    paths = sorted((root / "methods").glob("*"))
-    eligible = [p.name for p in paths if p.is_dir() and any(fnmatch.fnmatchcase(p.name, g) for g in includes)]
-    if not eligible:
-        raise ValueError(f"No method settings under {root / 'methods'} match {includes}.")
-    return eligible
-
-
-def read_setting(root, regime, setting, split, target, allow_partial=False):
+def setting_metrics(root, regime, setting, split, target):
     filename = root / "methods" / setting / regime["name"]
     metric_rows, descriptions = [], []
     for seed in regime["training_seeds"]:
         path = filename / f"seed{seed}.npz"
         if not path.is_file() or not path.with_suffix(".json").is_file():
-            if allow_partial:
-                return None
             raise FileNotFoundError(f"Missing generated cloud or metadata for {path}.")
         description = read_config(path.with_suffix(".json"))
         if "starts_sha256" in description and description["starts_sha256"] != target["starts_sha256"]:
@@ -137,52 +121,7 @@ def read_setting(root, regime, setting, split, target, allow_partial=False):
         if any(description.get(k) != first.get(k) for k in
                ("method", "nfe", "teacher_group", "sample_calls", "macs_per_sample", "timing_batch_size")):
             raise ValueError(f"Inconsistent cost or method metadata across seeds for {filename}.")
-    costs = {k: first[k] for k in ("nfe", "teacher_group", "sample_calls", "macs_per_sample",
-                                  "timing_batch_size") if k in first}
-    for key in ("fit_seconds", "sample_ms_per_batch"):
-        values = [row.get(key) for row in descriptions]
-        if all(isinstance(value, (int, float)) and math.isfinite(value) and value >= 0 for value in values):
-            costs[key] = {"mean": float(np.mean(values)), "per_seed": values}
-    details = {key: first[key] for key in ("objective", "variant", "base", "strength", "solver")
-               if key in first}
-    return {"method": first["method"], "costs": costs, "details": details,
-            "metrics": {key: np.stack([row[key] for row in metric_rows]) for key in metric_rows[0]}}
-
-
-def is_reference(setting, record):
-    return record["method"] == "baseline" and "rk4" in setting.lower() and record["costs"]["nfe"] >= 512
-
-
-def joint_values(records, limits):
-    return {key: records[key] / limits[key] for key in ("sw2", "support_w1_sigma")}
-
-
-def passes(metrics, limits):
-    ratios = joint_values(metrics, limits)
-    return (ratios["sw2"] <= 1) & (ratios["support_w1_sigma"] <= 1)
-
-
-def select_choices(settings, limits):
-    by_family = {}
-    for name, record in settings.items():
-        if is_reference(name, record):
-            continue
-        metrics = {key: float(matrix.mean()) for key, matrix in record["metrics"].items()}
-        ratios = joint_values(metrics, limits)
-        score = max(ratios.values())
-        by_family.setdefault(record["method"], []).append((name, record["costs"]["nfe"], score))
-    result = {}
-    for family, options in sorted(by_family.items()):
-        acceptable = [option for option in options if option[2] <= 1]
-        result[family] = {
-            "lowest_calls_passing_both": min(acceptable, key=lambda o: (o[1], o[2], o[0]), default=(None,))[0],
-            "best_under_call_budget": {
-                str(budget): min((o for o in options if o[1] <= budget),
-                                 key=lambda o: (o[2], o[1], o[0]), default=(None,))[0]
-                for budget in CALL_BUDGETS
-            },
-        }
-    return result
+    return {key: np.stack([row[key] for row in metric_rows]) for key in metric_rows[0]}
 
 
 def select_regimes(index, requested, eligible=None):
@@ -197,59 +136,6 @@ def select_regimes(index, requested, eligible=None):
         raise ValueError(f"Unprepared or unselected regimes: {', '.join(sorted(unavailable))}.")
     wanted = set(requested)
     return [record for name, record in records.items() if name in wanted]
-
-
-def select(root, includes, allow_partial, sw2_allowance, support_allowance, model_seeds=None,
-           only_regimes=None):
-    if sw2_allowance <= 0 or support_allowance <= 0:
-        raise ValueError("Both allowances must be positive.")
-    index = read_config(root / "index.json")
-    settings = discovered_settings(root, includes)
-    regimes = {}
-    for regime in select_regimes(index, only_regimes):
-        if model_seeds:
-            if not set(model_seeds).issubset(regime["training_seeds"]):
-                raise ValueError("An explicit seed subset must appear in the prepared index.")
-            regime = dict(regime, training_seeds=model_seeds)
-        name = regime["name"]
-        target = targets_for(root, regime, "selection")
-        records = {s: r for s in settings
-                   if (r := read_setting(root, regime, s, "selection", target, allow_partial)) is not None}
-        references = [s for s, r in records.items() if is_reference(s, r)]
-        if not references:
-            raise ValueError(f"Missing high-NFE baseline RK4 reference in {name}.")
-        anchor = min(references, key=lambda s: float(records[s]["metrics"]["sw2"].mean()))
-        spread = float(target["spread"].mean())
-        reference = {key: float(values.mean()) for key, values in records[anchor]["metrics"].items()}
-        limits = {
-            "sw2": reference["sw2"] + sw2_allowance * spread,
-            "support_w1_sigma": reference["support_w1_sigma"] + support_allowance,
-        }
-        baseline_groups = {str(r["costs"]["teacher_group"]) for r in records.values()
-                           if r["method"] == "baseline" and "teacher_group" in r["costs"]}
-        regimes[name] = {
-            "selection_reference": anchor,
-            "selection_reference_metrics": reference,
-            "selection_target_spread": spread,
-            "limits": limits,
-            "choices": select_choices(records, limits),
-            "baseline_by_teacher_group": {
-                group: select_choices({
-                    s: r for s, r in records.items()
-                    if r["method"] == "baseline" and str(r["costs"].get("teacher_group")) == group
-                }, limits).get("baseline", {}) for group in sorted(baseline_groups)
-            },
-            "candidates": {s: {
-                "method": r["method"],
-                "costs": r["costs"],
-                "details": r["details"],
-                "selection_means": {key: float(matrix.mean()) for key, matrix in r["metrics"].items()},
-            } for s, r in records.items()},
-        }
-        print(f"Selected frozen choices for {name} among {len(records)} settings.", flush=True)
-    return {"index": index, "model_seed_subset": model_seeds, "call_budgets": CALL_BUDGETS,
-            "sw2_spread_allowance": sw2_allowance,
-            "support_allowance_sigma": support_allowance, "regimes": regimes}
 
 
 def bootstrap_weights(seeds, clouds, draws, rng):
@@ -270,64 +156,6 @@ def summarize(values, weights):
     return {"mean": float(values.mean()), "ci95": np.quantile(samples, [0.025, 0.975]).tolist()}
 
 
-def setting_report(record, limits, weights):
-    matrices = record["metrics"]
-    stats = {key: summarize(matrix, weights) for key, matrix in matrices.items()}
-    event = passes(matrices, limits)
-    return {"method": record["method"], "costs": record["costs"], "details": record["details"],
-            "metrics": stats,
-            "joint_pass_rate": summarize(event, weights),
-            "paired_pass_count": int(event.sum()), "paired_total": int(event.size),
-            "means_meet_both": bool(all(stats[key]["mean"] <= cap for key, cap in limits.items())),
-            "per_seed_and_cloud": {k: matrix.tolist() for k, matrix in matrices.items()}}
-
-
-def conditional_differences(differences, mask, weights):
-    if not mask.any():
-        return None
-    counts = resampled(mask, weights)
-    nonempty = counts > 0
-    report = {}
-    for key, value in differences.items():
-        draws = resampled(value * mask, weights)[nonempty] / counts[nonempty]
-        interval = np.quantile(draws, [0.025, 0.975]).tolist() if len(draws) else None
-        report[key] = {"mean": float(value[mask].mean()), "ci95": interval}
-    return {"deltas": report, "empty_resample_fraction": float(1 - np.mean(nonempty))}
-
-
-def paired_compare(candidate, baseline, limits, weights):
-    matrices, reference = candidate["metrics"], baseline["metrics"]
-    candidate_pass = passes(matrices, limits)
-    baseline_pass = passes(reference, limits)
-    outcomes = {
-        "both_pass": candidate_pass & baseline_pass,
-        "only_candidate_passes": candidate_pass & ~baseline_pass,
-        "only_baseline_passes": ~candidate_pass & baseline_pass,
-        "both_fail": ~candidate_pass & ~baseline_pass,
-    }
-    deltas = {key: matrices[key] - reference[key] for key in matrices if key in reference}
-    candidate_cost, baseline_cost = candidate["costs"], baseline["costs"]
-    direct_costs = {key: {"candidate": candidate_cost[key], "baseline": baseline_cost[key]}
-                    for key in ("nfe", "macs_per_sample") if key in candidate_cost and key in baseline_cost}
-    for key in ("fit_seconds", "sample_ms_per_batch"):
-        if key in candidate_cost and key in baseline_cost:
-            batch = candidate_cost.get("timing_batch_size")
-            if key == "sample_ms_per_batch" and (batch is None or batch != baseline_cost.get("timing_batch_size")):
-                continue
-            direct_costs[key] = {name: value[key]["mean"] for name, value in
-                                 (("candidate", candidate_cost), ("baseline", baseline_cost))}
-    return {
-        "candidate_minus_baseline": {key: summarize(values, weights) for key, values in deltas.items()},
-        "joint_pass_rate_difference": summarize(candidate_pass.astype(float) - baseline_pass, weights),
-        "paired_outcomes": {name: int(mask.sum()) for name, mask in outcomes.items()},
-        "deltas_conditioned_on_outcome": {
-            name: conditional_differences({k: deltas[k] for k in limits}, mask, weights)
-            for name, mask in outcomes.items()
-        },
-        "costs": direct_costs,
-    }
-
-
 def confirm_index(selection_index, new_index):
     if selection_index["seed"] == new_index["seed"]:
         raise ValueError("Confirmation data must use a different master draw seed.")
@@ -343,77 +171,6 @@ def confirm_index(selection_index, new_index):
             raise ValueError(f"Confirmation needs fresh training seeds for {new['name']}.")
 
 
-def audit(root, selection, draws, seed, confirm=False, only_regimes=None):
-    data_index = read_config(root / "index.json")
-    if confirm:
-        confirm_index(selection["index"], data_index)
-    elif selection["index"] != data_index:
-        raise ValueError("Frozen selection does not match the evaluation dataset index.")
-    rng = np.random.default_rng(seed)
-    reports = {}
-    for regime in select_regimes(data_index, only_regimes, eligible=selection["regimes"]):
-        if not confirm and selection.get("model_seed_subset"):
-            regime = dict(regime, training_seeds=selection["model_seed_subset"])
-        name = regime["name"]
-        frozen = selection["regimes"][name]
-        targets = targets_for(root, regime, "audit")
-        limits = frozen["limits"]
-        flat = {
-            family: {"joint": choices["lowest_calls_passing_both"], **choices["best_under_call_budget"]}
-            for family, choices in frozen["choices"].items()
-        }
-        same_group = {
-            group: {"joint": choices["lowest_calls_passing_both"], **choices["best_under_call_budget"]}
-            for group, choices in frozen["baseline_by_teacher_group"].items() if choices
-        }
-        chosen = {key for picks in flat.values() for key in picks.values() if key}
-        used_groups = {
-            str(frozen["candidates"][setting]["costs"].get("teacher_group")) for setting in chosen
-        }
-        chosen.update(s for group in used_groups for s in same_group.get(group, {}).values() if s)
-        chosen.add(frozen["selection_reference"])
-        weights = bootstrap_weights(len(regime["training_seeds"]), len(targets["targets"]), draws, rng)
-        records = {s: read_setting(root, regime, s, "audit", targets) for s in sorted(chosen)}
-        for s, record in records.items():
-            prepared = frozen["candidates"][s]
-            cost_key_change = any(record["costs"].get(key) != prepared["costs"].get(key) for key in
-                                  ("nfe", "teacher_group", "sample_calls", "macs_per_sample"))
-            if cost_key_change or any(record[key] != prepared[key] for key in ("method", "details")):
-                raise ValueError(f"Changed method or costs between selection and audit for {name}/{s}.")
-            if not confirm and record["costs"] != prepared["costs"]:
-                raise ValueError(f"Changed fit or latency metadata between selection and audit for {name}/{s}.")
-        comparisons = {}
-        original = flat.get("baseline", {})
-        for family, picks in flat.items():
-            if family == "baseline":
-                continue
-            comparisons[family] = {}
-            for policy, candidate in picks.items():
-                baseline = original.get(policy)
-                comparisons[family][policy] = {"candidate": candidate, "baseline": baseline,
-                                                "paired_comparison": None}
-                if candidate and baseline:
-                    comparisons[family][policy]["paired_comparison"] = paired_compare(
-                        records[candidate], records[baseline], limits, weights)
-                if candidate:
-                    group = str(records[candidate]["costs"].get("teacher_group"))
-                    matching = same_group.get(group, {}).get(policy)
-                    if matching and matching != baseline:
-                        comparisons[family][policy]["same_teacher_baseline"] = matching
-                        comparisons[family][policy]["paired_comparison_same_teacher_group"] = paired_compare(
-                            records[candidate], records[matching], limits, weights)
-        reports[name] = {
-            "limits": limits,
-            "chosen_settings": flat,
-            "reference_setting": frozen["selection_reference"],
-            "setting_reports": {s: setting_report(record, limits, weights) for s, record in records.items()},
-            "comparisons": comparisons,
-        }
-        print(f"Audited {len(records)} frozen settings for {name}.", flush=True)
-    return {"protocol": selection, "audit_data_index": data_index, "confirmation": confirm,
-            "bootstrap_draws": draws, "bootstrap_seed": seed, "regimes": reports}
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -423,46 +180,13 @@ def main():
     prepare_cmd.add_argument("--selection-clouds", type=int, default=3)
     prepare_cmd.add_argument("--audit-clouds", type=int, default=12)
     prepare_cmd.add_argument("--points", type=int, default=2048)
-    select_cmd = commands.add_parser("select", help="Freeze the choices using the selection clouds only.")
-    audit_cmd = commands.add_parser("audit", help="Audit already-frozen choices on the separate clouds.")
-    audit_cmd.add_argument("--confirm", action="store_true",
-                           help="Apply another root's frozen selections to independently drawn audit clouds.")
-    full_cmd = commands.add_parser("analyze", help="Freeze choices, then audit them.")
-    for child in (prepare_cmd, select_cmd, audit_cmd, full_cmd):
-        child.add_argument("--root", type=Path, default=DEFAULT_ROOT)
-    for child in (prepare_cmd, select_cmd, full_cmd):
-        child.add_argument("--model-seeds", type=int, nargs="+")
-    for child in (select_cmd, full_cmd):
-        child.add_argument("--include", nargs="+", default=["*"])
-        child.add_argument("--allow-partial", action="store_true")
-        child.add_argument("--sw2-spread-allowance", type=float, default=SW2_SPREAD_ALLOWANCE)
-        child.add_argument("--support-allowance", type=float, default=SUPPORT_ALLOWANCE)
-    for child in (select_cmd, audit_cmd, full_cmd):
-        child.add_argument("--selection", type=Path)
-        child.add_argument("--regimes", nargs="+",
-                           help="Restrict the comparison to named regimes in the prepared index or frozen selection.")
-    for child in (audit_cmd, full_cmd):
-        child.add_argument("--summary", type=Path)
-        child.add_argument("--bootstrap-draws", type=int, default=5000)
-        child.add_argument("--bootstrap-seed", type=int, default=30981)
+    prepare_cmd.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    prepare_cmd.add_argument("--model-seeds", type=int, nargs="+")
     args = parser.parse_args()
-    if getattr(args, "model_seeds", None) and (len(set(args.model_seeds)) != len(args.model_seeds)
-                                               or len(args.model_seeds) < 2):
+    if args.model_seeds and (len(set(args.model_seeds)) != len(args.model_seeds) or len(args.model_seeds) < 2):
         parser.error("--model-seeds requires at least two distinct seeds")
-    root = args.root
-    if args.command == "prepare":
-        prepare(root, args.manifest, args.seed, args.points, (args.selection_clouds, args.audit_clouds),
-                args.model_seeds)
-        return
-    frozen = args.selection or root / "selection.json"
-    if args.command in {"select", "analyze"}:
-        choices = select(root, args.include, args.allow_partial, args.sw2_spread_allowance,
-                         args.support_allowance, args.model_seeds, args.regimes)
-        write_json(frozen, choices)
-    if args.command in {"audit", "analyze"}:
-        result = audit(root, read_config(frozen), args.bootstrap_draws, args.bootstrap_seed,
-                       getattr(args, "confirm", False), args.regimes)
-        write_json(args.summary or root / "summary.json", result)
+    prepare(args.root, args.manifest, args.seed, args.points, (args.selection_clouds, args.audit_clouds),
+            args.model_seeds)
 
 
 if __name__ == "__main__":

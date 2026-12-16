@@ -8,7 +8,7 @@ Why do two half steps make the moons thicker than one full step? With the same n
 
 ## CPU quick start
 
-Use Python 3.11 or newer. From the repository root:
+Run these commands from the repository root with Python 3.11 or newer. Both checkpoint archives are included. The quick start and all four figures run on CPU.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -20,7 +20,7 @@ python -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.load(ope
 python check_report_cpu.py "$inputs"
 ```
 
-The command above checks one training seed on one set of test points. Add `--full` to recompute the two-call and RK4 projection and width scores on all 99 thin-moon checkpoints and all 16 sets of test points. Add `--arm midpoint_projection` to isolate one full arm. The comparison allows for rounding differences between CPU and GPU. [Additional CPU replays and training instructions](REPLAY.md)
+The last command checks five models for one seed on one test set. Add `--full` to recompute the two-call and RK4 projection and width scores on all 99 thin-moon checkpoints and all 16 sets of test points. Use `--full --arm midpoint_projection` to check only that arm across all seeds. The comparison allows for rounding differences between CPU and GPU. [Additional CPU replays and training instructions](REPLAY.md)
 
 ## One command per figure
 
@@ -33,6 +33,10 @@ The command above checks one training seed on one set of test points. Add `--ful
 
 Figure 1 runs the first archived midpoint model on CPU and prints each panel’s median distance to the nearest arc. All four commands write PDFs under `paper/figures/`.
 
-Build the PDF with `cd paper && tectonic overnight_report.tex`. The submitted build used Tectonic 0.17.0 and Times New Roman, with `SOURCE_DATE_EPOCH=1796237400`.
+## Build the report
 
-Additional experiments are in the [research archive](https://github.com/starioKim/snu-430758-flow-matching/tree/research-archive).
+The submitted PDF uses Tectonic 0.17.0 and Times New Roman. Install the font before regenerating the figures for an exact match. Otherwise Matplotlib uses a serif fallback.
+
+```bash
+(cd paper && SOURCE_DATE_EPOCH=1796237400 tectonic overnight_report.tex)
+```

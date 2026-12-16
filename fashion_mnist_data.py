@@ -1,9 +1,7 @@
-"""Cache the official Fashion-MNIST files and decode one split at a time."""
+"""Verify Fashion-MNIST files and fit the frozen training-only PCA and radius profiles."""
 
-import argparse
 import gzip
 import hashlib
-import json
 import struct
 import tempfile
 from http.client import HTTPException
@@ -11,15 +9,21 @@ from pathlib import Path
 from urllib.request import urlopen
 
 import numpy as np
+import torch
 
+from flow import ROOT
 
-SOURCE_URL = "https://github.com/zalandoresearch/fashion-mnist/blob/master/README.md#get-the-data"
-KERAS_MANIFEST_URL = "https://github.com/keras-team/keras/blob/master/keras/src/datasets/fashion_mnist.py"
+SOURCE = ROOT / "results/overnight/fashion/midpoint_mass.json"
+SPLIT = "fashion_confirm_cpu_global/split_indices.npz"
+DATASET = "datasets/fashion_mnist"
+DIMENSIONS = 32
+CALIBRATION_COUNT = 2048
+CALIBRATION_SEED = 2828721
+
 MIRRORS = (
     "https://storage.googleapis.com/tensorflow/tf-keras-datasets/",
     "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/",
 )
-DEFAULT_CACHE = Path(__file__).resolve().parent / "reproduction/overnight/datasets/fashion_mnist"
 
 # The first digest is published by Zalando; the second is pinned by Keras.
 COMPRESSED_HASHES = {
@@ -86,26 +90,6 @@ def prepare(cache_dir):
         path = cache / name
         if not path.is_file() or checksums(path) != expected:
             fetch(path, expected)
-    receipt = {
-        "dataset": "Fashion-MNIST",
-        "dataset_sha256": DATASET_SHA256,
-        "dataset_sha256_rule": "SHA-256 of ASCII lines '<sha256>  <filename>\\n' in filename order.",
-        "source_url": SOURCE_URL,
-        "sha256_manifest_url": KERAS_MANIFEST_URL,
-        "distribution_bases": MIRRORS,
-        "files": {name: {"md5": hashes[0], "sha256": hashes[1]} for name, hashes in COMPRESSED_HASHES.items()},
-        "split_shapes": {"train": [60000, 28, 28], "test": [10000, 28, 28]},
-    }
-    temporary = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=cache, prefix="receipt.",
-                                            suffix=".tmp", delete=False)
-    path = Path(temporary.name)
-    try:
-        with temporary:
-            json.dump(receipt, temporary, indent=2)
-            temporary.write("\n")
-        path.replace(cache / "receipt.json")
-    finally:
-        path.unlink(missing_ok=True)
     return DATASET_SHA256
 
 
@@ -132,19 +116,82 @@ def load_split(cache_dir, prefix, count):
     return images, labels
 
 
-def load_training(cache_dir):
-    """Decode the official training split only."""
-    return load_split(cache_dir, "train", 60000)
+def array_digest(array):
+    return hashlib.sha256(array.tobytes()).hexdigest()
 
 
-def load_test(cache_dir):
-    """Decode the official test split after the caller has locked its policy."""
-    return load_split(cache_dir, "t10k", 10000)
+def flatten(images):
+    return images.reshape(-1, 28 * 28).astype(np.float32) / 255
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
-    args = parser.parse_args()
-    digest = prepare(args.cache)
-    print(f"Verified Fashion-MNIST cache {args.cache} ({digest}).")
+def calibration_indices(indices, labels):
+    """Draw a class-stratified calibration set using largest-remainder allocation."""
+    rng = np.random.default_rng(CALIBRATION_SEED)
+    by_class = [indices[labels[indices] == label] for label in range(10)]
+    desired = CALIBRATION_COUNT * np.array([len(bucket) for bucket in by_class]) / len(indices)
+    take = np.floor(desired).astype(int)
+    remainder = CALIBRATION_COUNT - take.sum()
+    take[np.argsort(-(desired - take), kind="stable")[:remainder]] += 1
+    selected = np.concatenate([rng.choice(bucket, size=size, replace=False)
+                               for bucket, size in zip(by_class, take, strict=True)])
+    return rng.permutation(selected)
+
+
+class RadiusProfile:
+    def __init__(self, anchors):
+        self.anchors = torch.from_numpy(np.ascontiguousarray(anchors))
+        self.anchor_squared = self.anchors.square().sum(dim=1)
+
+    def radii(self, points):
+        with torch.no_grad():
+            distance_squared = points.square().sum(dim=1, keepdim=True) + self.anchor_squared
+            distance_squared.addmm_(points, self.anchors.T, alpha=-2)
+            nearest = distance_squared.argmin(dim=1)
+        return torch.linalg.vector_norm(points - self.anchors[nearest], dim=1)
+
+    def batched_radii(self, features):
+        points = torch.from_numpy(np.ascontiguousarray(features))
+        with torch.no_grad():
+            return torch.cat([self.radii(batch) for batch in points.split(512)]).numpy()
+
+
+def prepare_training(root, protocol):
+    """Verify all split IDs, then fit PCA without using anchors or calibration/selection rows."""
+    from sklearn.decomposition import PCA
+
+    if prepare(root / DATASET) != protocol["dataset_sha256"]:
+        raise ValueError("Unexpected Fashion-MNIST source files.")
+    pixels, labels = load_split(root / DATASET, "train", 60000)
+    with np.load(root / SPLIT, allow_pickle=False) as archive:
+        original_train, selection, anchors = (archive[key] for key in ("train", "selection", "anchors"))
+    without_anchors = original_train[~np.isin(original_train, anchors)]
+    calibration = calibration_indices(without_anchors, labels)
+    fit_rows = without_anchors[~np.isin(without_anchors, calibration)]
+    sets = {"fit": fit_rows, "anchors": anchors, "calibration": calibration, "selection": selection}
+    expected = protocol["preprocessing"]
+    for name, rows in sets.items():
+        if array_digest(rows) != expected["split_indices"][name]["sha256"]:
+            raise ValueError(f"Unexpected training split for {name}.")
+    if not np.array_equal(np.sort(np.concatenate(list(sets.values()))), np.arange(60000)):
+        raise ValueError("Fitting, anchors, calibration and selection must partition the training rows.")
+
+    pca = PCA(n_components=DIMENSIONS, svd_solver="randomized", random_state=610714)
+    train_pixels = flatten(pixels[fit_rows])
+    pca.fit(train_pixels)
+    latent = pca.transform(train_pixels)
+    scale = float(np.sqrt(np.mean(latent**2)))
+    train = np.ascontiguousarray(latent / scale)
+    profile = RadiusProfile(pca.transform(flatten(pixels[anchors])) / scale)
+    calibration_radii = profile.batched_radii(pca.transform(flatten(pixels[calibration])) / scale)
+    radius_scale = float(np.sqrt(np.mean(calibration_radii**2)))
+    coordinate_variance = float(np.mean((train - train.mean(axis=0))**2))
+    if not np.isfinite([scale, radius_scale, coordinate_variance]).all() or min(scale, radius_scale, coordinate_variance) <= 0:
+        raise ValueError("Expected finite positive PCA and radius scales.")
+    train_radii = profile.batched_radii(train)
+    arrays = {"pca_components": pca.components_, "pca_mean": pca.mean_, "training_radius_pool": train_radii}
+    for name, array in arrays.items():
+        if array_digest(array) != expected[f"{name}_sha256"]:
+            raise ValueError(f"Prepared training data differ in {name}.")
+    pack = {"train": train, "radii": train_radii, "anchors": profile.anchors.numpy(),
+            "variance": coordinate_variance, "radius_scale": radius_scale}
+    return pca, scale, pack

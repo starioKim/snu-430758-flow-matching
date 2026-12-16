@@ -2,49 +2,55 @@
 
 import argparse
 import hashlib
+import math
 from pathlib import Path
 from time import perf_counter
-from types import SimpleNamespace
 
 import numpy as np
 import torch
+from torch import nn
+from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
-import digit_transfer as digits
-import mnist_radius_repair as repair
-import mnist_transfer as official
+from fashion_mnist_data import SOURCE, RadiusProfile, prepare_training
 from flow import assignment, read_config, write_json
 from joint_rollout import projected_error, rollout
 from synthetic_endpoint_bridge import file_digest
-from course_fashion_solver_check import SOURCE
 
-ARMS = ("euler_projection", "euler_radius", "velocity")
+MIDPOINT_ARMS = ("global", "radius_only")
+CONTROLS = ("euler_projection", "euler_radius", "velocity")
+FIT_GENERATION_SEED = 763931
+GROUP = 16
 
 
-def prepare(root, output, receipt):
-    args = SimpleNamespace(dataset=root / "datasets/fashion_mnist",
-                           split_reference=root / "fashion_confirm_cpu_global")
-    checksum, _, _ = official.acquire_official(args.dataset, "fashion")
-    expected = receipt["protocol"]
-    if checksum != expected["dataset_sha256"]:
-        raise ValueError("Unexpected Fashion-MNIST source files.")
-    _, _, train, radii, profile, prep, *_ = repair.prepare_training(args, dataset_kind="fashion")
-    for key in ("pca_components_sha256", "pca_mean_sha256", "training_radius_pool_sha256"):
-        if prep[key] != expected["preprocessing"][key]:
-            raise ValueError(f"Prepared training data differ in {key}.")
-    np.savez_compressed(output, train=train, radii=radii, anchors=profile.anchors.numpy(),
-                        variance=prep["pca_fit_coordinate_variance"],
-                        radius_scale=prep["radius_calibration_rms"])
+class FashionVelocity(nn.Module):
+    """Time-conditioned velocity field in PCA coordinates."""
+
+    def __init__(self, dims, width, depth):
+        super().__init__()
+        inputs = dims + 1
+        layers = []
+        for _ in range(depth):
+            layers.extend((nn.Linear(inputs, width), nn.SiLU()))
+            inputs = width
+        self.network = nn.Sequential(*layers, nn.Linear(inputs, dims))
+
+    def forward(self, points, times):
+        return self.network(torch.cat((points, times), dim=1))
+
+    def at(self, time, points):
+        return self(points, points.new_full((len(points), 1), time))
 
 
 def fit(pack, radius_weight, solver, settings, updates, seed):
     torch.manual_seed(seed)
-    rng = digits.rng_for(seed, 0, repair.FIT_GENERATION_SEED)
-    projection_rng = digits.rng_for(seed, 5, repair.FIT_GENERATION_SEED)
+    rng = np.random.default_rng([FIT_GENERATION_SEED, seed, 0])
+    projection_rng = np.random.default_rng([FIT_GENERATION_SEED, seed, 5])
     train = pack["train"]
     width = train.shape[1]
-    model = digits.DigitVelocity(width, settings["width"], settings["depth"])
-    optimizer, ema = digits.optimizer_and_ema(model, torch.device("cpu"))
-    profile = repair.RadiusProfile(pack["anchors"])
+    model = FashionVelocity(width, settings["width"], settings["depth"])
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.002, fused=False)
+    ema = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(0.99))
+    profile = RadiusProfile(pack["anchors"])
     variance, radius_scale = float(pack["variance"]), float(pack["radius_scale"])
     pairing = hashlib.sha256()
     warmup_state = None
@@ -57,7 +63,7 @@ def fit(pack, radius_weight, solver, settings, updates, seed):
         data = train[rows]
         target = data + settings["jitter"] * rng.standard_normal(shape, dtype=np.float32)
         times = rng.random((settings["batch"], 1), dtype=np.float32)
-        matches = assignment(source, target, repair.GROUP)
+        matches = assignment(source, target, GROUP)
         pairing.update(rows.astype("<i8", copy=False).tobytes())
         pairing.update(matches.astype("<i8", copy=False).tobytes())
         displacement = target[matches] - source
@@ -81,9 +87,19 @@ def fit(pack, radius_weight, solver, settings, updates, seed):
             if radius_weight:
                 target_radii = torch.from_numpy(pack["radii"][rows[:count]])
                 radius_error = (profile.radii(generated).sort().values - target_radii.sort().values).abs().mean()
-                penalty = penalty + radius_weight * radius_error / radius_scale
+                # Preserve the two original training scripts' float32 operation order.
+                if solver == "midpoint":
+                    penalty = penalty + radius_weight * (radius_error / radius_scale)
+                else:
+                    penalty = penalty + radius_weight * radius_error / radius_scale
             loss = loss + min(1.0, (elapsed + 1) / settings["ramp"]) * penalty
-        digits.update(optimizer, ema, model, loss, iteration, updates)
+
+        fraction = iteration / max(updates - 1, 1)
+        optimizer.param_groups[0]["lr"] = 0.0001 + 0.0019 * (1 + math.cos(math.pi * fraction)) / 2
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        optimizer.step()
+        ema.update_parameters(model)
     return ema.module.eval(), {
         "fit_seconds": perf_counter() - started, "coupling_indices_sha256": pairing.hexdigest(),
         "warmup_parameters_sha256": warmup_state,
@@ -96,12 +112,13 @@ def main():
     parser.add_argument("--prepare-from", type=Path)
     parser.add_argument("--work", type=Path)
     parser.add_argument("--seed", type=int)
-    parser.add_argument("--arm", choices=(*ARMS, "global", "radius_only"))
+    parser.add_argument("--arm", choices=(*MIDPOINT_ARMS, *CONTROLS))
     args = parser.parse_args()
     torch.set_num_threads(1)
     receipt = read_config(SOURCE)
     if args.prepare_from is not None:
-        prepare(args.prepare_from, args.training_pack, receipt)
+        _, _, pack = prepare_training(args.prepare_from, receipt["protocol"])
+        np.savez_compressed(args.training_pack, **pack)
         return
     if args.work is None or args.arm is None or args.seed not in receipt["protocol"]["audit_seeds"]:
         parser.error("Fit requires --work, --arm and an archived audit seed.")
@@ -124,7 +141,10 @@ def main():
     for key in ("coupling_indices_sha256", "warmup_parameters_sha256"):
         if stats[key] != archived[key]:
             raise ValueError(f"Paired training differs in {key}.")
-    digits.atomic_torch_save(path, field.state_dict())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp.pt")
+    torch.save(field.state_dict(), temporary)
+    temporary.replace(path)
     write_json(meta, {**stats, "identity": identity, "checkpoint": str(path.relative_to(args.work)),
                       "checkpoint_sha256": file_digest(path)})
     print(args.arm, args.seed, round(stats["fit_seconds"], 2), flush=True)

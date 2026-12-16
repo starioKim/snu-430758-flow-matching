@@ -52,7 +52,6 @@ def frozen_plan(factorial_work, config):
         "objective": OBJECTIVE, "objective_name": "velocity", "standard_updates": STANDARD,
         "fit_seed_shards": [list(shard) for shard in SEED_SHARDS], "audit": original["audit"],
         "factorial_receipt_sha256": file_digest(FACTORIAL_RECEIPT), "audit_sha256": receipt["audit_sha256"],
-        "factorial_work": str(factorial_work.resolve()),
         "archived_width_only_seconds": {name: receipt["mean_fit_seconds"][name]
                                         for name in ("euler_width", "midpoint_width")},
         "target_seconds": TARGET_SECONDS, "absolute_relative_match_tolerance": TIME_TOLERANCE,

@@ -6,7 +6,6 @@
 | §2 and Fig. 2, Lecture 11 costs, stroke matches, counts, and 500-draw ensemble | [Recipe and independent draws](results/overnight/lecture_count_seed/README.md), [regenerated points and strokes](results/overnight/lecture_count_seed/regenerated_recipe.json), [grid enumeration](results/overnight/lecture_count_seed/grid_bounds.json), [ensemble settings and results](results/overnight/lecture_count_seed/independent_ensemble.json). Matrices and starts are in the same directory. |
 | §3 and Table 1, 20-seed OT comparison | [Model settings](regimes_config.json), [seed and audit protocol with paired scores](results/overnight/fresh20/coupling.json) under `confirmation`, [path RMS](results/overnight/course_trajectory_audit.json), and [real-cloud references, adjusted intervals, and four-seed ring subsets](results/overnight/course_report_checks.json). |
 | Fig. 3, ring-width scores by seed | [Per-seed paired widths, medians, and four-seed subsets](results/overnight/course_report_checks.json). |
-| Supplemental CPU-matched OT timing | [Moons](results/overnight/course_cost_moons_002.json) and [ring](results/overnight/course_cost_ring8_002.json) contain the timing seeds, fit budgets, paired fit and cloud seeds, and per-cell scores. |
 | §3, four-call Euler to midpoint change | [Fixed-solver results](results/overnight/fresh20/fixed_solver.json) contain midpoint minus Euler under `regimes.moons_002.sw2.right_minus_left`. Multiply by −1 and reverse interval endpoints to express the .0044 [.0019, .0068] reduction. |
 | §4 and Fig. 4, train/evaluation interaction and RK4 convergence | [Training protocol](results/overnight/moon_rollout_factorial.json), [fine solver, same-start RMS, and quantile decomposition](results/overnight/moon_flow_reference.json), [weight blend](results/overnight/moon_solver_weights.json), and [conditional width](results/overnight/moon_local_width.json). The reference uses 256 RK4 steps, or 1,024 velocity calls. The two-call and four-call midpoint samples use one and two steps, respectively. |
 | §5 and Table 2, loss ablation, projection error, width, and angular mass | [Projection-only controls](results/overnight/moon_projection_control.json), [velocity controls](results/overnight/moon_flow_reference_velocity.json), [fine reference](results/overnight/moon_flow_reference.json), [angular sensitivity](results/overnight/moon_angular_resolution.json), and [coverage controls](results/overnight/moon_rollout_factorial.json). The optional coverage loss compares branch probability and cumulative position along curves fit on training samples. The .10 width margin and .003 four-bin gain come from the [earlier validation rule](results/overnight/moon_midpoint_secondary.json). |
@@ -16,43 +15,48 @@ The two metrics for each of the two synthetic targets form the four-comparison f
 
 At equal updates, both coverage-penalized arms clear the original four-bin thresholds. At matched time, Euler and midpoint pay width costs of .159 [.140, .177] and .127 [.106, .147]. Their four-bin TV improvements are .0045 [.0009, .0083] and .0041 [.0015, .0071]. Both width costs exceed .10 and both angular lower bounds fall short of .003. With eight angular bins, the equal-update Euler angular lower bound falls to .0026. [Coverage controls](results/overnight/moon_rollout_factorial.json) · [Bin sensitivity](results/overnight/moon_angular_resolution.json)
 
-## CPU evidence and report figures
+## Recompute the numerical results on CPU
 
-Run the [quick start](README.md#cpu-quick-start) first. The following commands regenerate the additional evidence files:
+The tested environment used Python 3.11.14, PyTorch 2.10.0, NumPy 2.1.3, SciPy 1.17.1, scikit-learn 1.8.0, Matplotlib 3.10.8 and threadpoolctl 3.6.0.
+
+Run the [quick start](README.md#cpu-quick-start) first. Keep the same Bash session to reuse `inputs`. The commands below regenerate the lecture example, the 500-draw ensemble, the report statistics and the Fashion-MNIST comparison.
 
 ```bash
-python lecture_recipe_reconstruction.py
-python course_report_checks.py --out /tmp/course_report_checks.json
+python lecture_recipe_reconstruction.py --output "$inputs/lecture"
+python course_report_checks.py --out "$inputs/course_report_checks.json"
 fashion=$(mktemp -d)
 tar -xzf results/overnight/course_fashion_inputs.tar.gz -C "$fashion"
 python course_fashion_solver_check.py --crossed --work "$fashion" --pack "$fashion/evaluation.npz" --out "$fashion/scores.json"
 ```
 
+The lecture code starts from the bundled coordinates. [Extracting them from the original slide](results/overnight/lecture_figure/README.md) is optional.
+
 The Fashion pack contains the shared latent starts, training anchors, and held-out projected quantiles/radii. The solver audit verifies each checkpoint hash and checks the coarse scores against the prior evaluation before reporting fine scores.
 
-## Refit and complete replay
+## Refit on CPU
 
-The [20-seed CPU protocol](results/overnight/fresh20/README.md) documents training and evaluation. For timing-matched CPU fits, use the locked update counts:
+### Table 1
 
-```bash
-for regime in moons_002 ring8_002; do
-  python course_cost_control.py --regime "$regime" \
-    --budget-receipt "results/overnight/course_cost_${regime}.json" \
-    --work "reproduction/cpu_time/${regime}" --out "reproduction/cpu_time/${regime}.json"
-done
-```
+The [20-seed training instructions](results/overnight/fresh20/README.md) reproduce the 120 fits, the path statistics and the four-call comparison.
+
+### Thin moons
 
 To refit any submitted thin-moon arm on CPU at its locked update count, use the same extracted inputs as the quick start. This reproduces the training protocol, so the A6000's measured wall time stays in the original results.
 
 ```bash
 python course_moon_cpu_refit.py --arm midpoint_width --seed 18013 \
-  --audit-pack "$inputs/factorial/clouds/audit.npz" --out /tmp/moon_cpu_refit.json
+  --audit-pack "$inputs/factorial/clouds/audit.npz" --out "$inputs/moon_cpu_refit.json"
 ```
 
-Use `--help` for the fit arms and the respective protocols above for the seed lists. To refit Fashion-MNIST, first prepare the training array from the official image files and the bundled split indices. The loader verifies the published dataset checksum. With `fashion` set as above:
+Use `--help` for the fit arms. The [training protocol](results/overnight/moon_rollout_factorial.json) lists the nine seeds under `protocol.fit_seed_shards`.
+
+### Fashion-MNIST
+
+The first two commands use the official images and bundled split indices to rebuild the training and evaluation arrays. The loader checks the dataset hashes. Use the `fashion` directory from the CPU replay above. The five training conditions share the same initial weights and pairings within each seed.
 
 ```bash
 python course_fashion_controls.py --training-pack "$fashion/training.npz" --prepare-from "$fashion"
+python course_fashion_solver_check.py --prepare-from "$fashion" --pack "$fashion/rebuilt_evaluation.npz"
 new_fits=$(mktemp -d)
 for seed in 3331 3343 3347 3359 3361; do
   for arm in velocity euler_projection euler_radius global radius_only; do
@@ -60,11 +64,15 @@ for seed in 3331 3343 3347 3359 3361; do
       --seed "$seed" --arm "$arm"
   done
 done
+python course_fashion_solver_check.py --crossed --work "$new_fits" \
+  --pack "$fashion/rebuilt_evaluation.npz" --out "$new_fits/scores.json"
 ```
 
-The published A6000 replay also covers calibration, endpoint archives and precision diagnostics. It uses the following commands.
+## Recompute the thin-moon results on A6000
 
-The 99 archived moon checkpoints share the same frozen starts, targets, and projections. The CPU verification in the README covers the central two-call and RK4 width and projection scores. The GPU commands below also generate endpoint archives, conditional widths, angular sensitivity, and additional precision diagnostics, and reproduce the original A6000 calibration conditions.
+The following Slurm jobs start from the 99 archived checkpoints. Each group uses the same frozen starts, targets and projections. This replay also computes endpoint archives, conditional widths, angular sensitivity, the weight sweep and precision checks.
+
+The published velocity protocol omits the machine-specific working directory. The metadata hashes refer to this portable copy. Model weights, input arrays, timings and scores are unchanged.
 
 ```bash
 mkdir -p reproduction
@@ -100,4 +108,24 @@ for study in local_width angular_resolution; do
 done
 ```
 
-For refitting on A6000, each fit driver has a `freeze` command and can be run with its matching Slurm file. The [research archive](https://github.com/starioKim/snu-430758-flow-matching/tree/research-archive#moon-rollout-factorial-replay) documents the refit and timing options. The 18 completed GPU allocations contributing to the published thin-moon endpoint experiments total about **1.03 A6000-hours**, including timing fits and integration. This sum covers the runs underlying this report. The lecture reproduction, 20-seed OT fits, matched-CPU controls, and Fashion-MNIST inference were CPU work. [Slurm accounting rows](results/overnight/report_gpu_allocations.psv)
+## Refit the thin-moon models on A6000
+
+Run from the repository root on a shared filesystem with Slurm and an A6000 partition. The fit jobs below use the frozen audit inputs in `moon_replay` from the preceding block. The first group uses the published update counts. The velocity jobs recalibrate the longer runs to the original 27.75-second target, so the resulting counts can vary. For the published counts on CPU, use the [thin-moon refit](#thin-moons).
+
+```bash
+fits=$(mktemp -d "$PWD/reproduction/moon_fits.XXXXXX")
+python course_moon_rollout_factorial.py freeze --work "$fits/factorial"
+sbatch --wait --array=0-2 course_moon_rollout_factorial.slurm "$fits/factorial" \
+  --budget-receipt results/overnight/moon_rollout_factorial.json
+python course_moon_rollout_factorial.py combine --work "$fits/factorial" --out "$fits/factorial/result.json"
+
+python course_moon_reference_velocity.py freeze --work "$fits/velocity" --factorial-work "$moon_replay/factorial"
+sbatch --wait --array=0-2%3 course_moon_reference_velocity.slurm "$fits/velocity"
+python course_moon_reference_velocity.py combine --work "$fits/velocity"
+
+python course_moon_projection_control.py freeze --work "$fits/projection" --audit-pack "$moon_audit"
+sbatch --wait --array=0-2%3 course_moon_projection_control.slurm --work "$fits/projection" --audit-pack "$moon_audit"
+python course_moon_projection_control.py combine --work "$fits/projection" --audit-pack "$moon_audit"
+```
+
+The [18 recorded allocations](results/overnight/report_gpu_allocations.psv) for the reported thin-moon experiments total **1.03 A6000-hours**, including timing and integration. The lecture reproduction, Table 1 and Fashion-MNIST ran on CPU.

@@ -26,7 +26,7 @@
   "audit_sha256": "e3464fa944cffdd6763da3aad703110ac4ef8bdb98e9b7d680e1b48322bba951",
   "reference_receipt_sha256": "18b76f2342e2b40d221c2665bef9438266d4fa0faae86c85a7a53df1a4d25599",
   "factorial_receipt_sha256": "8be6b046ee19196ef5225b035ae241fc364e224d0b6a71f7caa941a228242940",
-  "velocity_receipt_sha256": "f6ee7e7bb43d7f5ca3683fa96d1d1ba04806dd5d36038473eed372a49b88c59c",
+  "velocity_receipt_sha256": "f9c00d7587e5c8317133ee3669e847f3e7a52a380a67883912c48639ed21fc3f",
   "intervals": "Pointwise paired 95% crossed bootstrap over shared fit seeds and real clouds.",
   "bootstrap": {
     "velocity": {

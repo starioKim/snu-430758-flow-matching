@@ -19,7 +19,7 @@
         18119
       ]
     ],
-    "source_receipt_sha256": "b65695f67abdb5f85d70a619e64068bab76a0c7e3407c9cab73d5423f3950343",
+    "source_receipt_sha256": "3432d13a06e795f377fd02745775ac5d521daee1f44089973124c027a1864669",
     "audit_sha256": "e3464fa944cffdd6763da3aad703110ac4ef8bdb98e9b7d680e1b48322bba951",
     "source_code_sha256": {
       "course_moon_flow_reference.py": "bde9eb79aef251809a14cbc10b28a810f3256a407b321931c5b766c4143b799e",
@@ -284,7 +284,6 @@
       },
       "factorial_receipt_sha256": "8be6b046ee19196ef5225b035ae241fc364e224d0b6a71f7caa941a228242940",
       "audit_sha256": "e3464fa944cffdd6763da3aad703110ac4ef8bdb98e9b7d680e1b48322bba951",
-      "factorial_work": "/data/nfs/home/stario/snu/diffusion/project/flow_matching/reproduction/overnight/course_moon_rollout_factorial.BSDwPi",
       "archived_width_only_seconds": {
         "euler_width": 27.860256643797683,
         "midpoint_width": 27.645069429327528
@@ -309,7 +308,7 @@
       "target_rationale": "27.75 seconds approximates the midpoint of the archived standard Euler and midpoint width-only A6000 fit times. The target uses archived fit timing alone.",
       "trainer_sha256": "3d6af7fcba32702c8c1a3e9959131f3093cfdce50907d9b65b24848392f0bd61"
     },
-    "fit_lock_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+    "fit_lock_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
     "fits": {
       "velocity": [
         {
@@ -319,7 +318,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -339,7 +338,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -359,7 +358,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -379,7 +378,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -399,7 +398,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -419,7 +418,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -439,7 +438,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -459,7 +458,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -479,7 +478,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -501,7 +500,7 @@
             "updates": 17300,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -521,7 +520,7 @@
             "updates": 17300,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -541,7 +540,7 @@
             "updates": 17300,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -561,7 +560,7 @@
             "updates": 17400,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -581,7 +580,7 @@
             "updates": 17400,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -601,7 +600,7 @@
             "updates": 17400,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -621,7 +620,7 @@
             "updates": 17400,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -641,7 +640,7 @@
             "updates": 17400,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -661,7 +660,7 @@
             "updates": 17400,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -692,7 +691,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -712,7 +711,7 @@
             "updates": 17200,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -745,7 +744,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -765,7 +764,7 @@
             "updates": 16900,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -798,7 +797,7 @@
             "updates": 6500,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -818,7 +817,7 @@
             "updates": 17300,
             "objective": "velocity",
             "training_solver": null,
-            "protocol_sha256": "f047d491bc9d59c1e73ae9ef50e8ee4273f32ea84f0ff3655a484176b16e24b9",
+            "protocol_sha256": "c7348fbe64608708988c6422854e16f8fce25abc841a6aae2c4b4dc136846036",
             "torch": "2.10.0+cu128",
             "gpu": "NVIDIA RTX A6000",
             "host_threads": 1
@@ -872,7 +871,7 @@
       "midpoint_width": 1.0057648682665261
     }
   },
-  "velocity_reference_sha256": "47b837b2144c7994c7ab542f7db42aa5c90e73770c9dc16d95f8b927b63867c7",
+  "velocity_reference_sha256": "c3d6ce1f9a2f47b396c0e5560ecb2e8dde34c54e57c4a34066a5b0e71994f94c",
   "factorial_reference_sha256": "18b76f2342e2b40d221c2665bef9438266d4fa0faae86c85a7a53df1a4d25599",
   "scores": {
     "velocity": {
@@ -12476,7 +12475,7 @@
     "velocity": [
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "204c5de9debe3287a712410cfed39ece75685eac58a12a2290077f319735a1cf",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12492,7 +12491,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "edb84e2252d94396674231ffc4c5f5cbe4086b7cf62e318b3165c29c598aa3ad",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12508,7 +12507,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "2b3c742a1b8da572389366e100e1e70d9e19c5f6edc0531321e9116c39b59d09",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12524,7 +12523,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "56a5ba6c391fadf7cdd172d3833f801c03c95d8e9b77ab13aea3b18e4715f489",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12540,7 +12539,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "5084935c08bc4251d8a4ab06b9381a55d128f4e535b05b3e08d4833802c6a96e",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12556,7 +12555,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "09ad40ab83a8c8395e334112c37586768d2c80903de78f9bd0851a90a5bbf2af",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12572,7 +12571,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "242b541a8d3adc071121a3e4cc9159b7173d34b57316061c25187ac8f6ce10c9",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12588,7 +12587,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "81806057e01b1ab797766b0f78aeb47f208ef6b3bab46b85d6aa0a9050114a41",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12604,7 +12603,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "941f361d47468cbb174a05071b68f01f4c5984542117310f404c240983bd8f8f",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12622,7 +12621,7 @@
     "velocity_time_matched": [
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "67f3a4150844077f7644365d992231f20db1506f07d5b26993c1b2c0a37fa083",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12638,7 +12637,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "8e52c76e2fcb0cf0b3c49585f20892e12ab98f4eda8c6896c4b701b9a1a09dcf",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12654,7 +12653,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "b61c0d11c607ec33bdb1a39bb2dd6569b96d23920d282a1cdbab5f463727b4b5",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12670,7 +12669,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "c1cc2f15747592dfa0ec7163e96ca107e553636ec53fe9c2f29b52350fde417b",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12686,7 +12685,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "aec52d7cad6bb983e30c65d7c0014503411d65201fd48b861792d276e6b0fdba",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12702,7 +12701,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "18027d92a6bf6d49e3e7fdfdebba1ea0724f3c85d4e1c2960f2570548c9fcd5a",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12718,7 +12717,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "cb02f417362235835767fb2b18d9f6161363633bb8b36701ca6db13178dcee85",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12734,7 +12733,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "333d8df9d2e08c2c25c084ddfa441c78c2896a0d6e506f76eb9288ade503d66a",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
@@ -12750,7 +12749,7 @@
       },
       {
         "identity": {
-          "protocol_sha256": "7d3f45041aac8bb842a6c0c3fcf553be75a9596bd6051d68fabf4c85916f6942",
+          "protocol_sha256": "3e23bdddf81b89d5aebc1cc8b4bec7d4c6e4d3413107d5b2163462a9630cf840",
           "checkpoint_sha256": "a0700312ea837cea207b4b30da900bbe9a0bd9e2bbe4ef1f32772185643788b4",
           "torch": "2.10.0+cu128",
           "gpu": "NVIDIA RTX A6000",
