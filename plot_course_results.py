@@ -1,11 +1,13 @@
 """Draw the course figures from archived audit statistics."""
 
 import argparse
+from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 from matplotlib.ticker import MaxNLocator
 import numpy as np
 
@@ -19,12 +21,30 @@ METRICS = (("sw2", r"Sliced Wasserstein $\mathrm{SW}_2$"),
 BLUE, ORANGE = "#175987", "#a14027"
 
 
+def configure_report_fonts():
+    """Match the report's serif text and Computer Modern equations."""
+    # Matplotlib's cached font list can predate a system font installation.
+    if not any(font.name == "Times New Roman" for font in font_manager.fontManager.ttflist):
+        for path in font_manager.findSystemFonts():
+            if Path(path).stem.lower().replace("_", " ") in {"times", "times new roman"}:
+                font_manager.fontManager.addfont(path)
+                break
+    plt.rcParams.update({
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "TeX Gyre Termes", "Liberation Serif", "STIXGeneral"],
+        "font.size": 9,
+        "mathtext.fontset": "cm",
+        "pdf.fonttype": 42,
+    })
+
+
 def save(fig, filename):
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / filename, metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
 
 
+@plt.rc_context({"font.size": 10})  # Scaled to 82% of the text width in the paper.
 def ring_seed_figure():
     record = read_config(RESULTS / "course_report_checks.json")["ring_seed_robustness"]
     ot16 = np.asarray(record["ot16_seed_means"])
@@ -35,7 +55,7 @@ def ring_seed_figure():
     ax.vlines(rows, ot64[order], ot16[order], color="#b4b4b4", linewidth=0.7, zorder=1)
     ax.scatter(rows, ot16[order], color=BLUE, s=13, label="OT-16", zorder=3)
     ax.scatter(rows, ot64[order], color=ORANGE, marker="s", s=13, label="OT-64", zorder=3)
-    ax.set(xlim=(0.4, len(rows) + .6), ylim=(1, 10.9), xticks=(1, 5, 10, 15, 20),
+    ax.set(xlim=(0.4, len(rows) + .6), ylim=(1, 10.9), xticks=(1, 5, 10, 15, 20), yticks=(2.5, 5, 7.5, 10),
            xlabel="Paired seeds, sorted by OT-16 width error", ylabel=r"Width error $W_1/\sigma$")
     ax.legend(loc="upper left", frameon=False, ncol=2)
     ax.spines[["right", "top"]].set_visible(False)
@@ -215,5 +235,5 @@ if __name__ == "__main__":
                "rollout-factorial": rollout_factorial_figure, "rollout-reference": rollout_reference_figure}
     parser.add_argument("figure", choices=figures)
     args = parser.parse_args()
-    plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42})
+    configure_report_fonts()
     figures[args.figure]()

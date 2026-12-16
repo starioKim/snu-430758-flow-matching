@@ -10,6 +10,7 @@ from matplotlib.collections import LineCollection
 import numpy as np
 
 from flow import ROOT
+from plot_course_results import configure_report_fonts
 
 
 def draw(clouds, output):
@@ -31,11 +32,11 @@ def draw(clouds, output):
         ax.set_ylim(lower[1], upper[1])
         ax.set_aspect("equal")
         ax.set_axis_off()
-        ax.set_title(title, fontsize=8, pad=2)
+        ax.set_title(title, fontsize=10.5, pad=2)
     handles, labels = axes[-1].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", frameon=False, ncol=2, prop={"size": 7},
+    fig.legend(handles, labels, loc="lower center", frameon=False, ncol=2, fontsize=9.5,
                bbox_to_anchor=(0.5, -0.035), handletextpad=0.25)
-    fig.subplots_adjust(left=0.015, right=0.985, top=0.92, bottom=0.11, wspace=0.06)
+    fig.subplots_adjust(left=0.015, right=0.985, top=0.89, bottom=0.135, wspace=0.06)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
@@ -47,5 +48,6 @@ if __name__ == "__main__":
                         default=ROOT / "results/overnight/lecture_count_seed/regenerated_clouds.npz")
     parser.add_argument("--out", type=Path, default=ROOT / "paper/figures/lecture_recipe.pdf")
     args = parser.parse_args()
+    configure_report_fonts()
     with np.load(args.clouds) as clouds:
         draw(clouds, args.out)

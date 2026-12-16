@@ -12,7 +12,7 @@ import torch
 
 from course_moon_flow_reference import CURVE, REFERENCE, SUBJECT, endpoint
 from flow import ROOT, read_config
-from plot_course_results import BLUE, ORANGE, RESULTS, save
+from plot_course_results import BLUE, ORANGE, RESULTS, configure_report_fonts, save
 from regimes import regime_configs, target_distance
 from train import Velocity
 
@@ -68,7 +68,7 @@ def draw(samples):
     for ax, cloud, title, color in zip(axes, samples, titles, colors, strict=True):
         ax.scatter(*cloud.T, s=0.65, linewidths=0, color=color, alpha=0.65)
         ax.set(xlim=(lower[0], upper[0]), ylim=(lower[1], upper[1]), aspect="equal")
-        ax.set_title(title, fontsize=8, pad=3)
+        ax.set_title(title, fontsize=9, pad=3)
         ax.set_axis_off()
     fig.subplots_adjust(left=0, right=1, bottom=0, top=0.83, wspace=0.06)
     save(fig, "course_moon_steps.pdf")
@@ -76,5 +76,5 @@ def draw(samples):
 
 if __name__ == "__main__":
     torch.set_num_threads(1)
-    plt.rcParams["pdf.fonttype"] = 42
+    configure_report_fonts()
     draw(moon_samples(read_config(RESULTS / "moon_flow_reference.json")))
