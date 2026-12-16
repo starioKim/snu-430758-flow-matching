@@ -4,6 +4,5 @@ __pycache__/
 reproduction/
 /overnight/
 slurm-*.log
-paper/*.aux
-paper/*.log
-paper/*.out
+/paper/
+/figures/

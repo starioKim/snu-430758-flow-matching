@@ -14,7 +14,7 @@ from flow import ROOT, read_config
 
 
 RESULTS = ROOT / "results/overnight"
-FIGURES = ROOT / "paper/figures"
+FIGURES = ROOT / "figures"
 BLUE, ORANGE = "#175987", "#a14027"
 
 

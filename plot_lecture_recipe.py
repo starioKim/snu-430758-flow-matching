@@ -10,7 +10,7 @@ from matplotlib.collections import LineCollection
 import numpy as np
 
 from flow import ROOT
-from plot_course_results import configure_report_fonts
+from plot_course_results import FIGURES, configure_report_fonts
 
 
 def draw(clouds, output):
@@ -46,7 +46,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clouds", type=Path,
                         default=ROOT / "results/overnight/lecture_count_seed/regenerated_clouds.npz")
-    parser.add_argument("--out", type=Path, default=ROOT / "paper/figures/lecture_recipe.pdf")
+    parser.add_argument("--out", type=Path, default=FIGURES / "lecture_recipe.pdf")
     args = parser.parse_args()
     configure_report_fonts()
     with np.load(args.clouds) as clouds:

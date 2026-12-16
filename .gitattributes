@@ -1,5 +1,4 @@
 # Protocol checks compare the raw bytes of scripts and result files.
 * text=auto eol=lf
-*.pdf binary
 *.npz binary
 *.tar.gz binary

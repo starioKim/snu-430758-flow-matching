@@ -3,7 +3,7 @@
 | Report item | Exact inputs, settings, and results |
 | --- | --- |
 | Abstract, §1 and Fig. 1, one versus two midpoint steps | [CPU plot and median distances](plot_moon_steps.py) use the first `midpoint_width` checkpoint (seed 18013) and the first 2,048-point test set in the [moon archive](results/overnight/moon_reference_inputs.tar.gz). The [solver scores](results/overnight/moon_flow_reference.json) cover all nine seeds and 16 sets. [Aggregate comparisons](results/overnight/course_report_checks.json) under `midpoint_step_comparison` give the ratios of means, paired changes and number of seeds showing both effects. |
-| §2 and Fig. 2, Lecture 11 costs, stroke matches, counts, and 500-draw ensemble | [Recipe and independent draws](results/overnight/lecture_count_seed/README.md), [regenerated points and strokes](results/overnight/lecture_count_seed/regenerated_recipe.json), [grid enumeration](results/overnight/lecture_count_seed/grid_bounds.json), [ensemble settings and results](results/overnight/lecture_count_seed/independent_ensemble.json). Matrices and starts are in the same directory. |
+| §2 and Fig. 2, Lecture 11 reconstruction | [Slide coordinates](results/overnight/lecture_figure/lecture_figure_coordinates.npz), [seed and pairing costs](results/overnight/lecture_count_seed/regenerated_recipe.json), [figure inputs](results/overnight/lecture_count_seed/regenerated_clouds.npz), [time grids](results/overnight/lecture_count_seed/grid_bounds.json) and [500 paired draws](results/overnight/lecture_count_seed/independent_ensemble.json). |
 | §3 and Table 1, 20-seed OT comparison | [Model settings](regimes_config.json), [seed and audit protocol with paired scores](results/overnight/fresh20/coupling.json) under `confirmation`, [path RMS](results/overnight/course_trajectory_audit.json), and [real-cloud references, adjusted intervals, and four-seed ring subsets](results/overnight/course_report_checks.json). |
 | Fig. 3, ring-width scores by seed | [Per-seed paired widths, medians, and four-seed subsets](results/overnight/course_report_checks.json). |
 | §3, four-call Euler to midpoint change | [Fixed-solver results](results/overnight/fresh20/fixed_solver.json) contain midpoint minus Euler under `regimes.moons_002.sw2.right_minus_left`. Multiply by −1 and reverse interval endpoints to express the .0044 [.0019, .0068] reduction. |
@@ -29,9 +29,19 @@ tar -xzf results/overnight/course_fashion_inputs.tar.gz -C "$fashion"
 python course_fashion_solver_check.py --crossed --work "$fashion" --pack "$fashion/evaluation.npz" --out "$fashion/scores.json"
 ```
 
-The lecture code starts from the bundled coordinates. [Extracting them from the original slide](results/overnight/lecture_figure/README.md) is optional.
-
 The Fashion pack contains the shared latent starts, training anchors, and held-out projected quantiles/radii. The solver audit verifies each checkpoint hash and checks the coarse scores against the prior evaluation before reporting fine scores.
+
+### Lecture 11 inputs
+
+The reconstruction uses NumPy PCG64 seed 11. The slide leaves the time grid unspecified. Both 49 and 52 equal subdivisions recover the printed counts at interior times. The 500-draw comparison uses 49 subdivisions, a distance threshold of 0.03 and SeedSequence root 318521. The command above writes the individual costs and counts to `$inputs/lecture/independent_ensemble_draw_metrics.npz`.
+
+The bundled coordinates come from page 21 of `ECE430-758-DM_L11.pdf` (SHA-256 `bd61a1b5ddef438f37f3fe6a1efab5073a44303dc738e46037a6457fe326346c`). Two nearly hidden markers were located manually. To repeat the extraction and seed search with a local copy of the slides, run the following commands.
+
+```bash
+python -m pip install PyMuPDF Pillow
+python lecture_figure_audit.py /path/to/ECE430-758-DM_L11.pdf --output "$inputs/slide"
+python lecture_count_seed_diagnostic.py --coordinates "$inputs/slide/lecture_figure_coordinates.npz" --output "$inputs/diagnostic.json"
+```
 
 ## Refit on CPU
 
